@@ -72,20 +72,6 @@ export const metadata: Metadata = {
   },
 };
 
-const ORG_JSONLD = {
-  "@context": "https://schema.org",
-  "@type": "EducationalOrganization",
-  name: "CLAT Tribe",
-  url: "https://www.clattribe.com",
-  logo: "https://www.clattribe.com/clattribe.png",
-  description:
-    "India's #1 GK platform for CLAT preparation — daily editorials, monthly summaries, smart flashcards, and full mocks.",
-  sameAs: [
-    "https://www.instagram.com/clattribe",
-    "https://twitter.com/clattribe",
-  ],
-};
-
 export default function RootLayout({
   children,
 }: {
@@ -94,20 +80,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${montserrat.variable} ${lato.variable}`}>
       <head>
-        {/* Favicon Links */}
-        <link rel="icon" type="image/png" href="/clattribe.png" />
-        <link rel="shortcut icon" href="/clattribe.png" />
-
         {/* Google Fonts for Template */}
         <link
           href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;600;800&display=swap"
           rel="stylesheet"
-        />
-
-        {/* Organization JSON-LD for rich snippets */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_JSONLD) }}
         />
 
         {/* Google Tag Manager */}

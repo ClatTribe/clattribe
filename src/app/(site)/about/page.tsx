@@ -1,0 +1,55 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { site } from "@/site/data";
+
+export const metadata: Metadata = {
+  title: "About",
+  description: "CLATutor has taught law entrance aspirants in Bangalore since 2008.",
+};
+
+export default function AboutPage() {
+  return (
+    <>
+      <section className="ct-pagehead">
+        <div className="ct-wrap">
+          <h1>Shaping minds since 2008</h1>
+          <p>
+            CLATutor is a MindTree Education initiative. It began in Bangalore in the year of the
+            first CLAT, and law entrance exams are still what it teaches.
+          </p>
+        </div>
+      </section>
+      <section className="ct-section">
+        <div className="ct-wrap ct-people">
+          <h2>Who you will learn from</h2>
+          <article>
+            <h3>Pranab K. Mehta</h3>
+            <p className="ct-course-when">Academic head</p>
+            <p>
+              One of the senior-most teachers at CLATutor, with over a decade of training students
+              for CLAT, CAT, GMAT and other entrance exams. He runs academics and the technology
+              behind it.
+            </p>
+          </article>
+          <article>
+            <h3>Niraj Kumar</h3>
+            <p className="ct-course-when">Mathematics</p>
+            <p>
+              Teaching at CLATutor since 2008. He takes arithmetic and mathematics, and built the
+              institute’s ties with schools and colleges.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section className="ct-section ct-yellow">
+        <div className="ct-wrap ct-closing">
+          <h2>Come and meet us</h2>
+          <p>
+            Visit a centre, or call <a href={`tel:+91${site.phone}`}>{site.phoneDisplay}</a>.
+          </p>
+          <Link href="/centres" className="ct-button">Find a centre</Link>
+        </div>
+      </section>
+    </>
+  );
+}
