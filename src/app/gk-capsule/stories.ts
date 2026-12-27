@@ -1,6 +1,7 @@
 /**
  * The GK capsule: news CLAT could build a passage on, with the law or background behind each item.
- * Every item was checked against the linked report on 27 Dec 2026. Add new months at the top.
+ * Every item was checked against the linked report on 27 Dec 2026. Add new months at the top of GK_MONTHS and GK,
+ * and add quiz questions in quiz.ts.
  */
 export const GK_CHECKED = "2026-12-27";
 

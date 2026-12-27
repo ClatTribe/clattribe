@@ -76,14 +76,14 @@
   & .ct-logo .ct-logo-on-yellow { display: block; }
   & .ct-nav a:not(.ct-button) { color: #0a0a0a; }
 }
-@media (min-width: 72.01rem) {
+@media (min-width: 79.01rem) {
   .ct:has(.ct-hero, .ct-pagehead, .ct-fill) .ct-header:not(.is-scrolled) .ct-button { background: #0a0a0a; color: #fff; }
 }
 .ct-header-row { display: flex; align-items: center; justify-content: space-between; min-height: 5rem; }
 .ct-logo img { width: 9rem; height: auto; margin-top: -0.5rem; }
 .ct-nav { display: flex; align-items: center; gap: 2rem; font-weight: 500; font-size: 1.0625rem; }
-@media (min-width: 72.01rem) and (max-width: 86rem) {
-  .ct-nav { gap: 1.375rem; font-size: 1rem; }
+@media (min-width: 79.01rem) and (max-width: 94rem) {
+  .ct-nav { gap: clamp(1rem, 7.5vw - 5rem, 1.375rem); font-size: 1rem; }
 }
 .ct-nav a:not(.ct-button) { padding: 0.5rem 0; color: var(--soft); transition: color 0.2s; }
 .ct-nav a:not(.ct-button):hover, .ct-nav a[aria-current]:not(.ct-button) { color: var(--gold); }
@@ -364,16 +364,19 @@
 .ct-whatsapp { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 30; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: #1faa59; color: #fff; box-shadow: 0 12px 36px -8px rgb(31 170 89 / 0.8); transition: transform 0.4s var(--out); }
 .ct-whatsapp:hover { transform: scale(1.1) rotate(-6deg); }
 
-@media (max-width: 72rem) {
-  .ct-paper { --pitch: min(0.9rem, (100vw - 2.5rem) / 30); flex-direction: column; gap: 2.5rem; }
-  .ct-paper li { width: auto; }
-  .ct-paper-block { height: 4.5rem; margin-bottom: 1rem; }
+/* The menu folds away as soon as its links no longer fit on one line. */
+@media (max-width: 79rem) {
   .ct-menu-button { display: block; position: relative; z-index: 2; }
   .ct-logo { position: relative; z-index: 2; }
   .ct-nav { position: fixed; inset: 0; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.25rem; padding: 6rem 1.5rem 2rem; background: var(--page); font-size: clamp(2rem, 8vw, 3rem); letter-spacing: -0.02em; opacity: 0; visibility: hidden; transform: translateY(-1.5rem); transition: opacity 0.35s, transform 0.5s var(--out), visibility 0.35s; }
   .is-open .ct-nav { opacity: 1; visibility: visible; transform: none; }
   .ct-nav .ct-button { margin-top: 1.5rem; min-height: 3.5rem; font-size: 1.125rem; letter-spacing: 0; }
   .ct-header.is-open { border-color: transparent; }
+}
+@media (max-width: 72rem) {
+  .ct-paper { --pitch: min(0.9rem, (100vw - 2.5rem) / 30); flex-direction: column; gap: 2.5rem; }
+  .ct-paper li { width: auto; }
+  .ct-paper-block { height: 4.5rem; margin-bottom: 1rem; }
   .ct-stats { grid-template-columns: repeat(3, 1fr); }
   .ct-stats > .ct-stat-main { grid-column: 1 / -1; }
 }

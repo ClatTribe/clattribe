@@ -40,9 +40,18 @@ export default function Screens({ live }: { live: string[] }) {
           href="/portal"
         />
       )}
-      {live.includes("/air1") && (
+      {live.includes("/gk-capsule") && (
         <Screen
           side={-1}
+          image="/screens/gk-capsule.webp"
+          title="A GK capsule with the law behind the news"
+          text="Read the stories that matter in ten minutes, then test yourself with flashcards and a quiz."
+          href="/gk-capsule"
+        />
+      )}
+      {live.includes("/air1") && (
+        <Screen
+          side={1}
           image="/screens/air1.webp"
           title="A command centre for the race to AIR 1"
           text="See which law universities your rank can reach, and track every form and date."

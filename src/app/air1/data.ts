@@ -133,7 +133,7 @@ export const PAPERS = [
   { year: 2021, held: "July 2021", pages: 32, mb: 3.2, questions: 150 },
 ];
 
-export const SHEETS = [
+export const SHEETS: { title: string; intro: string; items: [term: string, text: string][] }[] = [
   { title: "Legal maxims", intro: "They turn up inside legal reasoning passages. Know the idea, not the Latin.", items: [
     ["Actus non facit reum nisi mens sit rea", "An act is not a crime without a guilty mind."],
     ["Audi alteram partem", "Hear the other side before deciding."],
