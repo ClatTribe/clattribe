@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Schibsted_Grotesk, STIX_Two_Text } from "next/font/google";
+import { Host_Grotesk, STIX_Two_Text } from "next/font/google";
 import Footer from "@/site/Footer";
 import Header from "@/site/Header";
 import { mainLinks, toolLinks } from "@/site/nav";
+import WhatsAppButton from "@/site/WhatsAppButton";
 import "./site.css";
 
-const grotesk = Schibsted_Grotesk({ subsets: ["latin"], variable: "--ct-sans" });
+const grotesk = Host_Grotesk({ subsets: ["latin"], variable: "--ct-sans" });
 const stix = STIX_Two_Text({ subsets: ["latin"], variable: "--ct-serif" });
 
 const title = "CLATutor: CLAT coaching in Bangalore and online";
@@ -32,6 +33,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <Header links={links} />
       <div id="content">{children}</div>
       <Footer links={links} />
+      <WhatsAppButton />
     </div>
   );
 }
