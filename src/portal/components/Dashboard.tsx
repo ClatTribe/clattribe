@@ -9,6 +9,8 @@ import { NOTES } from "../content/notes";
 import type { SectionId, TestSummary } from "../content/types";
 import { accuracy, addTally, weakestSection, type SectionTally } from "../lib/scoring";
 import { currentStreak, dayKey, isDue, setName, usePortal, useReady, type Attempt } from "../lib/store";
+import AnswerSheet, { type Mark } from "./AnswerSheet";
+import { CountUp, Tilt } from "./Motion";
 
 const CARDS_PER_DAY = 10;
 
@@ -73,6 +75,26 @@ export default function Dashboard({ tests }: { tests: TestSummary[] }) {
 
   const tallies = mergeTallies(state.attempts);
   const weakest = weakestSection(tallies);
+  const groups = SECTIONS.map((s) => {
+    const value = accuracy(tallies[s.id]);
+    const size = (EXAM.questions * s.share) / 100;
+    const filled = Math.round((size * (value ?? 0)) / 100);
+    return {
+      id: s.id,
+      label: s.name,
+      href: `/portal/learn/${s.id}`,
+      result: value === null ? "Not tried" : `${value}%`,
+      marks: Array.from({ length: size }, (_, i): Mark => (i < filled ? "filled" : "blank")),
+      right: value === null ? null : (size * value) / 100,
+      size,
+    };
+  });
+  const tried = groups.filter((g) => g.right !== null).length;
+  const projected =
+    tried < groups.length
+      ? null
+      : groups.reduce((sum, g) => sum + g.right! * EXAM.markCorrect + (g.size - g.right!) * EXAM.markWrong, 0);
+
   const isToday = (a: Attempt) => dayKey(new Date(a.finishedAt)) === today;
   const doneToday = state.attempts.filter(isToday);
   const beforeToday = state.attempts.filter((a) => !isToday(a));
@@ -132,91 +154,81 @@ export default function Dashboard({ tests }: { tests: TestSummary[] }) {
     });
   }
 
-  const doneCount = plan.filter((t) => t.done).length;
+  const next = plan.find((t) => !t.done);
+  const rest = plan.filter((t) => t !== next);
+  const minutesLeft = plan.filter((t) => !t.done).reduce((sum, t) => sum + t.minutes, 0);
   const streak = currentStreak(state.activeDays);
 
   return (
-    <>
-      <section className="pt-hero">
-        <div>
-          <h1>{ready && state.name ? `Today’s work, ${state.name}` : "Today’s work"}</h1>
-          <p>
-            {doneCount === plan.length
-              ? "You have finished today’s plan."
-              : `${plan.length - doneCount} ${plan.length - doneCount === 1 ? "task" : "tasks"} left, about ${plan
-                  .filter((t) => !t.done)
-                  .reduce((sum, t) => sum + t.minutes, 0)} minutes.`}
-          </p>
-          {ready && !state.name && <NameForm />}
-        </div>
-        <dl className="pt-count">
-          <div>
-            <dt>days to {EXAM.name}</dt>
-            <dd>{ready ? daysUntil(EXAM.expectedDate) : "–"}</dd>
-          </div>
-          <p>Expected 5 December 2027. The Consortium has not announced the date.</p>
-        </dl>
-      </section>
+    <div className="pt-today">
+      <section className="pt-today-work">
+        <h1>{ready && state.name ? `Today’s work, ${state.name}` : "Today’s work"}</h1>
+        <p className="pt-lead">
+          {next ? `About ${minutesLeft} minutes. ` : "You have finished today’s plan. "}
+          {weakest ? `${SECTION_BY_ID[weakest].name} needs you most. ` : ""}
+          {streak > 1 ? `${streak} days in a row.` : ""}
+        </p>
+        {ready && !state.name && <NameForm />}
 
-      <ol className="pt-plan">
-        {plan.map((task) => (
-          <li key={task.href} data-done={task.done || undefined}>
-            <Link href={task.href}>
-              <span className="pt-tick" aria-hidden>
-                {task.done && <Check size={14} strokeWidth={3} />}
-              </span>
-              <span className="pt-row-main">
+        {next && (
+          <Link href={next.href} className="pt-next">
+            <span>
+              <strong>{next.title}</strong>
+              <span>{next.why}</span>
+            </span>
+            <em>
+              {next.minutes} min
+              <i>
+                <ArrowRight size={22} aria-hidden />
+              </i>
+            </em>
+          </Link>
+        )}
+        <ul className="pt-plan">
+          {rest.map((task) => (
+            <li key={task.href} data-done={task.done || undefined}>
+              <Link href={task.href}>
+                <span className="pt-tick" aria-hidden>
+                  {task.done && <Check size={14} strokeWidth={3} />}
+                </span>
                 <strong>{task.title}</strong>
-                <span>{task.why}</span>
-              </span>
-              <span className="pt-row-state">
-                {task.done ? "Done" : `${task.minutes} min`}
-                <ArrowRight size={16} aria-hidden />
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ol>
+                <span>{task.done ? "Done" : `${task.minutes} min`}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
 
-      <section className="pt-block">
-        <div className="pt-block-head">
-          <h2>Where you stand</h2>
-          <p>
-            {streak > 0 ? `${streak}-day streak. ` : ""}
-            {weakest
-              ? `Accuracy on the questions you attempted. Work on ${SECTION_BY_ID[weakest].name} next.`
-              : "Finish a test and your accuracy in each section shows here."}
-          </p>
-        </div>
-        <table className="pt-table">
-          <thead>
-            <tr>
-              <th scope="col">Section</th>
-              <th scope="col">In the exam</th>
-              <th scope="col">Your accuracy</th>
-            </tr>
-          </thead>
-          <tbody>
-            {SECTIONS.map((s) => {
-              const value = accuracy(tallies[s.id]);
-              return (
-                <tr key={s.id}>
-                  <th scope="row">
-                    <Link href={`/portal/learn/${s.id}`}>{s.name}</Link>
-                  </th>
-                  <td>{s.range} questions</td>
-                  <td>
-                    <span className="pt-bar" data-empty={value === null || undefined}>
-                      <i style={{ width: `${value ?? 0}%` }} />
-                    </span>
-                    <b>{value === null ? "Not tried" : `${value}%`}</b>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <p className="pt-count">
+          <b>{ready ? <CountUp value={daysUntil(EXAM.expectedDate)} /> : "–"}</b>
+          <span>
+            <strong>days to {EXAM.name}</strong>
+            Expected 5 December 2027. The Consortium has not announced the date.
+          </span>
+        </p>
       </section>
-    </>
+
+      <Tilt className="pt-today-sheet">
+        <AnswerSheet label="Your exam so far" groups={groups} step={0.012}>
+          <header>
+            {projected === null ? (
+              <>
+                <h2>Your {EXAM.name} sheet</h2>
+                <p>
+                  {EXAM.questions} questions,{" "}
+                  {tried === 0 ? "all blank. The diagnostic fills it in." : "and some sections still to try."}
+                </p>
+              </>
+            ) : (
+              <>
+                <h2>
+                  <CountUp value={projected} /> <small>out of {EXAM.questions}</small>
+                </h2>
+                <p>Your score if you attempted the whole paper at today’s accuracy.</p>
+              </>
+            )}
+          </header>
+        </AnswerSheet>
+      </Tilt>
+    </div>
   );
 }

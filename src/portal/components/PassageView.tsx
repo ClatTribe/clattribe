@@ -42,7 +42,12 @@ export default function PassageView({ passage, highlightable = false }: { passag
             ? splitSentences(paragraph).map((sentence, s) => {
                 const key = `${p}-${s}`;
                 return (
-                  <span key={s} className="pt-sentence" data-marked={marked.has(key) || undefined} onClick={() => toggle(key)}>
+                  <span
+                    key={s}
+                    className="pt-sentence"
+                    data-marked={marked.has(key) || undefined}
+                    onClick={() => toggle(key)}
+                  >
                     {sentence}
                   </span>
                 );
@@ -65,7 +70,15 @@ export default function PassageView({ passage, highlightable = false }: { passag
             <tbody>
               {passage.table.rows.map((row) => (
                 <tr key={row[0]}>
-                  {row.map((cell, i) => (i === 0 ? <th key={i} scope="row">{cell}</th> : <td key={i}>{cell}</td>))}
+                  {row.map((cell, i) =>
+                    i === 0 ? (
+                      <th key={i} scope="row">
+                        {cell}
+                      </th>
+                    ) : (
+                      <td key={i}>{cell}</td>
+                    ),
+                  )}
                 </tr>
               ))}
             </tbody>

@@ -35,7 +35,7 @@ export default async function SectionPage({ params }: Props) {
       <p className="pt-lead">
         {info.range} questions, about {info.share}% of the paper. {info.summary}
       </p>
-      <article className="pt-note">
+      <article className="pt-note pt-paper">
         <h2>{note.title}</h2>
         <p>
           <mark>{note.intro}</mark>

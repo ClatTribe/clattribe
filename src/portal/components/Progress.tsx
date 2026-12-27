@@ -7,6 +7,7 @@ import type { Question } from "../content/types";
 import { accuracy, formatMarks, sumTallies } from "../lib/scoring";
 import { clearProgress, usePortal, useReady } from "../lib/store";
 import { mergeTallies } from "./Dashboard";
+import { CountUp } from "./Motion";
 
 export interface ProgressTest {
   id: string;
@@ -14,6 +15,7 @@ export interface ProgressTest {
   questions: Omit<Question, "passage">[];
 }
 
+const percent = (n: number) => `${Math.round(n)}%`;
 const DATE = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 export default function Progress({ tests }: { tests: ProgressTest[] }) {
@@ -66,10 +68,12 @@ export default function Progress({ tests }: { tests: ProgressTest[] }) {
                   <th scope="row">{s.name}</th>
                   <td>{tally ? tally.correct + tally.wrong : 0}</td>
                   <td>
-                    <span className="pt-bar" data-empty={value === null || undefined}>
-                      <i style={{ width: `${value ?? 0}%` }} />
-                    </span>
-                    <b>{value === null ? "Not tried" : `${value}%`}</b>
+                    <div className="pt-meter">
+                      <span className="pt-bar" data-empty={value === null || undefined}>
+                        <i style={{ width: `${value ?? 0}%` }} />
+                      </span>
+                      <b>{value === null ? "Not tried" : <CountUp value={value} format={percent} />}</b>
+                    </div>
                   </td>
                 </tr>
               );
@@ -81,7 +85,11 @@ export default function Progress({ tests }: { tests: ProgressTest[] }) {
       <section className="pt-block">
         <div className="pt-block-head">
           <h2>Mistakes to fix</h2>
-          <p>{mistakes.length === 0 ? "None left. Retake a test or try a new one." : "A mistake leaves this list when you retake the test and get it right."}</p>
+          <p>
+            {mistakes.length === 0
+              ? "None left. Retake a test or try a new one."
+              : "A mistake leaves this list when you retake the test and get it right."}
+          </p>
         </div>
         {mistakes.map(({ q, chosen, test }) => (
           <details className="pt-details" key={q.id}>

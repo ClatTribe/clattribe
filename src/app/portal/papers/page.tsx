@@ -11,19 +11,20 @@ export default function PapersPage() {
       <p className="pt-lead">
         Sit one in a single two-hour stretch, on paper, with the phone in another room. CLAT is a pen-and-paper exam.
       </p>
-      <ul className="pt-list">
+      <ul className="pt-covers">
         {PAPERS.map((paper) => (
           <li key={paper.year}>
-            <a href={encodeURI(paper.file)} target="_blank" rel="noopener noreferrer" className="pt-row">
-              <span className="pt-row-main">
-                <strong>CLAT {paper.year}</strong>
-                <span>{paper.hasKey ? "Question paper with answer key" : "Question paper only"}</span>
+            <a href={encodeURI(paper.file)} target="_blank" rel="noopener noreferrer" className="pt-paper">
+              <span>CLAT</span>
+              <strong>{paper.year}</strong>
+              <span>
+                {paper.questions} questions
+                <br />
+                {paper.hasKey ? "With answer key" : "Question paper only"}
               </span>
-              <span className="pt-row-meta">{paper.questions} questions</span>
-              <span className="pt-row-state">
-                PDF, {paper.size}
-                <Download size={16} aria-hidden />
-              </span>
+              <em>
+                PDF, {paper.size} <Download size={16} aria-hidden />
+              </em>
             </a>
           </li>
         ))}

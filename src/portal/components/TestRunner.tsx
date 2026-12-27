@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Flag, X } from "lucide-react";
@@ -8,6 +9,7 @@ import { SECTION_BY_ID } from "../content/exam";
 import type { PortalTest } from "../content/types";
 import { formatClock, scoreBySection } from "../lib/scoring";
 import { getDraft, recordAttempt, saveDraft, usePortal, useReady, type Draft } from "../lib/store";
+import { EASE } from "./Motion";
 import PassageView from "./PassageView";
 
 const LETTERS = ["A", "B", "C", "D"];
@@ -104,6 +106,8 @@ function Running({ test, initial }: { test: PortalTest; initial: Draft }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const questionPane = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLElement>(null);
+  /** 1 when moving forward through the paper, -1 when moving back. */
+  const [direction, setDirection] = useState(1);
 
   const question = test.questions[draft.index];
   const chosen = draft.answers[question.id];
@@ -168,6 +172,7 @@ function Running({ test, initial }: { test: PortalTest; initial: Draft }) {
   const goTo = useCallback(
     (index: number) => {
       if (index < 0 || index >= test.questions.length) return;
+      setDirection(index < latest.current.index ? -1 : 1);
       setDraft((d) => ({ ...d, index }));
       questionPane.current?.scrollTo({ top: 0 });
     },
@@ -201,9 +206,7 @@ function Running({ test, initial }: { test: PortalTest; initial: Draft }) {
   const toggleMark = () =>
     setDraft((d) => ({
       ...d,
-      marked: d.marked.includes(question.id)
-        ? d.marked.filter((id) => id !== question.id)
-        : [...d.marked, question.id],
+      marked: d.marked.includes(question.id) ? d.marked.filter((id) => id !== question.id) : [...d.marked, question.id],
     }));
 
   const low = draft.secondsLeft < 60;
@@ -219,34 +222,42 @@ function Running({ test, initial }: { test: PortalTest; initial: Draft }) {
         <span className="pt-clock" data-low={low || undefined} role="timer" aria-label="Time left">
           {formatClock(draft.secondsLeft)}
         </span>
-        <button className="pt-btn pt-btn-yellow" onClick={() => dialog.current?.showModal()}>
+        <button className="pt-btn" onClick={() => dialog.current?.showModal()}>
           Finish
         </button>
+        <i className="pt-run-bar" style={{ transform: `scaleX(${answered / test.questions.length})` }} />
       </header>
 
       {question.passage && (
-        <div className="pt-run-passage" key={question.passage.id} tabIndex={0} aria-label="Passage">
+        <div className="pt-run-passage pt-paper" key={question.passage.id} tabIndex={0} aria-label="Passage">
           <PassageView passage={question.passage} highlightable />
         </div>
       )}
 
-      <div className="pt-run-question" ref={questionPane}>
-        <p className="pt-qnum">
-          Question {draft.index + 1} of {test.questions.length}
-        </p>
-        <h1 className="pt-qtext" id="pt-question">
-          {question.text}
-        </h1>
-        <div role="radiogroup" aria-labelledby="pt-question" className="pt-options">
-          {question.options.map((option, i) => (
-            <button key={i} role="radio" aria-checked={chosen === i} onClick={() => choose(i)}>
-              <i className="pt-omr" aria-hidden>
-                {LETTERS[i]}
-              </i>
-              <span>{option}</span>
-            </button>
-          ))}
-        </div>
+      <div className="pt-run-question pt-paper" ref={questionPane}>
+        <motion.div
+          key={question.id}
+          initial={{ x: direction * 48, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          transition={{ duration: 0.4, ease: EASE }}
+        >
+          <p className="pt-qnum">
+            Question {draft.index + 1} of {test.questions.length}
+          </p>
+          <h1 className="pt-qtext" id="pt-question">
+            {question.text}
+          </h1>
+          <div role="radiogroup" aria-labelledby="pt-question" className="pt-options">
+            {question.options.map((option, i) => (
+              <button key={i} role="radio" aria-checked={chosen === i} onClick={() => choose(i)}>
+                <i className="pt-omr" aria-hidden>
+                  {LETTERS[i]}
+                </i>
+                <span>{option}</span>
+              </button>
+            ))}
+          </div>
+        </motion.div>
         <div className="pt-run-nav">
           <button className="pt-btn pt-btn-quiet" onClick={() => goTo(draft.index - 1)} disabled={draft.index === 0}>
             <ArrowLeft size={16} aria-hidden /> Back

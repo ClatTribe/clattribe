@@ -6,10 +6,13 @@ import { SECTIONS, SECTION_BY_ID } from "../content/exam";
 import type { PortalTest, Question } from "../content/types";
 import { accuracy, formatClock, formatMarks, sumTallies, weakestSection } from "../lib/scoring";
 import { usePortal, useReady, type Attempt } from "../lib/store";
-import Bubbles from "./Bubbles";
+import AnswerSheet from "./AnswerSheet";
+import { CountUp, Tabs, Tilt } from "./Motion";
 import PassageView from "./PassageView";
 
 const LETTERS = ["A", "B", "C", "D"];
+/** Seconds between one answer being marked and the next. */
+const MARK_STEP = 0.05;
 type Filter = "wrong" | "blank" | "all";
 
 function statusOf(q: Question, attempt: Attempt): "right" | "wrong" | "blank" {
@@ -64,26 +67,35 @@ export default function Report({ test }: { test: PortalTest }) {
   const previous = history.at(-2);
   const change = previous && total.marks - sumTallies(Object.values(previous.tallies)).marks;
 
+  const marking = 0.6 + test.questions.length * MARK_STEP;
+  const groups = SECTIONS.filter((s) => attempt.tallies[s.id]).map((s) => {
+    const tally = attempt.tallies[s.id]!;
+    return {
+      id: s.id,
+      label: s.name,
+      result: `${formatMarks(tally.marks)} / ${tally.total}`,
+      marks: test.questions.filter((q) => q.section === s.id).map((q) => statusOf(q, attempt)),
+    };
+  });
+
   return (
     <>
       <section className="pt-result">
-        <div className="pt-score">
-          <h1>{test.title}</h1>
-          <p>
-            <b>{formatMarks(total.marks)}</b> out of {total.total}
-          </p>
-          {change !== undefined && (
-            <p className="pt-muted">
-              {change === 0
-                ? "Same as last time."
-                : `${formatMarks(Math.abs(change))} ${change > 0 ? "more" : "less"} than last time.`}
-            </p>
-          )}
-        </div>
         <div>
+          <h1>{test.title}</h1>
+          <p className="pt-score">
+            <b>
+              <CountUp value={total.marks} format={formatMarks} duration={marking} />
+            </b>
+            <span>out of {total.total}</span>
+          </p>
           <p>{advice(attempt, test)}</p>
           <p className="pt-muted">
             {formatClock(attempt.secondsUsed)} used of {test.minutes}:00. Accuracy {accuracy(total) ?? 0}%.
+            {change !== undefined &&
+              (change === 0
+                ? " Same score as last time."
+                : ` ${formatMarks(Math.abs(change))} ${change > 0 ? "more" : "less"} than last time.`)}
           </p>
           <div className="pt-actions">
             <Link className="pt-btn" href="/portal">
@@ -94,55 +106,43 @@ export default function Report({ test }: { test: PortalTest }) {
             </Link>
           </div>
         </div>
-      </section>
-
-      <section className="pt-block">
-        <h2>By section</h2>
-        <ul className="pt-omr-rows">
-          {SECTIONS.filter((s) => attempt.tallies[s.id]).map((s) => {
-            const tally = attempt.tallies[s.id]!;
-            return (
-              <li key={s.id}>
-                <span>{s.name}</span>
-                <Bubbles tally={tally} />
-                <b>
-                  {formatMarks(tally.marks)} / {tally.total}
-                </b>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="pt-legend">
-          <i data-mark="right" /> Right <i data-mark="wrong" /> Wrong <i data-mark="blank" /> Blank
-        </p>
+        <Tilt className="pt-result-sheet">
+          <AnswerSheet
+            label={`${total.correct} right, ${total.wrong} wrong, ${total.blank} left blank`}
+            groups={groups}
+            step={MARK_STEP}
+          >
+            <p className="pt-legend">
+              <i data-mark="right" /> {total.correct} right <i data-mark="wrong" /> {total.wrong} wrong{" "}
+              <i data-mark="blank" /> {total.blank} blank
+            </p>
+          </AnswerSheet>
+        </Tilt>
       </section>
 
       <section className="pt-block">
         <div className="pt-block-head">
           <h2>Review</h2>
-          <div className="pt-filter" role="group" aria-label="Show">
-            {(
-              [
-                ["wrong", `Wrong ${total.wrong}`],
-                ["blank", `Blank ${total.blank}`],
-                ["all", `All ${total.total}`],
-              ] as const
-            ).map(([key, label]) => (
-              <button key={key} aria-pressed={active === key} onClick={() => setFilter(key)}>
-                {label}
-              </button>
-            ))}
-          </div>
+          <Tabs
+            label="Show"
+            value={active}
+            onChange={setFilter}
+            tabs={[
+              { id: "wrong", label: "Wrong", count: total.wrong },
+              { id: "blank", label: "Blank", count: total.blank },
+              { id: "all", label: "All", count: total.total },
+            ]}
+          />
         </div>
         {shown.length === 0 && <p className="pt-muted">Nothing here.</p>}
-        <ol className="pt-review">
+        <ol className="pt-review" key={active}>
           {shown.map((q, i) => {
             const status = statusOf(q, attempt);
             const chosen = attempt.answers[q.id];
             const seconds = attempt.secondsByQuestion[q.id];
             const startsPassage = q.passage && q.passage.id !== shown[i - 1]?.passage?.id;
             return (
-              <li key={q.id}>
+              <li key={q.id} className="pt-paper">
                 {startsPassage && (
                   <details className="pt-details">
                     <summary>Passage: {q.passage!.title}</summary>
@@ -156,7 +156,11 @@ export default function Report({ test }: { test: PortalTest }) {
                 <h3>{q.text}</h3>
                 <ul className="pt-answers">
                   {q.options.map((option, o) => (
-                    <li key={o} data-right={o === q.correct || undefined} data-wrong={(o === chosen && status === "wrong") || undefined}>
+                    <li
+                      key={o}
+                      data-right={o === q.correct || undefined}
+                      data-wrong={(o === chosen && status === "wrong") || undefined}
+                    >
                       <i className="pt-omr">{LETTERS[o]}</i>
                       <span>
                         {option}
