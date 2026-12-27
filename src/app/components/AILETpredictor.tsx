@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useMemo, useEffect } from 'react';
+import { saveLead } from "@/pranab/save";
 import Image from 'next/image';
 import Link from 'next/link';
 // import NewFooter from './newFooter';
@@ -238,6 +239,9 @@ const App: React.FC = () => {
         console.log("User already submitted. Skipping Supabase save.");
         setIsFormSubmitted(true); 
       } else {
+        // Also sent to the CLATutor CRM, whether or not the old table accepts it.
+        void saveLead({ name: name.trim(), phone: phone.trim(), form: 'AILET predictor', question: `Category ${category}, AILET score ${score}` });
+
         // FIRST TIME SUBMISSION: Save data to Supabase
         const SUPABASE_URL = 'https://fjswchcothephgtzqbgq.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZqc3djaGNvdGhlcGhndHpxYmdxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTU3NTk2ODQsImV4cCI6MjA3MTMzNTY4NH0.AqKfl8rwkH4_Y0sVdcQLWu6HF1nrxhro-jMyEdUggV4';

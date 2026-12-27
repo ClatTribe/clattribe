@@ -68,7 +68,7 @@ export function createDemoClient() {
     removeChannel: () => {},
     auth: {
       getSession: async () => ({ data: { session: signedOut() ? null : { user } } }),
-      signInWithPassword: async () => { try { localStorage.removeItem(OUT) } catch { /* ignore */ } return { data: { user }, error: null } },
+      signIn: async () => { try { localStorage.removeItem(OUT) } catch { /* ignore */ } return { data: { user }, error: null } },
       signOut: async () => { try { localStorage.setItem(OUT, '1') } catch { /* ignore */ } return { error: null } },
     },
   }

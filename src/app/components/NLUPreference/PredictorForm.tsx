@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect } from 'react';
+import { saveLead } from "@/pranab/save";
 import { UserPreferences } from './types';
 import { CATEGORIES, SPECIALIZATIONS, LOCATIONS } from './constants';
 import { ChevronRight } from 'lucide-react';
@@ -98,6 +99,9 @@ const PredictorForm: React.FC<PredictorFormProps> = ({ onPredict, isLoading }) =
         setIsSubmitting(false);
         return;
       }
+
+      // Also sent to the CLATutor CRM, whether or not the old table accepts it.
+      void saveLead({ name: formData.fullName.trim(), phone: formData.phoneNumber.trim(), form: 'NLU preference list', question: `Category ${formData.category}, CLAT rank ${formData.rank}` });
 
       // FIRST TIME SUBMISSION: Save data to Supabase
       const SUPABASE_URL = 'https://fjswchcothephgtzqbgq.supabase.co';
