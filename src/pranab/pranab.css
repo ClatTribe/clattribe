@@ -1,0 +1,84 @@
+/* Pranab AI: CLATutor's yellow, white and black, on any page of the site. */
+.pr { --out: cubic-bezier(0.16, 1, 0.3, 1); --line: #e3e3e3; font-family: var(--pr-sans), system-ui, sans-serif; font-size: 1rem; line-height: 1.5; color: #0a0a0a; }
+:where(.pr) button { font: inherit; cursor: pointer; }
+.pr :focus-visible { outline: 3px solid #0a0a0a; outline-offset: 2px; }
+:where(.pr) :is(h2, h3) { font-family: var(--pr-display), var(--pr-sans), sans-serif; font-weight: 800; font-stretch: 108%; letter-spacing: -0.03em; line-height: 1.08; text-wrap: balance; }
+.pr-hidden, .pr-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* The button */
+.pr-dock { position: fixed; z-index: 35; right: 1.25rem; bottom: calc(1.25rem + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 0.75rem; }
+/* Beside the WhatsApp button on the pages that have one. */
+.pr-dock[data-place="beside"] { right: 5.5rem; bottom: 1.375rem; }
+.pr-open { display: flex; align-items: center; gap: 0.625rem; height: 3.25rem; padding: 0 1.25rem 0 0.5rem; border-radius: 99px; background: #0a0a0a; color: #fff; font-weight: 600; box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.55), 0 14px 32px -10px rgb(0 0 0 / 0.55); transition: transform 0.35s var(--out), background-color 0.2s, color 0.2s; }
+.pr-open:hover { transform: translateY(-2px); background: #ffcc00; color: #0a0a0a; }
+.pr-open:active { transform: scale(0.97); }
+.pr-open img { width: 2.25rem; height: 2.25rem; border-radius: 50%; }
+.pr-nudge { display: flex; align-items: center; width: max-content; max-width: min(21rem, calc(100vw - 2.5rem)); border-radius: 1.125rem; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 18px 40px -14px rgb(0 0 0 / 0.4); animation: pr-in 0.5s var(--out); }
+.pr-nudge button:first-child { padding: 0.75rem 0 0.75rem 1.125rem; font-weight: 500; text-align: left; line-height: 1.35; }
+.pr-nudge-close { flex: none; width: 2.75rem; height: 2.75rem; font-size: 1.375rem; line-height: 1; }
+@keyframes pr-in { from { transform: translateY(0.75rem); opacity: 0; } }
+
+/* The chat */
+.pr-panel { position: fixed; z-index: 70; right: 1.25rem; bottom: 1.25rem; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); width: 25rem; height: min(41rem, calc(100dvh - 2.5rem)); overflow: hidden; border-radius: 1.375rem; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 32px 80px -20px rgb(0 0 0 / 0.5); animation: pr-in 0.45s var(--out); }
+.pr-head { display: flex; align-items: center; justify-content: space-between; padding: 0.875rem 0.75rem 0.875rem 1.25rem; background: #ffcc00; }
+.pr-head h2 { font-size: 1.375rem; }
+.pr-head p { margin-top: 0.125rem; font-size: 0.875rem; }
+.pr-close { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; font-size: 1.625rem; line-height: 1; }
+.pr-close:hover { background: rgb(0 0 0 / 0.08); }
+.pr-list { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; padding: 1.25rem; overflow-y: auto; overscroll-behavior: contain; }
+.pr-msg { max-width: 88%; padding: 0.6875rem 1rem; border-radius: 1.125rem; background: #f3f3f3; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9688rem; }
+.pr-msg[data-me] { align-self: flex-end; background: #0a0a0a; color: #fff; }
+.pr-msg a, .pr-small a, .pr-error a { font-weight: 600; text-decoration: underline; text-underline-offset: 0.15em; }
+.pr-typing { display: flex; gap: 0.3rem; padding-block: 1.0625rem; }
+.pr-typing i { width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: #595959; animation: pr-dot 1s infinite alternate ease-in-out; }
+.pr-typing i:nth-of-type(2) { animation-delay: 0.18s; }
+.pr-typing i:nth-of-type(3) { animation-delay: 0.36s; }
+@keyframes pr-dot { from { opacity: 0.25; } }
+.pr-starters { display: grid; justify-items: start; gap: 0.5rem; }
+.pr-starters button { min-height: 2.75rem; padding: 0.5rem 1.0625rem; border: 1px solid #8a8a8a; border-radius: 99px; background: #fff; font-size: 0.9375rem; font-weight: 500; text-align: left; transition: background-color 0.2s; }
+.pr-starters button:hover { background: #f3f3f3; }
+.pr-starters .pr-callme { border-color: #ffcc00; background: #ffcc00; font-weight: 600; }
+.pr-starters .pr-callme:hover { background: #f2b600; }
+.pr-ask { width: 100%; padding: 1.125rem; border-radius: 1.125rem; background: #ffcc00; animation: pr-in 0.45s var(--out); }
+.pr-ask h3 { font-size: 1.25rem; margin-bottom: 0.75rem; }
+.pr-later { display: block; min-height: 2.75rem; margin: 0.25rem auto -0.5rem; padding: 0 1rem; font-size: 0.9375rem; font-weight: 500; text-decoration: underline; text-underline-offset: 0.2em; }
+.pr-foot { padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.pr-foot form { display: flex; gap: 0.5rem; }
+.pr-foot input { flex: 1; min-width: 0; height: 3rem; padding: 0 1.125rem; border: 1px solid #8a8a8a; border-radius: 99px; background: #fff; font: inherit; }
+.pr-foot button { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: 50%; background: #ffcc00; transition: background-color 0.2s; }
+.pr-foot button:hover:enabled { background: #f2b600; }
+.pr-foot button:disabled { background: #ececec; color: #767676; cursor: default; }
+.pr-small { font-size: 0.8125rem; line-height: 1.4; color: #333; }
+.pr-foot .pr-small { margin-top: 0.625rem; color: #595959; }
+
+/* Name and number */
+.pr-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.625rem; }
+.pr-form input:not(.pr-trap) { width: 100%; height: 3rem; padding: 0 1rem; border: 1px solid #8a8a8a; border-radius: 0.875rem; background: #fff; font: inherit; }
+.pr-form button { min-height: 3rem; border-radius: 99px; background: #0a0a0a; color: #fff; font-weight: 600; transition: background-color 0.2s; }
+.pr-form button:hover { background: #333; }
+.pr-error { font-size: 0.9063rem; line-height: 1.4; font-weight: 500; }
+.pr ::placeholder { color: #595959; opacity: 1; }
+
+/* The offer to someone who is leaving */
+.pr-offer { margin: auto; width: min(27rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border-radius: 1.75rem; background: #ffcc00; color: #0a0a0a; box-shadow: 0 40px 90px -20px rgb(0 0 0 / 0.6); }
+.pr-offer[open] { animation: pr-in 0.5s var(--out); }
+.pr-offer::backdrop { background: rgb(0 0 0 / 0.6); }
+.pr-offer > div { position: relative; padding: 2rem; }
+.pr-offer .pr-close { position: absolute; top: 0.875rem; right: 0.875rem; }
+.pr-offer h2 { font-size: clamp(2rem, 8vw, 2.5rem); line-height: 1; padding-right: 2rem; }
+.pr-offer h2:focus { outline: none; }
+.pr-offer h2 + p { margin: 0.875rem 0 1.25rem; line-height: 1.45; }
+.pr-offer-done { min-height: 3rem; padding: 0 1.5rem; border-radius: 99px; background: #0a0a0a; color: #fff; font-weight: 600; }
+
+@media (max-width: 40rem) {
+  .pr-dock { flex-direction: column; align-items: flex-end; }
+  .pr-dock[data-place="beside"] { right: 1.25rem; bottom: 5.5rem; }
+  .pr-dock[data-place="nav"] { bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+  /* A small round button, so that it hides as little as possible. */
+  .pr-open { width: 3.5rem; height: 3.5rem; justify-content: center; padding: 0; font-size: 1.125rem; font-weight: 700; }
+  .pr-open img, .pr-open-long { display: none; }
+  .pr-panel { inset: auto 0 0; width: auto; height: min(88dvh, 44rem); border-radius: 1.375rem 1.375rem 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr *, .pr *::backdrop { animation: none !important; transition: none !important; }
+}

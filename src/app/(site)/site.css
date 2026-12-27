@@ -115,7 +115,7 @@
 @keyframes ct-arrive { from { transform: translateY(28%); opacity: 0; } }
 @keyframes ct-fade { from { opacity: 0; } }
 @keyframes ct-headline { from { transform: translateY(2rem) scale(0.94); opacity: 0; } }
-.ct-hero-foot { position: absolute; z-index: 7; inset: auto 0 0; padding-bottom: clamp(1.25rem, 1.8vw, 2.25rem); color: #fff; pointer-events: none; }
+.ct-hero-foot { position: absolute; z-index: 7; inset: auto 0 0; padding-bottom: 5.25rem; color: #fff; pointer-events: none; }
 .ct-hero-foot .ct-wrap { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem 3rem; }
 .ct-hero-foot p { max-width: 25em; font-size: 1.25rem; line-height: 1.45; }
 .ct-hero-foot a { pointer-events: auto; }

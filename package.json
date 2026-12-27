@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@supabase/supabase-js": "^2.55.0",
     "@tailwindcss/typography": "^0.5.19",
     "@types/marked": "^5.0.2",
