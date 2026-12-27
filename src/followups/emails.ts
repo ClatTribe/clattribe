@@ -16,8 +16,63 @@ export function firstName(name: string): string {
 
 export type Mail = { subject: string; html: string; text: string; unsubscribe: string };
 
+export type Form = "nlu" | "ailet" | "list" | "other";
+
+/** Which form they have just filled in. */
+export function askedWith(lead?: NewLead): Form {
+  const entry = lead?.conversations.find((c) => c.type === "system")?.content ?? "";
+  if (entry.startsWith("NLU predictor")) return "nlu";
+  if (entry.startsWith("AILET predictor")) return "ailet";
+  return entry.startsWith("NLU preference list") ? "list" : "other";
+}
+
+const AFTER_FORM: Record<Exclude<Form, "other">, { about: string; line: string }> = {
+  nlu: {
+    about: "your NLU prediction",
+    line: "You used our NLU predictor. Read its result as a guide, not a promise: closing ranks move every year, and later rounds of counselling often reach further down than the first. A teacher can go through your list with you, for free.",
+  },
+  ailet: {
+    about: "your AILET prediction",
+    line: "You used our AILET predictor. Read its result as a guide, not a promise, because cutoffs move every year. AILET leads only to NLU Delhi, so most students write CLAT as well, and most of the preparation is shared.",
+  },
+  list: {
+    about: "your NLU preference list",
+    line: "You made an NLU preference list with our tool. Before you submit a real one, put the universities in the order you would truly choose them, not the order you think you can get. A teacher can check your list with you, for free.",
+  },
+};
+
+/** Answers a second or later enquiry. */
+export function buildReply(lead: FollowUpLead, form: Form): Mail {
+  const name = firstName(lead.name);
+  const about = form === "other" ? null : AFTER_FORM[form];
+  const unsubscribe = `${siteUrl}/api/followups/unsubscribe?t=${lead.token}`;
+  const subject = about ? `${name ? `${name}, about` : "About"} ${about.about}` : `${name ? `${name}, we` : "We"} have your new enquiry`;
+  return {
+    subject,
+    unsubscribe,
+    ...layout({
+      preview: "Thank you for coming back to us.",
+      headline: "Good to hear from you again.",
+      blocks: [
+        p(name ? `Hi ${name},` : "Hello,"),
+        p("Thank you for coming back to CLATutor. Our team has your new enquiry and will call or WhatsApp you about it."),
+        ...(about ? [p(about.line)] : []),
+        p("If you would rather not wait:"),
+        list([
+          `[See our courses and fees](${page("/courses")})`,
+          `[Book a free one-to-one session](${page("/counselling")})`,
+          `Call us on **${site.phoneDisplay}**, or reply to this email`,
+        ]),
+        button("Ask us on WhatsApp", whatsappLink(`Hello CLATutor, I have a question about CLAT.${name ? ` I am ${name}.` : ""}`)),
+      ],
+      unsubscribe,
+    }),
+  };
+}
+
 /** One of the ten follow-up emails, counted from 1. Facts come from src/site/data.ts, so a new fee or batch is changed there. */
-export function buildEmail(lead: FollowUpLead, step: number, now = Date.now()): Mail {
+export function buildEmail(lead: FollowUpLead, step: number, now = Date.now(), form: Form = "other"): Mail {
+  const about = form === "other" ? null : AFTER_FORM[form];
   const name = firstName(lead.name);
   const hello = p(name ? `Hi ${name},` : "Hello,");
   const start = (named: string, unnamed: string) => (name ? named : unnamed);
@@ -39,12 +94,13 @@ export function buildEmail(lead: FollowUpLead, step: number, now = Date.now()): 
 
   const mails: { subject: string; preview: string; headline: string; blocks: ReturnType<typeof p>[] }[] = [
     {
-      subject: start(`${name}, here is where to start with CLAT`, "Here is where to start with CLAT"),
+      subject: about ? start(`${name}, about ${about.about}`, `About ${about.about}`) : start(`${name}, here is where to start with CLAT`, "Here is where to start with CLAT"),
       preview: "Your enquiry has reached us. Three free things to try while you wait for our call.",
       headline: "Your enquiry has reached us.",
       blocks: [
         hello,
         p("Thank you for writing to CLATutor. We will call or WhatsApp you about your enquiry."),
+        ...(about ? [p(about.line)] : []),
         p(stageLine),
         ...(stage === "retake" && examsOpen ? [p(`If you want a law seat this year, some other law schools are still taking applications. [See which exams are open](${page("/air1")}).`)] : []),
         p("While you wait, these are free and need no sign-up:"),

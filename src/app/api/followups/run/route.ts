@@ -4,7 +4,7 @@ import { runFollowUps } from "@/followups/run";
 
 export const maxDuration = 60;
 
-/* Called every five minutes by the database (supabase/clatutor/follow_ups_schedule.sql), which also checks the key. */
+/* Called every two minutes by the database (supabase/clatutor/follow_ups_schedule.sql), which also checks the key. */
 export async function POST(request: Request) {
   const key = request.headers.get("x-follow-up-key");
   if (!key) return NextResponse.json({ error: "Not allowed" }, { status: 401 });
