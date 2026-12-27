@@ -1,7 +1,6 @@
 "use client";
 import { animate, useInView, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
-import { batch } from "./data";
+import { useEffect, useRef } from "react";
 
 function Count({ to, decimals = 0, suffix = "" }: { to: number; decimals?: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -19,15 +18,6 @@ function Count({ to, decimals = 0, suffix = "" }: { to: number; decimals?: numbe
     return () => run.stop();
   }, [seen, still, to, decimals, suffix]);
   return <span ref={ref}>{to.toFixed(decimals) + suffix}</span>;
-}
-
-/* Worked out in the browser, because the page itself is built ahead of time. */
-export function DaysToExam() {
-  const [days, setDays] = useState<number | null>(null);
-  useEffect(() => {
-    setDays(Math.max(0, Math.ceil((Date.parse(batch.expectedExam) - Date.now()) / 86_400_000)));
-  }, []);
-  return days === null ? <>&nbsp;</> : <Count to={days} />;
 }
 
 export default function Stats() {
