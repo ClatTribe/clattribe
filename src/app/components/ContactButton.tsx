@@ -2,9 +2,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { Phone, MessageCircle, Headphones, X } from 'lucide-react';
+import { isClatutorPage } from '@/site/routes';
 
-// The CLATutor pages have their own contact details, so the old button stays off them.
-const CLATUTOR_ROUTES = ['/courses', '/centres', '/practice', '/about', '/counselling', '/var2', '/portal', '/gk-capsule', '/air1'];
 
 const ContactButton = () => {
   const pathname = usePathname();
@@ -46,12 +45,8 @@ const ContactButton = () => {
     setIsOpen(false);
   };
 
-  if (
-    pathname === '/' ||
-    CLATUTOR_ROUTES.some((route) => pathname === route || pathname?.startsWith(`${route}/`))
-  ) {
-    return null;
-  }
+  // The CLATutor pages have their own contact details, so the old button stays off them.
+  if (isClatutorPage(pathname)) return null;
 
   return (
     <div ref={containerRef} className="fixed bottom-4 right-6 z-50">

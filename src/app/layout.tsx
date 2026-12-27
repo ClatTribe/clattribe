@@ -3,6 +3,7 @@ import "./globals.css";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/react";
 import ContactButton from "./components/ContactButton";
+import Pranab from "@/pranab/Pranab";
 
 import { Montserrat, Lato } from "next/font/google";
 
@@ -111,6 +112,7 @@ export default function RootLayout({
 
         <main className="flex-1">{children}</main>
         <ContactButton />
+        <Pranab />
         <Analytics />
       </body>
     </html>

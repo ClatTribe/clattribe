@@ -1,13 +1,15 @@
 "use client";
 import { useState } from "react";
+import { saveLead } from "@/pranab/save";
 import { centres, site, whatsappLink } from "./data";
 
-/* Opens WhatsApp with the details filled in. Nothing is stored: the site's old enquiry
-   endpoint writes to the database behind the live CRM, so this form must not use it. */
-export default function CounsellingForm() {
-  const [sentLink, setSentLink] = useState<string | null>(null);
+type State = { step: "form" | "saving" } | { step: "saved" | "failed"; link: string };
 
-  function submit(e: React.FormEvent<HTMLFormElement>) {
+/* Saves the enquiry first, so it reaches CLATutor even if the visitor never sends a WhatsApp message. */
+export default function CounsellingForm() {
+  const [state, setState] = useState<State>({ step: "form" });
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const get = (key: string) => String(form.get(key) ?? "").trim();
@@ -19,22 +21,31 @@ export default function CounsellingForm() {
       `Prefers: ${get("centre")}`,
     ];
     if (get("question")) lines.push(`Question: ${get("question")}`);
-    const link = whatsappLink(lines.join("\n"));
-    window.open(link, "_blank", "noopener");
-    setSentLink(link);
+    setState({ step: "saving" });
+    const result = await saveLead({
+      name: get("name"),
+      phone: get("phone"),
+      studentClass: get("stage"),
+      centre: get("centre") === "Malleshwaram" ? "Malleswaram" : get("centre"), // the CRM's spelling
+      question: get("question"),
+      company: get("company"),
+      form: "Counselling form",
+    });
+    setState({ step: result === "saved" ? "saved" : "failed", link: whatsappLink(lines.join("\n")) });
   }
 
-  if (sentLink) {
+  if (state.step === "saved" || state.step === "failed") {
+    const saved = state.step === "saved";
     return (
       <div className="ct-form" role="status">
-        <h3>Press send in WhatsApp to finish</h3>
+        <h3>{saved ? "Your request is saved" : "One more step: send it on WhatsApp"}</h3>
         <p>
-          We opened a message to CLATutor with your details filled in. If WhatsApp did not open,{" "}
-          <a href={sentLink}>open it here</a> or call <a href={`tel:+91${site.phone}`}>{site.phoneDisplay}</a>.
+          {saved
+            ? "CLATutor will call or WhatsApp you to fix a time. To talk sooner, message them now or call "
+            : "We couldn’t save your request here. Send the same details on WhatsApp, or call "}
+          <a href={`tel:+91${site.phone}`}>{site.phoneDisplay}</a>.
         </p>
-        <button type="button" className="ct-button ct-button-line" onClick={() => setSentLink(null)}>
-          Change my details
-        </button>
+        <a className="ct-button" href={state.link} target="_blank" rel="noopener">{saved ? "Message on WhatsApp" : "Send on WhatsApp"}</a>
       </div>
     );
   }
@@ -53,7 +64,7 @@ export default function CounsellingForm() {
           inputMode="tel"
           autoComplete="tel"
           required
-          pattern="[+0-9 ]{10,16}"
+          pattern="[+0-9 \-]{10,18}"
           title="Enter a phone number with at least 10 digits"
         />
       </label>
@@ -78,8 +89,11 @@ export default function CounsellingForm() {
         <textarea name="question" rows={3} />
       </label>
       <div className="ct-form-wide">
-        <button type="submit" className="ct-button">Continue in WhatsApp</button>
-        <p className="ct-form-hint">This opens WhatsApp with your details filled in. You press send.</p>
+        <input name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
+        <button type="submit" className="ct-button" disabled={state.step === "saving"}>
+          {state.step === "saving" ? "Saving…" : "Request free counselling"}
+        </button>
+        <p className="ct-form-hint">CLATutor will call or WhatsApp you about your enquiry. Under 18? A parent’s number is fine.</p>
       </div>
     </form>
   );
