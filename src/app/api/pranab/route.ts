@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { after, NextResponse } from "next/server";
 import { storeLead } from "@/pranab/database";
 import { CALLBACK, needsTeacher, systemPrompt, writtenAnswer } from "@/pranab/knowledge";
+import { modelAccess } from "@/pranab/model";
 import { cleanPhone, findEmail, findName, findPhone, hideContacts, type ChatLine, type Visit } from "@/pranab/lead";
 
 export const maxDuration = 30;
@@ -15,20 +16,6 @@ function tooMany(ip: string) {
   if (recent.size > 5000) recent.clear();
   recent.set(ip, times);
   return times.length > 15;
-}
-
-/* An Anthropic key is used when the project has one. Without it, the call goes through Vercel's AI Gateway,
-   which accepts the token Vercel gives each deployment but needs credit on the Vercel team. */
-function modelAccess(request: Request) {
-  const options = { timeout: 12_000, maxRetries: 1 };
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (key) return { client: new Anthropic({ ...options, apiKey: key }), model: "claude-haiku-5-5" };
-  const token = process.env.AI_GATEWAY_API_KEY || request.headers.get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN;
-  if (!token) return null;
-  return {
-    client: new Anthropic({ ...options, apiKey: null, authToken: token, baseURL: "https://ai-gateway.vercel.sh" }),
-    model: "anthropic/claude-haiku-5.5",
-  };
 }
 
 async function askModel(request: Request, chat: ChatLine[], page: string, hasNumber: boolean) {

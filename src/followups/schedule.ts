@@ -28,7 +28,7 @@ export function dueStep(lead: FollowUpLead, days: number[], now: number): number
 /** True if they have had a message on this channel today. */
 export const wroteToday = (lead: FollowUpLead, now: number) => lead.history.some((h) => indiaDay(h.at) >= indiaDay(now));
 
-export function emailDays(lead: FollowUpLead, now: number): number[] {
+export function emailDays(lead: Pick<FollowUpLead, "class" | "created_at">, now: number): number[] {
   const { stage } = examPlan(lead.class, lead.created_at, now);
   return stage === "now" || stage === "retake" ? FAST_EMAIL_DAYS : EMAIL_DAYS;
 }

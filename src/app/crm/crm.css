@@ -2378,3 +2378,48 @@ html.dark .crm .icon-action.wa {
 .crm .centre-row { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.2fr; gap: 8px; padding: 9px 4px; border-top: 1px solid var(--border); }
 .crm .centre-row span:not(:first-child) { text-align: right; }
 .crm .centre-head { border-top: none; color: var(--text-tertiary); font-size: 12px; }
+
+/* Automatic messages, call plan, duplicates and ad forms */
+.crm .fup-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.crm .fup-dots { display: inline-flex; gap: 3px; vertical-align: middle; }
+.crm .fup-dots i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--border-strong); }
+.crm .fup-dots i.sent { background: var(--c-green); border-color: var(--c-green); }
+.crm .fup-dots i.failed { background: var(--c-red); border-color: var(--c-red); }
+.crm .fup-dots i.sending, .crm .fup-dots i.skipped { background: var(--border-strong); }
+.crm .fup-mini { padding-left: 28px; font-size: 10px; color: var(--text-tertiary); }
+.crm .fup-mini .fup-dots i { width: 6px; height: 6px; }
+.crm .fup-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 0; font-size: 13px; border-bottom: 1px solid var(--border); }
+.crm .fup-row b { width: 78px; }
+.crm .fup-note { padding-top: 8px; font-size: 13px; color: var(--c-green); }
+.crm .fup-history { margin-top: 10px; font-size: 13px; }
+.crm .fup-history summary { cursor: pointer; color: var(--c-blue); }
+.crm .fup-sent { display: grid; grid-template-columns: 74px 1fr auto; gap: 10px; align-items: baseline; width: 100%; padding: 8px 0; border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--text); font: inherit; font-size: 13px; text-align: left; }
+.crm button.fup-sent, .crm .plan-row { cursor: pointer; }
+.crm button.fup-sent:hover, .crm .plan-row:hover { background: var(--card-bg); }
+.crm .fup-status { font-size: 12px; font-weight: 600; color: var(--text-tertiary); }
+.crm .fup-status.sent { color: var(--c-green); }
+.crm .fup-status.failed { color: var(--c-red); }
+.crm .fup-connections { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; font-size: 13px; }
+.crm .fup-connections span { padding: 6px 12px; border-radius: 8px; background: var(--card-bg); }
+.crm .fup-connections .on { color: var(--c-green); }
+.crm .fup-connections .off { color: var(--c-orange); }
+.crm .fup-explain { margin: 0 0 10px; max-width: 72ch; font-size: 13px; line-height: 1.55; color: var(--text-secondary); }
+.crm .fup-email { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; padding: 7px 0; font-size: 13px; border-bottom: 1px solid var(--border); }
+.crm .fup-email + .fup-explain { margin-top: 12px; }
+.crm .modal-content.fup-preview { max-width: 720px; width: 100%; }
+.crm .fup-preview iframe { display: block; width: 100%; height: min(62vh, 640px); border: 0; background: #fff; }
+.crm .plan-row { display: grid; grid-template-columns: 26px 1fr; gap: 10px; width: 100%; padding: 10px 6px; border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--text); font: inherit; font-size: 13px; line-height: 1.5; text-align: left; }
+.crm .plan-row > span:last-child > span { display: block; }
+.crm .plan-row .plan-name .lt-muted { display: inline; }
+.crm .plan-no { font-weight: 600; color: var(--text-tertiary); }
+.crm .ai-row { display: grid; grid-template-columns: 130px 1fr auto; gap: 8px; margin-bottom: 8px; }
+.crm .dup-group { margin-bottom: 12px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 10px; }
+.crm .dup-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; font-size: 13px; }
+.crm .ad-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 6px 0; font-size: 13px; }
+.crm .ad-row > span { width: 62px; color: var(--text-tertiary); }
+.crm .ad-row code { padding: 6px 10px; border-radius: 6px; background: var(--card-bg); overflow-wrap: anywhere; }
+.crm button:disabled { opacity: 0.6; cursor: default; }
+@media (max-width: 640px) {
+  .crm .ai-row { grid-template-columns: 1fr; }
+  .crm .dup-row { flex-direction: column; align-items: flex-start; }
+}

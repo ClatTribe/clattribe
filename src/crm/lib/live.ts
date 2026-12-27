@@ -4,6 +4,7 @@
  * It offers the same few calls as the sample in demo.ts, so Crm.tsx does not need to know which one it has.
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import type { CrmTools } from './types'
 
 // Supabase's publishable key: it is meant to be public and gives no access to leads without a staff sign-in.
 const URL = 'https://wogsqzpjwhwkodmaeevr.supabase.co'
@@ -31,6 +32,36 @@ export function changesTo(loaded: Row | undefined, row: Row) {
   return { changes, additions }
 }
 
+async function call(name: string, args: Row = {}): Promise<any> {
+  const { data, error } = await db().rpc(name, args)
+  if (error) throw new Error(error.message)
+  return data
+}
+
+/** Calls one of this site's own CRM routes as the person who is signed in. */
+async function route(path: string, body?: Row): Promise<any> {
+  const { data } = await db().auth.getSession()
+  const res = await fetch(`/api/crm/${path}`, {
+    method: body ? 'POST' : 'GET',
+    headers: { authorization: `Bearer ${data.session?.access_token ?? ''}`, 'content-type': 'application/json' },
+    body: body && JSON.stringify(body),
+  }).catch(() => { throw new Error('No connection. Please try again.') })
+  const answer = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(answer.error || 'Something went wrong. Please try again.')
+  return answer
+}
+
+const tools: CrmTools = {
+  followUps: () => call('clatutor_crm_follow_ups'),
+  pause: (leadId, paused) => call('clatutor_crm_pause', { lead_id: leadId, paused }),
+  saveSwitches: (defaultAssignee, followUpsOn) => call('clatutor_crm_save_switches', { default_assignee: defaultAssignee, follow_ups_on: followUpsOn }),
+  merge: (keepId, dropId) => call('clatutor_crm_merge_leads', { keep_id: keepId, drop_id: dropId }),
+  status: () => route('automation'),
+  testEmail: step => route('automation', { step }),
+  sendEmail: (leadId, subject, message) => route('email', { leadId, subject, message }),
+  assist: ask => route('assist', ask),
+}
+
 export function createLiveClient() {
   const loaded = new Map<string, Row>()
   let timer: ReturnType<typeof setInterval> | undefined
@@ -53,7 +84,10 @@ export function createLiveClient() {
   }
   const settings = {
     select: () => ({ eq: () => ({ maybeSingle: () => db().rpc('clatutor_crm_settings') }) }),
-    upsert: (row: Row) => db().rpc('clatutor_crm_save_settings', { team: row.team, sources: row.sources }),
+    upsert: async (row: Row) => {
+      const saved = await db().rpc('clatutor_crm_save_settings', { team: row.team, sources: row.sources })
+      return saved.error ? saved : db().rpc('clatutor_crm_save_switches', { default_assignee: row.default_assignee, follow_ups_on: row.follow_ups_on })
+    },
   }
   const channel: any = {
     on: (_event: string, _filter: unknown, onChange: () => void) => { refresh = onChange; return channel },
@@ -66,6 +100,7 @@ export function createLiveClient() {
   }
 
   return {
+    tools,
     from: (name: string): any => (name === 'leads' ? leads : settings),
     channel: () => channel,
     removeChannel: () => {
