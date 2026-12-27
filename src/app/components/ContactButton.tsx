@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { Phone, MessageCircle, Headphones, X } from 'lucide-react';
-import { isClatutorPage } from '@/site/routes';
+import { isClatutorPage, isUnder } from '@/site/routes';
 
 
 const ContactButton = () => {
@@ -46,7 +46,7 @@ const ContactButton = () => {
   };
 
   // The CLATutor pages have their own contact details, so the old button stays off them.
-  if (isClatutorPage(pathname)) return null;
+  if (isClatutorPage(pathname) || isUnder(pathname ?? '', '/crm')) return null;
 
   return (
     <div ref={containerRef} className="fixed bottom-4 right-6 z-50">
