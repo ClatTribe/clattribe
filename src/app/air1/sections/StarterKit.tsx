@@ -10,7 +10,6 @@ const STEPS: { title: string; text: string; tab: TabId; open: string }[] = [
   { title: "Read one real paper", text: "Go through CLAT 2026 without a timer. You only want to see what the exam looks like.", tab: "papers", open: "Open papers" },
   { title: "Pick a rank to aim for", text: "Type a rank and see which National Law Universities it would have reached.", tab: "predictor", open: "Open rank predictor" },
   { title: "Turn that rank into marks", text: "Set how many questions you will attempt in each section to get there.", tab: "score", open: "Open score planner" },
-  { title: "Start the GK habit", text: "Read the ten-minute capsule and test yourself on it.", tab: "gk", open: "Open GK capsule" },
   { title: "Learn ten legal maxims", text: "They come up in legal reasoning. Then switch on self-test.", tab: "sheets", open: "Open cheat sheets" },
   { title: "Fix your weekly hours", text: "Choose the hours you can really give, and your weakest section.", tab: "plan", open: "Open study plan" },
   { title: "Note the form dates", text: "Save the other law exams to your calendar as well as CLAT.", tab: "forms", open: "Open dates" },
@@ -83,7 +82,7 @@ export default function StarterKit({ go }: { go: (t: TabId) => void }) {
   const count = STEPS.filter((s) => done.includes(s.tab)).length;
   return (
     <section>
-      <Head title="New to CLAT? Start here" lead="Seven small jobs for your first week. Each one opens the right tool." people={[7, 5]} />
+      <Head title="New to CLAT? Start here" lead="Six small jobs for your first week. Each one opens the right tool." people={[7, 5]} />
       <div className="a-kit">
         <div className="a-panel">
           <div className="a-kit-head">

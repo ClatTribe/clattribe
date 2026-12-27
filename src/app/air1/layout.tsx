@@ -1,9 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Poppins } from "next/font/google";
+import { rootClass } from "./fonts";
 import "./air1.css";
-
-const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-air1" });
-const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-air1-display" });
 
 export const metadata: Metadata = {
   title: { absolute: "AIR 1 Command Centre for CLAT | CLATutor" },
@@ -18,5 +15,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#ffcc00", colorScheme: "light" };
 
 export default function Air1Layout({ children }: { children: React.ReactNode }) {
-  return <div className={`air1 ${poppins.variable} ${archivo.variable}`}>{children}</div>;
+  return <div className={rootClass}>{children}</div>;
 }

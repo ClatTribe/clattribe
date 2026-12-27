@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { SEATS, type Category } from "../data";
 import { BAND_LABEL, bandFor, closingFor, fmtRank } from "../lib";
-import { WHATSAPP, type TabId } from "../CommandCentre";
+import { MENTOR_TEXT, type TabId } from "../CommandCentre";
+import { whatsapp } from "../Shell";
 import CountUp from "./CountUp";
 import CategoryPicker from "./CategoryPicker";
 import { People } from "./Head";
@@ -90,7 +91,7 @@ export default function Predictor({ rank, setRank, category, setCategory, go }: 
       <div className="a-mentor">
         <div>
           <h2>Not sure how to order your choices?</h2>
-          <a className="a-btn" href={WHATSAPP} target="_blank" rel="noopener noreferrer">Ask a mentor</a>
+          <a className="a-btn" href={whatsapp(MENTOR_TEXT)} target="_blank" rel="noopener noreferrer">Ask a mentor</a>
         </div>
         <People ids={[8, 3]} />
       </div>
