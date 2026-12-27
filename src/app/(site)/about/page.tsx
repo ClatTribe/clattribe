@@ -13,7 +13,7 @@ export default function AboutPage() {
     <>
       <section className="ct-pagehead">
         <div className="ct-wrap">
-          <h1>Shaping minds since 2008</h1>
+          <h1>Shaping minds <em>since 2008</em></h1>
           <p>
             CLATutor is a MindTree Education initiative. It began in Bangalore in the year of the
             first CLAT, and law entrance exams are still what it teaches.
@@ -22,7 +22,7 @@ export default function AboutPage() {
       </section>
       <section className="ct-section">
         <div className="ct-wrap ct-people">
-          <h2>Who you will learn from</h2>
+          <h2>Who you will <em>learn from</em></h2>
           <Reveal className="ct-card">
             <h3>Pranab K. Mehta</h3>
             <p className="ct-course-when">Academic head</p>
@@ -44,7 +44,7 @@ export default function AboutPage() {
       </section>
       <section className="ct-section ct-verdict">
         <div className="ct-wrap ct-closing">
-          <h2>Come and meet us</h2>
+          <h2>Come and <em>meet us</em></h2>
           <p>
             Visit a centre, or call <a href={`tel:+91${site.phone}`}>{site.phoneDisplay}</a>.
           </p>

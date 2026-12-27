@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Host_Grotesk, STIX_Two_Text } from "next/font/google";
+import { Poppins, STIX_Two_Text } from "next/font/google";
 import Footer from "@/site/Footer";
 import Header from "@/site/Header";
 import { mainLinks, toolLinks } from "@/site/nav";
 import WhatsAppButton from "@/site/WhatsAppButton";
 import "./site.css";
 
-const grotesk = Host_Grotesk({ subsets: ["latin"], variable: "--ct-sans" });
+const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--ct-sans" });
 const stix = STIX_Two_Text({ subsets: ["latin"], variable: "--ct-serif" });
 
 const title = "CLATutor: CLAT coaching in Bangalore and online";
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   const links = [...mainLinks, ...toolLinks];
   return (
-    <div className={`ct ${grotesk.variable} ${stix.variable}`}>
+    <div className={`ct ${poppins.variable} ${stix.variable}`}>
       <a href="#content" className="ct-skip">Skip to content</a>
       <Header links={links} />
       <div id="content">{children}</div>

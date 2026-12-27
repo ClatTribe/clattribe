@@ -35,7 +35,7 @@ export default function PracticePage() {
       ))}
       <section className="ct-section ct-verdict">
         <div className="ct-wrap ct-closing">
-          <h2>Want to know where you stand?</h2>
+          <h2>Want to know <em>where you stand?</em></h2>
           <p>Talk through your answers with a senior teacher in a free session.</p>
           <Link href="/counselling" className="ct-button">Book free counselling</Link>
         </div>

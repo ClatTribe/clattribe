@@ -44,7 +44,7 @@ export default function CoursesPage() {
       <section className="ct-section ct-glow" id="online">
         <div className="ct-wrap ct-batch">
           <div>
-            <h2>{batch.exam} online</h2>
+            <h2>{batch.exam} <em>online</em></h2>
             <p>
               Live classes where you can speak to the teacher, separate doubt sessions, and a batch
               small enough to be known by name.
