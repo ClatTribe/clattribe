@@ -1,13 +1,10 @@
-import { createDemoClient, clearDemoData } from './demo'
+import { createDemoClient } from './demo'
+import { createLiveClient } from './live'
 
 /**
- * The CRM runs on made-up students kept in the visitor's own browser.
- * Do not point it at NEXT_PUBLIC_SUPABASE_URL: on this site that is the database of a CRM still in use.
+ * /crm is the team's CRM, with real leads behind a staff sign-in. /crm/sample has made-up students.
+ * Neither uses NEXT_PUBLIC_SUPABASE_URL: on this site that is the database of another CRM still in use.
  */
-export const isDemo = true
-
-export const resetDemo = clearDemoData
-
-export function createClient(): any {
-  return createDemoClient()
+export function createClient(sample: boolean): any {
+  return sample ? createDemoClient() : createLiveClient()
 }

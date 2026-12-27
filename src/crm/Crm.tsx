@@ -2,7 +2,9 @@
 import { fetchAllRows } from '@/crm/lib/fetch-all'
 
 import React, { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react'
-import { createClient, isDemo, resetDemo } from '@/crm/lib/client'
+import Link from 'next/link'
+import { createClient } from '@/crm/lib/client'
+import { clearDemoData } from '@/crm/lib/demo'
 import { Brand } from '@/crm/Brand'
 import { buildMessage, suggestNextStep } from '@/crm/lib/messages'
 import {
@@ -286,7 +288,8 @@ const GridLeadCard = memo(function GridLeadCard({ lead, onSelect }: { lead: Lead
 function lastEnquiryAt(lead: Lead): number {
   let t = 0
   for (const c of lead.conversations || []) {
-    if (/^Enquired again/.test(String(c?.content || '')) && c.timestamp > t) t = c.timestamp
+    // The website adds "<form> on /<page>" to the history each time someone enquires.
+    if (c?.type === 'system' && / on \//.test(String(c.content || '')) && c.timestamp > lead.createdAt + 60000 && c.timestamp > t) t = c.timestamp
   }
   return t
 }
@@ -299,11 +302,11 @@ function ReEnquiredTag({ lead }: { lead: Lead }) {
   return <span className="lt-flag reenq" title={`Enquired again on ${shortDate(t)}, ${formatTime(t)}`}>{today ? 'Re-enquired today' : `Re-enquired ${shortDate(t)}`}</span>
 }
 
-/** The website page a lead enquired from ("page: ..." in its first notes), as a readable title. */
+/** The website page a lead enquired from ("... on /page" in its first notes), as a readable title. */
 const PAGE_WORDS: Record<string, string> = { clat: 'CLAT', ailet: 'AILET', nlu: 'NLU', nlsiu: 'NLSIU', gk: 'GK', ca: 'CA', pyq: 'PYQ', pyqs: 'PYQs', pdf: 'PDF', slat: 'SLAT', cet: 'CET', pg: 'PG' }
 function leadPage(lead: Lead): { title: string; path: string } | null {
   for (const c of lead.conversations || []) {
-    const m = String(c?.content || '').match(/page: (\S+)/)
+    const m = String(c?.content || '').match(/(?:page: | on (?=\/))([^\s,]+?)\.?(?=\s|,|$)/)
     if (!m) continue
     const path = m[1].replace(/^https?:\/\/[^/]+/, '').split(/[?#]/)[0]
     const slug = path.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '')
@@ -379,12 +382,13 @@ function NavIcon({ name }: { name: string }) {
 // ═══════════════════════════════════════════════════════════
 // MAIN CRM COMPONENT
 // ═══════════════════════════════════════════════════════════
-export default function CRMApp() {
-  const supabase = useMemo(() => createClient(), [])
+export default function CRMApp({ sample: isDemo = false }: { sample?: boolean }) {
+  const supabase = useMemo(() => createClient(isDemo), [isDemo])
 
   // Auth state
   const [user, setUser] = useState<any>(null)
   const [loading, setLoading] = useState(true)
+  const [loginError, setLoginError] = useState('')
 
   // CRM state
   const [leads, setLeads] = useState<Lead[]>([])
@@ -527,7 +531,8 @@ export default function CRMApp() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const { data } = await supabase.auth.getSession()
+        const { data, error } = await supabase.auth.getSession()
+        if (error) setLoginError(error.message)
         if (data.session?.user) {
           setUser(data.session.user)
           const leadsData = await fetchAllRows((a, b) => supabase.from('leads').select('*').order('created_at', { ascending: true }).range(a, b))
@@ -542,6 +547,8 @@ export default function CRMApp() {
         }
       } catch (error) {
         console.error('Auth check failed:', error)
+        setLoginError('The CRM could not be reached. Please reload the page.')
+        setUser(null)
       } finally {
         setLoading(false)
       }
@@ -591,11 +598,13 @@ export default function CRMApp() {
     setNotifications(prev => prev.filter(n => n.id !== notifId))
   }, [])
 
-  // Request notification permission and check for due follow-ups (stable interval)
+  // Ask only signed-in staff for permission to show follow-up alerts
   useEffect(() => {
-    if ('Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission()
-    }
+    if (user && !isDemo && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission()
+  }, [user, isDemo])
+
+  // Check for due follow-ups (stable interval)
+  useEffect(() => {
     const checkFollowUps = () => {
       const now = Date.now()
       const isInitial = !initialFollowUpCheckDone.current
@@ -677,6 +686,13 @@ export default function CRMApp() {
     }
   }, [supabase])
 
+  /** Saves one lead without reloading the list, and says whether it worked. */
+  const writeLead = useCallback(async (lead: Lead) => {
+    const { error } = await supabase.from('leads').upsert(leadToRow(lead, user?.id), { onConflict: 'id' })
+    if (error) console.error('Failed to save lead:', error)
+    return !error
+  }, [supabase, user?.id])
+
   const saveLeadToDb = useCallback(async (input: Lead) => {
     try {
       // Follow-up history for the "By date" view: when a follow-up date changes, record which follow-up
@@ -726,41 +742,28 @@ export default function CRMApp() {
     }
   }
 
+  /** Runs one change on every ticked lead. Any that fail stay ticked. */
+  const bulkApply = async (did: string, change: (id: string) => Promise<boolean>) => {
+    const failed = new Set<string>()
+    for (const id of selectedLeadIds) if (!(await change(id))) failed.add(id)
+    const done = selectedLeadIds.size - failed.size
+    setSelectedLeadIds(failed)
+    await loadLeads()
+    if (done) addNotification(did.replace('#', `${done} lead${done === 1 ? '' : 's'}`), 'success')
+    if (failed.size) addNotification(`${failed.size} could not be changed. Please try again.`, 'error')
+  }
+
   const bulkDeleteLeads = async () => {
     if (!confirm(`Delete ${selectedLeadIds.size} leads?`)) return
-    for (const id of selectedLeadIds) {
-      await supabase.from('leads').delete().eq('id', id)
-    }
-    setSelectedLeadIds(new Set())
-    await loadLeads()
-    addNotification(`Deleted ${selectedLeadIds.size} leads`, 'success')
+    await bulkApply('Deleted #', async id => !(await supabase.from('leads').delete().eq('id', id)).error)
   }
 
-  const bulkChangeStage = async (stage: string) => {
-    for (const id of selectedLeadIds) {
-      const lead = leads.find(l => l.id === id)
-      if (lead) {
-        const row = leadToRow({ ...lead, stage }, user.id)
-        await supabase.from('leads').upsert(row, { onConflict: 'id' })
-      }
-    }
-    setSelectedLeadIds(new Set())
-    await loadLeads()
-    addNotification(`Moved ${selectedLeadIds.size} leads to ${stage}`, 'success')
-  }
-
-  const bulkAssign = async (assignee: string) => {
-    for (const id of selectedLeadIds) {
-      const lead = leads.find(l => l.id === id)
-      if (lead) {
-        const row = leadToRow({ ...lead, assignedTo: assignee }, user.id)
-        await supabase.from('leads').upsert(row, { onConflict: 'id' })
-      }
-    }
-    setSelectedLeadIds(new Set())
-    await loadLeads()
-    addNotification(`Assigned ${selectedLeadIds.size} leads to ${assignee}`, 'success')
-  }
+  const bulkUpdate = (did: string, patch: Partial<Lead>) => bulkApply(did, async id => {
+    const lead = leads.find(l => l.id === id)
+    return !!lead && writeLead({ ...lead, ...patch })
+  })
+  const bulkChangeStage = (stage: string) => bulkUpdate(`Moved # to ${stage}`, { stage })
+  const bulkAssign = (assignee: string) => bulkUpdate(assignee ? `Assigned # to ${assignee}` : 'Unassigned #', { assignedTo: assignee })
 
   const saveSettingsToDb = async (newSettings: Settings) => {
     try {
@@ -770,9 +773,9 @@ export default function CRMApp() {
       if (error) throw error
       setSettings(newSettings)
       addNotification('Settings saved', 'success')
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to save settings:', error)
-      addNotification('Failed to save settings', 'error')
+      addNotification(`Settings not saved: ${error?.message || 'please try again'}`, 'error')
     }
   }
 
@@ -780,11 +783,11 @@ export default function CRMApp() {
   const filteredLeads = useMemo(() => {
     let filtered = [...leads]
 
-    // Role-based filtering: team members only see their assigned leads
+    // Role-based filtering: team members see their own leads and those nobody has taken yet
     if (!isAdmin && userEmail) {
       const teamMember = settings.team?.find(m => m.email === userEmail)
       if (teamMember) {
-        filtered = filtered.filter(l => l.assignedTo === teamMember.name)
+        filtered = filtered.filter(l => !l.assignedTo || l.assignedTo === teamMember.name)
       }
     }
 
@@ -883,19 +886,20 @@ export default function CRMApp() {
   const gridLeads = useMemo(() => filteredLeads.slice(0, (gridPage + 1) * GRID_PAGE_SIZE), [filteredLeads, gridPage])
 
   // ────────────────── Auth handlers ──────────────────
-  const handleLogin = async (email: string, password: string) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) throw error
-    setUser(data.user)
-    await loadLeads()
-    const { data: row } = await supabase.from('settings').select('*').eq('id', 'global').maybeSingle()
-    if (row) setSettings(rowToSettings(row))
-    addNotification('Logged in', 'success')
+  const handleLogin = async () => {
+    setLoginError('')
+    // The sample opens at once. The team's CRM goes to Google and comes back to this page.
+    const { error } = await supabase.auth.signIn()
+    if (error) setLoginError(error.message)
+    else if (isDemo) window.location.reload()
   }
 
   const handleLogout = async () => {
     await supabase.auth.signOut()
     setUser(null)
+    setLeads([])
+    setSettings(DEFAULT_SETTINGS)
+    setSelectedId(null)
   }
 
   // ────────────────── Save lead (Add/Edit) ──────────────────
@@ -981,6 +985,7 @@ export default function CRMApp() {
         const headers = lines[0].split(',').map(h => h.trim())
         let imported = 0
         let skipped = 0
+        let failed = 0
 
         for (let i = 1; i < lines.length; i++) {
           if (!lines[i].trim()) continue
@@ -1018,11 +1023,13 @@ export default function CRMApp() {
           lead.scoreLabel = scoreResult.label
           lead.scoreReason = scoreResult.reason
 
-          await saveLeadToDb(lead)
-          imported++
+          if (await writeLead(lead)) imported++
+          else failed++
         }
 
+        await loadLeads()
         addNotification(`Imported ${imported} leads${skipped > 0 ? `, skipped ${skipped} duplicates` : ''}`, 'success')
+        if (failed) addNotification(`${failed} could not be saved. Import the file again to retry them.`, 'error')
         setShowCSVModal(false)
         setCSVFile(null)
       } catch (error) {
@@ -1099,7 +1106,6 @@ export default function CRMApp() {
     setTheme(newTheme)
     const newSettings = { ...settings, theme: newTheme as 'dark' | 'light' }
     setSettings(newSettings)
-    saveSettingsToDb(newSettings)
   }
 
   // Toggle bulk select
@@ -1130,7 +1136,7 @@ export default function CRMApp() {
     )
   }
 
-  if (!user) return <LoginScreen onLogin={handleLogin} />
+  if (!user) return <LoginScreen sample={isDemo} error={loginError} onLogin={handleLogin} />
 
   // Search and filter bar shared by the Leads and Follow-ups pages
   const filtersToolbar = (
@@ -1193,7 +1199,7 @@ export default function CRMApp() {
           <Brand />
         </div>
         <div className="nav-tabs">
-          {NAV_TABS.map(tab => (
+          {NAV_TABS.filter(tab => isAdmin || tab.key !== 'settings').map(tab => (
             <button
               key={tab.key}
               className={`nav-tab ${currentView === tab.key ? 'active' : ''}`}
@@ -1277,7 +1283,7 @@ export default function CRMApp() {
       {isDemo && (
         <div className="demo-bar">
           <span><b>Sample CRM.</b> Every student and counsellor here is made up. Changes stay in this browser only.</span>
-          <button onClick={() => { resetDemo(); window.location.reload() }}>Reset sample</button>
+          <button onClick={() => { clearDemoData(); window.location.reload() }}>Reset sample</button>
         </div>
       )}
 
@@ -1427,7 +1433,8 @@ export default function CRMApp() {
               lead={selectedLead}
               settings={settings}
               onUpdateLead={saveLeadToDb}
-              onDeleteLead={() => deleteLeadFromDb(selectedLead.id)}
+              me={isDemo && selectedLead.assignedTo ? selectedLead.assignedTo : currentMemberName}
+              onDeleteLead={isAdmin ? () => deleteLeadFromDb(selectedLead.id) : undefined}
               onEditLeadClick={() => {
                 setFormData(selectedLead)
                 setShowAddLeadModal(true)
@@ -1655,7 +1662,7 @@ export default function CRMApp() {
           settings={settings}
           onClose={() => setShowBulkActions(false)}
           onChangeStage={bulkChangeStage}
-          onDelete={bulkDeleteLeads}
+          onDelete={isAdmin ? bulkDeleteLeads : undefined}
           onAssign={bulkAssign}
         />
       )}
@@ -1676,39 +1683,21 @@ export default function CRMApp() {
 // ═══════════════════════════════════════════════════════════
 // LOGIN SCREEN
 // ═══════════════════════════════════════════════════════════
-const LoginScreen = memo(function LoginScreen({ onLogin }: { onLogin: (email: string, password: string) => Promise<void> }) {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [isLoading, setIsLoading] = useState(false)
-  const [errorMsg, setErrorMsg] = useState('')
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsLoading(true)
-    setErrorMsg('')
-    try { await onLogin(email, password) }
-    catch (err: any) { setErrorMsg(err?.message || 'Login failed') }
-    finally { setIsLoading(false) }
-  }
+const LoginScreen = memo(function LoginScreen({ sample, error, onLogin }: { sample: boolean; error: string; onLogin: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false)
+  const signIn = async () => { setBusy(true); await onLogin(); setBusy(false) }
 
   return (
     <div className="login-screen">
       <div className="login-card">
         <div className="login-logo"><Brand tagline /></div>
         <div className="login-title">Sign in to the CRM</div>
-        <div className="login-subtitle">{isDemo ? 'This is a sample with made-up students, so no password is needed.' : 'Use your CLATutor team account'}</div>
-        {isDemo ? (
-          <button className="login-btn" style={{ width: '100%' }} onClick={() => onLogin('', '')}>Open the sample CRM</button>
-        ) : (
-        <form className="login-form" onSubmit={handleSubmit}>
-          <input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} className="login-input" required />
-          <input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} className="login-input" required />
-          {errorMsg && <div style={{ color: 'var(--c-red)', fontSize: '14px', marginBottom: '8px' }}>{errorMsg}</div>}
-          <button type="submit" className="login-btn" disabled={isLoading}>
-            {isLoading ? 'Signing in...' : 'Sign In'}
-          </button>
-        </form>
-        )}
+        <div className="login-subtitle">{sample ? 'This is a sample with made-up students, so no password is needed.' : 'For the CLATutor team only.'}</div>
+        {error && <div role="alert" style={{ color: 'var(--c-red)', fontSize: '14px', marginBottom: '12px' }}>{error}</div>}
+        <button className="login-btn" style={{ width: '100%' }} onClick={signIn} disabled={busy}>
+          {sample ? 'Open the sample CRM' : busy ? 'Opening Google...' : 'Sign in with Google'}
+        </button>
+        {!sample && <p style={{ marginTop: '16px', fontSize: '13px', textAlign: 'center' }}><Link href="/crm/sample" style={{ textDecoration: 'underline' }}>See a sample with made-up students</Link></p>}
       </div>
     </div>
   )
@@ -1870,7 +1859,7 @@ const DashboardView = memo(function DashboardView({ leads, settings, onNewLead, 
 // LEADS DETAIL VIEW
 // ═══════════════════════════════════════════════════════════
 function LeadsDetailView({
-  lead, settings, onUpdateLead, onDeleteLead, onEditLeadClick, onEnrollClick,
+  lead, me, settings, onUpdateLead, onDeleteLead, onEditLeadClick, onEnrollClick,
   onShowCallAssistant, onClose, addNotification,
 }: any) {
   const [followUpDate, setFollowUpDate] = useState('')
@@ -1896,7 +1885,7 @@ function LeadsDetailView({
           <button className="lead-action-btn" onClick={onEditLeadClick}>Edit</button>
           <button className="lead-action-btn" onClick={onEnrollClick}>Enroll</button>
           <button className="lead-action-btn" onClick={onShowCallAssistant}>Call</button>
-          <button className="lead-action-btn" onClick={() => { if (confirm('Delete this lead?')) onDeleteLead() }}>Delete</button>
+          {onDeleteLead && <button className="lead-action-btn" onClick={() => { if (confirm('Delete this lead?')) onDeleteLead() }}>Delete</button>}
           <button onClick={onClose} style={{ background: 'none', border: '1px solid var(--border)', color: 'var(--text)', borderRadius: '8px', padding: '6px 12px', cursor: 'pointer', fontSize: '16px', fontWeight: 700, lineHeight: 1 }} title="Close" aria-label="Close lead">✕</button>
         </div>
       </div>
@@ -1957,7 +1946,7 @@ function LeadsDetailView({
             onChange={e => setNewRemark(e.target.value)}
             onKeyDown={e => {
               if (e.key === 'Enter' && newRemark.trim()) {
-                const entry = { text: newRemark.trim(), by: lead.assignedTo || 'You', date: Date.now() }
+                const entry = { text: newRemark.trim(), by: me, date: Date.now() }
                 onUpdateLead({ ...lead, remarks: [...(lead.remarks || []), entry] })
                 setNewRemark('')
                 addNotification('Remark added', 'success')
@@ -1967,7 +1956,7 @@ function LeadsDetailView({
           />
           <button className="lead-action-btn" onClick={() => {
             if (!newRemark.trim()) return
-            const entry = { text: newRemark.trim(), by: lead.assignedTo || 'You', date: Date.now() }
+            const entry = { text: newRemark.trim(), by: me, date: Date.now() }
             onUpdateLead({ ...lead, remarks: [...(lead.remarks || []), entry] })
             setNewRemark('')
             addNotification('Remark added', 'success')
@@ -3586,7 +3575,7 @@ function CallAssistantModal({ lead, onClose, onSaveTranscript }: {
 
 function BulkActionsModal({ count, settings, onClose, onChangeStage, onDelete, onAssign }: {
   count: number; settings: Settings; onClose: () => void; onChangeStage: (s: string) => void
-  onDelete: () => void; onAssign: (a: string) => void
+  onDelete?: () => void; onAssign: (a: string) => void
 }) {
   const [selectedStage, setSelectedStage] = useState('')
   const [selectedAssignee, setSelectedAssignee] = useState('')
@@ -3619,7 +3608,7 @@ function BulkActionsModal({ count, settings, onClose, onChangeStage, onDelete, o
           </div>
 
           <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
-            <button className="lead-action-btn" style={{ background: 'var(--c-red)' }} onClick={() => { onDelete(); onClose() }}>Delete Selected</button>
+            {onDelete && <button className="lead-action-btn" style={{ background: 'var(--c-red)' }} onClick={() => { onDelete(); onClose() }}>Delete Selected</button>}
           </div>
         </div>
         <div className="modal-footer">
