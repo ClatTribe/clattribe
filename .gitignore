@@ -39,6 +39,3 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-# Teacher photos from clatutor.com: this repository is public, so they stay out until CLATutor agrees.
-/public/team/

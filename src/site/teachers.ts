@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-/* Names and photos live in public/team, which git ignores until CLATutor agrees to their use.
+/* Names and photos live in public/team, used with CLATutor's permission.
    Without that folder the opening screen shows the headline alone. */
 export type Teacher = {
   name: string;

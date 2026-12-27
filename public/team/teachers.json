@@ -1,0 +1,110 @@
+[
+ {
+  "name": "Mohit Mamidi",
+  "study": "NLSIU Bangalore",
+  "years": "4+",
+  "left": 0.0,
+  "top": 18.905,
+  "width": 17.383,
+  "w": 382,
+  "h": 840,
+  "face": 7.187,
+  "faceTop": 19.237
+ },
+ {
+  "name": "Tanmay Dangi",
+  "study": "NLSIU and INSEAD",
+  "years": "10+",
+  "left": 6.641,
+  "top": 31.509,
+  "width": 17.93,
+  "w": 394,
+  "h": 710,
+  "face": 17.0,
+  "faceTop": 31.841
+ },
+ {
+  "name": "Kritika Jain",
+  "study": "IIM Bangalore",
+  "years": "7+",
+  "left": 18.672,
+  "top": 38.06,
+  "width": 17.383,
+  "w": 382,
+  "h": 642,
+  "face": 26.875,
+  "faceTop": 38.474
+ },
+ {
+  "name": "Karan Manveer Singh",
+  "study": "IIM Bangalore",
+  "years": "20+",
+  "left": 28.203,
+  "top": 42.123,
+  "width": 19.492,
+  "w": 429,
+  "h": 600,
+  "face": 38.0,
+  "faceTop": 42.454
+ },
+ {
+  "name": "Pranab Mehta",
+  "study": "IIM Bangalore",
+  "years": "25+",
+  "left": 38.398,
+  "top": 42.123,
+  "width": 21.133,
+  "w": 465,
+  "h": 600,
+  "face": 48.938,
+  "faceTop": 42.454
+ },
+ {
+  "name": "Niraj Singh",
+  "study": "B.E. Mechanical",
+  "years": "20+",
+  "left": 52.539,
+  "top": 41.874,
+  "width": 19.609,
+  "w": 431,
+  "h": 602,
+  "face": 59.375,
+  "faceTop": 42.189
+ },
+ {
+  "name": "C K Vadiraj",
+  "study": "M.A. English",
+  "years": "30+",
+  "left": 62.227,
+  "top": 38.143,
+  "width": 19.805,
+  "w": 436,
+  "h": 641,
+  "face": 72.188,
+  "faceTop": 38.474
+ },
+ {
+  "name": "Advaith Anand",
+  "study": "NLSIU and Monash",
+  "years": "5+",
+  "left": 75.312,
+  "top": 31.426,
+  "width": 18.594,
+  "w": 409,
+  "h": 711,
+  "face": 83.438,
+  "faceTop": 31.841
+ },
+ {
+  "name": "Abhay Tiwari",
+  "study": "MBA, AIMS",
+  "years": "15+",
+  "left": 84.297,
+  "top": 18.988,
+  "width": 15.703,
+  "w": 345,
+  "h": 840,
+  "face": 94.875,
+  "faceTop": 19.502
+ }
+]
