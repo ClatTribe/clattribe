@@ -12,7 +12,7 @@ export default function CounsellingPage() {
     <section className="ct-section ct-verdict ct-fill">
       <div className="ct-wrap ct-split">
         <div>
-          <h1>Free counselling</h1>
+          <h1>Free <em>counselling</em></h1>
           <p>A one-to-one session with a senior teacher, by appointment. Students usually ask:</p>
           <ul className="ct-plain">
             <li>Which course and subjects should I choose?</li>
