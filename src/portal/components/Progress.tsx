@@ -48,8 +48,10 @@ export default function Progress({ tests }: { tests: ProgressTest[] }) {
 
   return (
     <>
-      <h1>Progress</h1>
-      <section className="pt-block">
+      <header className="pt-bleed pt-head">
+        <h1>Progress</h1>
+      </header>
+      <section>
         <h2>Accuracy by section</h2>
         <table className="pt-table">
           <thead>

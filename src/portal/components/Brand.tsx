@@ -1,4 +1,4 @@
-/** The one place the CLATutor logo is drawn, for light backgrounds. */
+/** The one place the CLATutor logo is drawn, for the yellow header. */
 export default function Brand() {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- an SVG gains nothing from the image optimiser

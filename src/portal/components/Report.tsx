@@ -80,7 +80,7 @@ export default function Report({ test }: { test: PortalTest }) {
 
   return (
     <>
-      <section className="pt-result">
+      <section className="pt-bleed pt-result">
         <div>
           <h1>{test.title}</h1>
           <p className="pt-score">

@@ -8,13 +8,13 @@ export const metadata: Metadata = { title: "Learn" };
 export default function LearnPage() {
   return (
     <>
-      <h1>
-        One paper, <em>five sections</em>
-      </h1>
-      <p className="pt-lead">
-        {EXAM.questions} questions in {EXAM.minutes} minutes, split by share of the marks. Open a section for the
-        method, then drill it.
-      </p>
+      <header className="pt-bleed pt-head">
+        <h1>One paper, five sections</h1>
+        <p className="pt-lead">
+          {EXAM.questions} questions in {EXAM.minutes} minutes, split by share of the marks. Open a section for the
+          method, then drill it.
+        </p>
+      </header>
       <SectionPanels
         sections={SECTIONS.map(({ id, name, short, share, range, summary }) => ({
           id,

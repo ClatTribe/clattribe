@@ -28,13 +28,15 @@ export default async function SectionPage({ params }: Props) {
   const note = NOTES[section];
   return (
     <>
-      <Link href="/portal/learn" className="pt-back">
-        <ArrowLeft size={16} aria-hidden /> All sections
-      </Link>
-      <h1>{info.name}</h1>
-      <p className="pt-lead">
-        {info.range} questions, about {info.share}% of the paper. {info.summary}
-      </p>
+      <header className="pt-bleed pt-head">
+        <Link href="/portal/learn" className="pt-back">
+          <ArrowLeft size={16} aria-hidden /> All sections
+        </Link>
+        <h1>{info.name}</h1>
+        <p className="pt-lead">
+          {info.range} questions, about {info.share}% of the paper. {info.summary}
+        </p>
+      </header>
       <article className="pt-note pt-paper">
         <h2>{note.title}</h2>
         <p>

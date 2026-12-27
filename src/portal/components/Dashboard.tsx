@@ -160,85 +160,78 @@ export default function Dashboard({ tests }: { tests: TestSummary[] }) {
   const streak = currentStreak(state.activeDays);
 
   return (
-    <div className="pt-today">
-      <section className="pt-today-work">
-        <h1>
-          {ready && state.name ? (
-            <>
-              Today’s work, <em>{state.name}</em>
-            </>
-          ) : (
-            <>
-              Today’s <em>work</em>
-            </>
-          )}
-        </h1>
-        <p className="pt-lead">
-          {next ? `About ${minutesLeft} minutes. ` : "You have finished today’s plan. "}
-          {weakest ? `${SECTION_BY_ID[weakest].name} needs you most. ` : ""}
-          {streak > 1 ? `${streak} days in a row.` : ""}
-        </p>
-        {ready && !state.name && <NameForm />}
+    <>
+      <div className="pt-bleed pt-today">
+        <section className="pt-today-work">
+          <h1>{ready && state.name ? `Today’s work, ${state.name}` : "Today’s work"}</h1>
+          <p className="pt-lead">
+            {next ? `About ${minutesLeft} minutes. ` : "You have finished today’s plan. "}
+            {weakest ? `${SECTION_BY_ID[weakest].name} needs you most. ` : ""}
+            {streak > 1 ? `${streak} days in a row.` : ""}
+          </p>
+          {ready && !state.name && <NameForm />}
 
-        {next && (
-          <Link href={next.href} className="pt-next">
-            <span>
-              <strong>{next.title}</strong>
-              <span>{next.why}</span>
-            </span>
-            <em>
-              {next.minutes} min
-              <i>
-                <ArrowRight size={22} aria-hidden />
-              </i>
-            </em>
-          </Link>
-        )}
-        <ul className="pt-plan">
-          {rest.map((task) => (
-            <li key={task.href} data-done={task.done || undefined}>
-              <Link href={task.href}>
-                <span className="pt-tick" aria-hidden>
-                  {task.done && <Check size={14} strokeWidth={3} />}
+          <div className="pt-day">
+            {next && (
+              <Link href={next.href} className="pt-next">
+                <span>
+                  <strong>{next.title}</strong>
+                  <span>{next.why}</span>
                 </span>
-                <strong>{task.title}</strong>
-                <span>{task.done ? "Done" : `${task.minutes} min`}</span>
+                <em>
+                  {next.minutes} min
+                  <i>
+                    <ArrowRight size={22} aria-hidden />
+                  </i>
+                </em>
               </Link>
-            </li>
-          ))}
-        </ul>
-
-        <p className="pt-count">
-          <b>{ready ? <CountUp value={daysUntil(EXAM.expectedDate)} /> : "–"}</b>
-          <span>
-            <strong>days to {EXAM.name}</strong>
-            Expected 5 December 2027. The Consortium has not announced the date.
-          </span>
-        </p>
-      </section>
-
-      <Tilt className="pt-today-sheet">
-        <AnswerSheet label="Your exam so far" groups={groups} step={0.012}>
-          <header>
-            {projected === null ? (
-              <>
-                <h2>Your {EXAM.name} sheet</h2>
-                <p>
-                  {EXAM.questions} questions,{" "}
-                  {tried === 0 ? "all blank. The diagnostic fills it in." : "and some sections still to try."}
-                </p>
-              </>
-            ) : (
-              <>
-                <h2>
-                  <CountUp value={projected} /> <small>out of {EXAM.questions}</small>
-                </h2>
-                <p>Your score if you attempted the whole paper at today’s accuracy.</p>
-              </>
             )}
-          </header>
-        </AnswerSheet>
-      </Tilt>
-    </div>
+            <ul className="pt-plan">
+              {rest.map((task) => (
+                <li key={task.href} data-done={task.done || undefined}>
+                  <Link href={task.href}>
+                    <span className="pt-tick" aria-hidden>
+                      {task.done && <Check size={14} strokeWidth={3} />}
+                    </span>
+                    <strong>{task.title}</strong>
+                    <span>{task.done ? "Done" : `${task.minutes} min`}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <Tilt className="pt-today-sheet">
+          <AnswerSheet label="Your exam so far" groups={groups} step={0.012}>
+            <header>
+              {projected === null ? (
+                <>
+                  <h2>Your {EXAM.name} sheet</h2>
+                  <p>
+                    {EXAM.questions} questions,{" "}
+                    {tried === 0 ? "all blank. The diagnostic fills it in." : "and some sections still to try."}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h2>
+                    <CountUp value={projected} /> <small>out of {EXAM.questions}</small>
+                  </h2>
+                  <p>Your score if you attempted the whole paper at today’s accuracy.</p>
+                </>
+              )}
+            </header>
+          </AnswerSheet>
+        </Tilt>
+      </div>
+      <p className="pt-bleed pt-count">
+        <b>{ready ? <CountUp value={daysUntil(EXAM.expectedDate)} /> : "–"}</b>
+        <span>
+          <strong>days to {EXAM.name}</strong>
+          Expected 5 December 2027. The Consortium has not announced the date.
+        </span>
+      </p>
+    </>
   );
 }

@@ -7,12 +7,12 @@ export const metadata: Metadata = { title: "Past papers" };
 export default function PapersPage() {
   return (
     <>
-      <h1>
-        Sit a <em>past paper</em>
-      </h1>
-      <p className="pt-lead">
-        Sit one in a single two-hour stretch, on paper, with the phone in another room. CLAT is a pen-and-paper exam.
-      </p>
+      <header className="pt-bleed pt-head">
+        <h1>Sit a past paper</h1>
+        <p className="pt-lead">
+          Sit one in a single two-hour stretch, on paper, with the phone in another room. CLAT is a pen-and-paper exam.
+        </p>
+      </header>
       <ul className="pt-covers">
         {PAPERS.map((paper) => (
           <li key={paper.year}>
