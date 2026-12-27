@@ -20,13 +20,17 @@ export const batch = {
   exam: "CLAT 2028",
   examMonth: "December 2027",
   starts: "1 January 2027",
+  /* Expected, not yet announced by the Consortium of NLUs. */
+  expectedExam: "2027-12-05T14:00:00+05:30",
 };
 
-export type Centre = { name: string; address: string; map: string; video?: string };
+export type Centre = { name: string; address: string; map: string; lat: number; lon: number; video?: string };
 
 export const centres: Centre[] = [
   {
     name: "Jayanagar",
+    lat: 12.93,
+    lon: 77.583,
     address:
       "No. 295, 4th floor, Sri Krishna Complex, 22nd Cross, 10th Main Road, opposite Cosmopolitan Club, Bengaluru 560011",
     map: "https://maps.app.goo.gl/oZpb1ysGubKbwwy47",
@@ -34,6 +38,8 @@ export const centres: Centre[] = [
   },
   {
     name: "Malleshwaram",
+    lat: 13.003,
+    lon: 77.57,
     address:
       "No. 92, first floor, 15th Cross Road, Margosa Road, above EasyDay, Bengaluru 560055",
     map: "https://maps.app.goo.gl/EiNdeCRDbUCDwTYy6",
@@ -41,17 +47,23 @@ export const centres: Centre[] = [
   },
   {
     name: "Yelahanka",
+    lat: 13.1,
+    lon: 77.596,
     address: "Call us for the full address, or open the map.",
     map: "https://maps.app.goo.gl/nQwDfWAQppEn2MUU7",
     video: "https://www.youtube.com/watch?v=IThL9TtD0WQ",
   },
   {
     name: "Indiranagar",
+    lat: 12.978,
+    lon: 77.64,
     address: "CMH Road, pillar 70, opposite A2B",
     map: "https://share.google/g5JPjxM630RXT6wr0",
   },
   {
     name: "Whitefield",
+    lat: 12.985,
+    lon: 77.737,
     address: "Shubhta Towers, ITPL, above SuperTails",
     map: "https://maps.app.goo.gl/mBpdcuKJh9aZGgHd6",
   },
@@ -262,3 +274,9 @@ export const sections: Section[] = [
 ];
 
 export const legalQuestion = sections[2].question;
+
+export const lawSchools = [
+  "NLSIU Bengaluru", "NALSAR Hyderabad", "WBNUJS Kolkata", "NLU Jodhpur", "GNLU Gandhinagar", "NLIU Bhopal",
+  "RMLNLU Lucknow", "HNLU Raipur", "RGNUL Patiala", "NLU Odisha", "NUALS Kochi", "CNLU Patna", "NUSRL Ranchi",
+  "MNLU Mumbai", "TNNLU Tiruchirappalli", "DSNLU Visakhapatnam",
+];
