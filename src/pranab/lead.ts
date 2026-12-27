@@ -3,6 +3,9 @@
 export type LeadInput = {
   name?: string;
   phone: string;
+  email?: string;
+  /* Defaults to CLAT UG. */
+  exam?: string;
   studentClass?: string;
   centre?: string;
   /* Which form or chat it came from, in words the team can read. */
@@ -28,6 +31,17 @@ export function cleanPhone(raw: string): string | null {
   return local.length > 10 && local.length <= 15 ? local : null;
 }
 
+const EMAIL = /[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/i;
+
+/** The address in lower case, or null if it cannot be one. */
+export function cleanEmail(raw: string): string | null {
+  const text = raw.trim().toLowerCase();
+  return text.length <= 120 && text.match(EMAIL)?.[0] === text ? text : null;
+}
+
+/** The first email address inside a chat message. */
+export const findEmail = (text: string) => cleanEmail(text.match(EMAIL)?.[0] ?? "");
+
 /* Grouped the way people write numbers, so that a list of marks is not mistaken for one. */
 const MOBILE = /(?<!\d)(?:\+?91[\s-]*|0)?[6-9](?:\d{4}[\s-]?\d{5}|\d{2}[\s-]?\d{3}[\s-]?\d{4}|\d{3}[\s-]?\d{3}[\s-]?\d{3})(?!\d)/;
 
@@ -38,7 +52,8 @@ export function findPhone(text: string): { phone: string; rest: string } | null 
   return phone ? { phone, rest: text.replace(hit[0], " ").trim() } : null;
 }
 
-export const hidePhones = (text: string) => text.replace(new RegExp(MOBILE, "g"), "[phone number]");
+export const hideContacts = (text: string) =>
+  text.replace(new RegExp(EMAIL, "gi"), "[email address]").replace(new RegExp(MOBILE, "g"), "[phone number]");
 
 export const ASK_NAME = "May I have your name too?";
 

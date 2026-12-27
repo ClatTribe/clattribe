@@ -1,10 +1,10 @@
-import { cleanPhone, hidePhones, type LeadInput, type Visit } from "./lead";
+import { cleanEmail, cleanPhone, hideContacts, type LeadInput, type Visit } from "./lead";
 
 /* CLATutor's leads have their own schema in IPM Careers' Supabase project, never the database behind
    the old site and its CRM. This is Supabase's publishable key: it can add an enquiry through
    clatutor_capture_lead and cannot read any back. See supabase/clatutor/leads.sql. */
-const url = process.env.CLATUTOR_SUPABASE_URL || "https://wogsqzpjwhwkodmaeevr.supabase.co";
-const key = process.env.CLATUTOR_SUPABASE_KEY || "sb_publishable_p2QMgoxJ0YIF2tdO7uQVLw_b1FyKntP";
+export const supabaseUrl = process.env.CLATUTOR_SUPABASE_URL || "https://wogsqzpjwhwkodmaeevr.supabase.co";
+export const supabaseKey = process.env.CLATUTOR_SUPABASE_KEY || "sb_publishable_p2QMgoxJ0YIF2tdO7uQVLw_b1FyKntP";
 
 const cut = (text: unknown, max: number) => String(text ?? "").trim().slice(0, max);
 
@@ -35,17 +35,19 @@ export async function storeLead(lead: LeadInput): Promise<boolean> {
       type: line.role === "user" ? "incoming" : "outgoing",
       channel: "Web",
       timestamp: now + i + 1,
-      content: cut(line.role === "user" ? hidePhones(line.content) : `Pranab AI: ${line.content}`, 1000),
+      content: cut(line.role === "user" ? hideContacts(line.content) : `Pranab AI: ${line.content}`, 1000),
     })),
   ];
   try {
-    const res = await fetch(`${url}/rest/v1/rpc/clatutor_capture_lead`, {
+    const res = await fetch(`${supabaseUrl}/rest/v1/rpc/clatutor_capture_lead`, {
       method: "POST",
-      headers: { apikey: key, "content-type": "application/json" },
+      headers: { apikey: supabaseKey, "content-type": "application/json" },
       body: JSON.stringify({
         lead: {
           phone,
           name: cut(lead.name, 80),
+          email: cleanEmail(cut(lead.email, 200)) ?? "",
+          exam: cut(lead.exam, 40),
           class: cut(lead.studentClass, 40),
           centre: cut(lead.centre, 40),
           source: sourceName(lead.visit),

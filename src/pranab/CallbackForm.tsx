@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { site, whatsappLink } from "@/site/data";
-import { cleanPhone, type ChatLine } from "./lead";
+import { cleanEmail, cleanPhone, type ChatLine } from "./lead";
 import { saveLead } from "./save";
 
 /** Name and number. Tells the visitor it is saved only when the database has confirmed it. */
@@ -24,9 +24,15 @@ export default function CallbackForm({ form, button, chat, onSaved }: {
       setError("Enter a 10-digit mobile number.");
       return;
     }
+    const typedEmail = String(data.get("email") ?? "").trim();
+    const email = cleanEmail(typedEmail);
+    if (typedEmail && !email) {
+      setError("Check the email address, or leave it empty.");
+      return;
+    }
     setError("");
     setState("sending");
-    const result = await saveLead({ name, phone, form, chat, company: String(data.get("company") ?? "") });
+    const result = await saveLead({ name, phone, email: email ?? "", form, chat, company: String(data.get("company") ?? "") });
     if (result === "saved") return onSaved(name, phone);
     setLink(whatsappLink(`Hello CLATutor, please call me back.\nName: ${name}\nPhone: ${phone}`));
     setState("failed");
@@ -40,6 +46,7 @@ export default function CallbackForm({ form, button, chat, onSaved }: {
         placeholder="Mobile number" aria-label="Mobile number"
         aria-invalid={!!error} aria-describedby={error ? "pr-phone-error" : undefined}
       />
+      <input name="email" type="email" autoComplete="email" maxLength={120} placeholder="Email (optional)" aria-label="Email (optional)" />
       <input name="company" className="pr-trap" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       {error && <p id="pr-phone-error" className="pr-error" role="alert">{error}</p>}
       {state === "failed" && (
@@ -51,7 +58,7 @@ export default function CallbackForm({ form, button, chat, onSaved }: {
       <button type="submit" disabled={state === "sending"}>
         {state === "sending" ? "Saving…" : state === "failed" ? "Try again" : button}
       </button>
-      <p className="pr-small">CLATutor will call or WhatsApp you about your enquiry. Under 18? A parent’s number is fine.</p>
+      <p className="pr-small">CLATutor will call or WhatsApp you about your enquiry, and email you if you add an address. Under 18? A parent’s number is fine.</p>
     </form>
   );
 }

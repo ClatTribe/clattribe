@@ -150,6 +150,7 @@ interface FormErrors {
 }
 
 const App: React.FC = () => {
+  const [email, setEmail] = useState('');
   const [isFormSubmitted, setIsFormSubmitted] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [formData, setFormData] = useState<FormData>({
@@ -240,7 +241,7 @@ const App: React.FC = () => {
         setIsFormSubmitted(true); 
       } else {
         // Also sent to the CLATutor CRM, whether or not the old table accepts it.
-        void saveLead({ name: name.trim(), phone: phone.trim(), form: 'AILET predictor', question: `Category ${category}, AILET score ${score}` });
+        void saveLead({ name: name.trim(), phone: phone.trim(), email: email.trim(), exam: 'AILET', form: 'AILET predictor', question: `Category ${category}, AILET score ${score}` });
 
         // FIRST TIME SUBMISSION: Save data to Supabase
         const SUPABASE_URL = 'https://fjswchcothephgtzqbgq.supabase.co';
@@ -430,6 +431,23 @@ const App: React.FC = () => {
                 {errors.phone && (
                   <p className="mt-1 text-xs text-red-400">{errors.phone}</p>
                 )}
+              </div>
+
+              {/* Email, for CLATutor's follow-ups */}
+              <div>
+                <label htmlFor="lead-email" className="block text-xs font-semibold text-slate-400 mb-1.5">Email (optional)</label>
+                <input
+                  type="email"
+                  id="lead-email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="For study tips"
+                  maxLength={120}
+                  disabled={isSubmitting || isFormSubmitted}
+                  className="w-full px-3 py-2.5 rounded-lg border border-slate-700 bg-slate-800 text-sm text-white placeholder-slate-500 focus:ring-2 focus:ring-[#F59E0B] focus:border-transparent transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                />
+                <p className="mt-1 text-xs text-slate-400">CLATutor may call or WhatsApp you about your CLAT preparation, and email you if you add an address.</p>
               </div>
 
               {/* Category (Editable always) */}
