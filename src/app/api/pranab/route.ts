@@ -1,11 +1,10 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { after, NextResponse } from "next/server";
 import { storeLead } from "@/pranab/database";
 import { CALLBACK, systemPrompt, writtenAnswer } from "@/pranab/knowledge";
 import { cleanPhone, findName, findPhone, hidePhones, type ChatLine, type Visit } from "@/pranab/lead";
 
 export const maxDuration = 30;
-
-const MODEL = "anthropic/claude-haiku-5.5";
 
 /* A light brake on scripts. Each server keeps its own count, so it is not a hard limit. */
 const recent = new Map<string, number[]>();
@@ -18,33 +17,41 @@ function tooMany(ip: string) {
   return times.length > 15;
 }
 
-/* Vercel gives each deployment its own token for its AI Gateway, so no key is stored in the code. */
-async function askModel(request: Request, chat: ChatLine[], page: string, hasNumber: boolean) {
+/* An Anthropic key is used when the project has one. Without it, the call goes through Vercel's AI Gateway,
+   which accepts the token Vercel gives each deployment but needs credit on the Vercel team. */
+function modelAccess(request: Request) {
+  const options = { timeout: 12_000, maxRetries: 1 };
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (key) return { client: new Anthropic({ ...options, apiKey: key }), model: "claude-haiku-5-5" };
   const token = process.env.AI_GATEWAY_API_KEY || request.headers.get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN;
   if (!token) return null;
+  return {
+    client: new Anthropic({ ...options, apiKey: null, authToken: token, baseURL: "https://ai-gateway.vercel.sh" }),
+    model: "anthropic/claude-haiku-5.5",
+  };
+}
+
+async function askModel(request: Request, chat: ChatLine[], page: string, hasNumber: boolean) {
+  const access = modelAccess(request);
+  if (!access) return null;
   try {
-    const res = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
-      method: "POST",
-      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: 600,
-        messages: [
-          { role: "system", content: systemPrompt(page, hasNumber) },
-          ...chat.map((m) => ({ role: m.role, content: hidePhones(m.content) })),
-        ],
-      }),
-      signal: AbortSignal.timeout(20_000),
+    const message = await access.client.messages.create({
+      model: access.model,
+      max_tokens: 2000, // thinking counts towards this; the prompt keeps the reply short
+      output_config: { effort: "low" },
+      system: systemPrompt(page, hasNumber),
+      messages: chat.map((m) => ({ role: m.role, content: hidePhones(m.content) })),
     });
-    if (!res.ok) {
-      console.error("Pranab AI: model unavailable", res.status, (await res.text()).slice(0, 500));
+    if (message.stop_reason !== "end_turn") {
+      console.error("Pranab AI: no usable answer", message.stop_reason);
       return null;
     }
-    const text: string = (await res.json()).choices?.[0]?.message?.content?.trim() ?? "";
+    const text = message.content.map((block) => (block.type === "text" ? block.text : "")).join("").trim();
     const reply = text.replaceAll(CALLBACK, "").trim();
     return reply ? { reply, callback: text.includes(CALLBACK) } : null;
   } catch (error) {
-    console.error("Pranab AI: model unavailable", error);
+    if (error instanceof Anthropic.APIError) console.error("Pranab AI: model unavailable", error.status, error.message);
+    else console.error("Pranab AI: model unavailable", error);
     return null;
   }
 }
