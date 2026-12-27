@@ -21,7 +21,7 @@ export default function Header({ links }: { links: NavLink[] }) {
       <div className="ct-wrap ct-header-row">
         <Link href="/" className="ct-logo" aria-label="CLATutor home" onClick={() => setOpen(false)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/clatutor-logo-on-ivory.svg" alt="CLATutor" width={138} height={44} />
+          <img src="/brand/clatutor-logo.svg" alt="CLATutor" width={138} height={44} />
         </Link>
         <button
           type="button"

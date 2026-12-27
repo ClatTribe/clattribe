@@ -3,13 +3,13 @@ import Link from "next/link";
 import CentreMap from "@/site/CentreMap";
 import CounsellingForm from "@/site/CounsellingForm";
 import CoursePicker from "@/site/CoursePicker";
-import GavelScene from "@/site/GavelScene";
 import PaperBar from "@/site/PaperBar";
 import PassageQuestion from "@/site/PassageQuestion";
 import Reveal from "@/site/Reveal";
 import Screens from "@/site/Screens";
-import Stats, { DaysToExam } from "@/site/Stats";
+import Stats from "@/site/Stats";
 import StudentVideos from "@/site/StudentVideos";
+import WallVideo from "@/site/WallVideo";
 import { batch, lawSchools, legalQuestion, online, site } from "@/site/data";
 import { toolLinks } from "@/site/nav";
 
@@ -20,51 +20,22 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
-      <GavelScene>
-        <div className="ct-caption ct-hero ct-wrap" data-from="0" data-to="0.1">
-          <a href={site.reviews} className="ct-pill">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-              <path d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.100L1.800 9.400 9 8.600z" />
-            </svg>
-            4.9 on Google, from 109 reviews
-          </a>
-          <p className="ct-hero-line">Five Bangalore centres and live online, since 2008</p>
-          <h1>Your seat at a <em>National Law University</em> starts here.</h1>
-          <div className="ct-actions">
-            <Link href="/counselling" className="ct-button">Book free counselling</Link>
-            <Link href="/courses" className="ct-button ct-button-line">Explore courses</Link>
-          </div>
-          <p className="ct-hero-try">
-            Try a question:
-            <Link href="/practice#legal">Legal reasoning</Link>
-            <Link href="/practice#logical">Logical reasoning</Link>
-            <Link href="/practice#english">English</Link>
-          </p>
-        </div>
-        <div className="ct-caption ct-hero-cards" data-from="0" data-to="0.1">
-          <Link href="/courses#online" className="ct-hero-batch">
-            <b><small>Jan</small>1</b>
-            <strong>New {batch.exam} batch</strong>
-            <span>25 students, live online</span>
-          </Link>
-          <div className="ct-hero-days ct-dark">
-            <b><DaysToExam /></b>
-            <span>days to {batch.exam}<strong>Expected 5 Dec 2027</strong></span>
+      <section className="ct-hero">
+        <WallVideo />
+        <div className="ct-wrap ct-hero-row">
+          <h1>Get into a National Law University</h1>
+          <div>
+            <p>
+              CLAT coaching at five Bangalore centres and live online, since 2008. The
+              next {batch.exam} batch starts on {batch.starts}.
+            </p>
+            <div className="ct-actions">
+              <Link href="/counselling" className="ct-button">Book free counselling</Link>
+              <Link href="/courses" className="ct-button ct-button-line">See courses</Link>
+            </div>
           </div>
         </div>
-        <div className="ct-caption ct-wrap" data-from="0.2" data-to="0.36">
-          <h2>Read the <em>facts.</em></h2>
-          <p>Every CLAT question hands you a passage. The answer is already in it.</p>
-        </div>
-        <div className="ct-caption ct-wrap" data-from="0.44" data-to="0.62">
-          <h2>Apply the <em>rule.</em></h2>
-          <p>No prior law needed. You take the principle you are given and test it on new facts.</p>
-        </div>
-        <div className="ct-caption ct-wrap" data-from="0.76" data-to="1">
-          <h2>Make the <em>call.</em></h2>
-          <p>That is how lawyers think, and it is what we teach.</p>
-        </div>
-      </GavelScene>
+      </section>
 
       <section className="ct-section ct-dark">
         <div className="ct-wrap">
@@ -125,14 +96,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="ct-section">
-        <div className="ct-wrap">
-          <Reveal className="ct-center">
-            <h2>Class ends. <em>Preparation doesn’t.</em></h2>
-          </Reveal>
-          <Screens live={toolLinks.map((t) => t.href)} />
-        </div>
-      </section>
+      {toolLinks.length > 0 && (
+        <section className="ct-section">
+          <div className="ct-wrap">
+            <Reveal className="ct-center">
+              <h2>Class ends. <em>Preparation doesn’t.</em></h2>
+            </Reveal>
+            <Screens live={toolLinks.map((t) => t.href)} />
+          </div>
+        </section>
+      )}
 
       <section className="ct-section">
         <div className="ct-wrap">

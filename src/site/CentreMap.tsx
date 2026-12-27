@@ -16,7 +16,7 @@ export default function CentreMap() {
       <svg viewBox="0 0 640 580" role="img" aria-label="Map of the five CLATutor centres in Bangalore">
         <defs>
           <pattern id="ct-dots" width="16" height="16" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1.5" fill="#c98500" />
+            <circle cx="2" cy="2" r="1.5" fill="#0a0a0a" />
           </pattern>
           <radialGradient id="ct-fade" cx="0.45" cy="0.55" r="0.55">
             <stop offset="0" stopColor="#fff" stopOpacity="0.5" />
@@ -32,7 +32,7 @@ export default function CentreMap() {
               key={p.name}
               d={`M${hub.x} ${hub.y} Q${bend.x} ${bend.y} ${p.x} ${p.y}`}
               fill="none"
-              stroke="#c98500"
+              stroke="#0a0a0a"
               strokeWidth={i === active ? 3 : 1.25}
               strokeOpacity={i === active ? 1 : 0.4}
               initial={{ pathLength: 0 }}
