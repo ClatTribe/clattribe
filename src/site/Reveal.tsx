@@ -14,7 +14,7 @@ export default function Reveal({
   const still = useReducedMotion();
   return (
     <motion.div
-      className={className}
+      className={className ? `ct-reveal ${className}` : "ct-reveal"}
       initial={still ? false : { opacity: 0, y: 44 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -12% 0px" }}
