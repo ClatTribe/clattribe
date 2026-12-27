@@ -48,7 +48,7 @@ export default function Papers({ today }: { today: number }) {
 
   return (
     <section>
-      <h1>Past papers and your mock scores</h1>
+      <h1>Past papers and your <em>mock scores</em></h1>
       <p className="a-lead">Sit each paper in one 120-minute stretch, then log the score to watch your trend.</p>
 
       <ul className="a-papers a-panel">

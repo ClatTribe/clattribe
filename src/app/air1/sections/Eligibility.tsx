@@ -12,14 +12,14 @@ export default function Eligibility({ category, setCategory }: { category: Categ
 
   return (
     <section>
-      <h1>Which law exams can you take?</h1>
+      <h1>Which <em>law exams</em> can you take?</h1>
       <p className="a-lead">Enter your Class 12 percentage. Still in school? Use what you expect to score.</p>
       <div className="a-controls">
         <label className="a-field a-rank"><span>Class 12 percentage</span>
           <input type="number" min={0} max={100} inputMode="decimal" value={marks} placeholder="72" onChange={(e) => setMarks(e.target.value)} /></label>
         <CategoryPicker value={category} onChange={setCategory} />
       </div>
-      <p className="a-answer" aria-live="polite">
+      <p className="a-answer a-dark a-fit" aria-live="polite">
         {pct !== null && !valid ? "Enter a percentage between 0 and 100."
           : valid ? <>You meet the marks rule for <mark>{ok} of {ELIGIBILITY.length}</mark> exams.</>
           : "Your result will show against each exam below."}

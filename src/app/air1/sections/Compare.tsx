@@ -37,11 +37,11 @@ export default function Compare({ category, setCategory }: { category: Category;
 
   return (
     <section>
-      <h1>Compare National Law Universities</h1>
+      <h1>Compare <em>National Law Universities</em></h1>
       <p className="a-lead">Tick up to three to see them side by side.</p>
 
       {chosen.length > 0 && (
-        <div className="a-scroll a-panel a-side">
+        <div className="a-scroll a-panel a-side a-dark">
           <table>
             <thead><tr><td />{chosen.map((s) => (
               <th scope="col" key={s.id}>{s.nlu}<small>{s.course}</small><button className="a-link" onClick={() => toggle(s.id)}>Remove</button></th>

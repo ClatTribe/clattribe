@@ -47,8 +47,8 @@ export default function Predictor({ rank, setRank, category, setCategory, go }: 
   return (
     <section className="a-stage">
       <div className="a-stage-side">
-      <h1>Where can your CLAT rank take you?</h1>
-      <p className="a-lead">Type your rank or drag the light. Each bar ends at the last All India Rank admitted in CLAT 2026.</p>
+      <h1>Where can your <em>CLAT rank</em> take you?</h1>
+      <p className="a-lead">Type your rank or drag the gold marker. Each bar ends at the last All India Rank admitted in CLAT 2026.</p>
 
       <div className="a-controls">
         <label className="a-field a-rank">
@@ -68,7 +68,7 @@ export default function Predictor({ rank, setRank, category, setCategory, go }: 
         <CategoryPicker value={category} onChange={setCategory} />
       </div>
 
-      <div className="a-answer" aria-live="polite">
+      <div className="a-answer a-dark" aria-live="polite">
         {within.length > 0 ? (
           <>
             <p className="a-reach"><strong><CountUp value={within.length} /></strong><span>of {rows.length} {category} lists<br />within your rank</span></p>
@@ -82,6 +82,7 @@ export default function Predictor({ rank, setRank, category, setCategory, go }: 
       </div>
 
       <div className="a-stage-main">
+      <div className="a-panel">
       <div className="a-chart" style={{ "--line": line } as React.CSSProperties}>
         <div className="a-axis">
           <span className="a-axis-name">Rank</span>
@@ -123,6 +124,7 @@ export default function Predictor({ rank, setRank, category, setCategory, go }: 
           })}
         </ol>
         <div className="a-line" aria-hidden="true" />
+      </div>
       </div>
 
       <div className="a-prose">

@@ -32,7 +32,7 @@ export function Sheets() {
 export function Faqs() {
   return (
     <section>
-      <h1>Questions students ask</h1>
+      <h1>Questions <em>students ask</em></h1>
       <div className="a-faqs a-panel">
         {FAQS.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
       </div>

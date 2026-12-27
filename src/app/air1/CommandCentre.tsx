@@ -8,6 +8,7 @@ import { CLAT_2028_EXPECTED, DATA_CHECKED, SOURCES, type Category } from "./data
 import { daysBetween, fmtDate, useStored, useToday } from "./lib";
 import CountUp from "./sections/CountUp";
 import logo from "./logo.svg";
+import logoDark from "./logo-dark.svg";
 import Predictor from "./sections/Predictor";
 import Forms from "./sections/Forms";
 import Compare from "./sections/Compare";
@@ -103,7 +104,7 @@ export default function CommandCentre() {
       </div>
 
       <main className="a-main" ref={mainRef} tabIndex={-1}>
-        <motion.div key={tab} initial={moved ? { opacity: 0, x: 48 * moved } : false} animate={{ opacity: 1, x: 0 }}>
+        <motion.div key={tab} data-first={moved === 0 || undefined} initial={moved ? { opacity: 0, x: 48 * moved } : false} animate={{ opacity: 1, x: 0 }}>
           {tab === "predictor" && <Predictor rank={rank} setRank={setRank} category={category} setCategory={setCategory} go={go} />}
           {tab === "forms" && <Forms today={today} />}
           {tab === "compare" && <Compare category={category} setCategory={setCategory} />}
@@ -114,20 +115,21 @@ export default function CommandCentre() {
           {tab === "sheets" && <Sheets />}
           {tab === "faq" && <Faqs />}
         </motion.div>
-
-          <footer className="a-foot">
-            <details>
-              <summary>Where these facts come from</summary>
-              <p>Last checked on {fmtDate(DATA_CHECKED)}. Most are published reports of official notices, so confirm on the official site before you pay or apply.</p>
-              <ul>
-                {SOURCES.map((s) => (
-                  <li key={s.fact}>{s.fact}: <a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a></li>
-                ))}
-              </ul>
-            </details>
-            <p>CLATutor, Bengaluru. <a href="https://clatutor.com/">clatutor.com</a></p>
-          </footer>
       </main>
+
+      <footer className="a-foot a-dark"><div>
+        <details>
+          <summary>Where these facts come from</summary>
+          <p>Last checked on {fmtDate(DATA_CHECKED)}. Most are published reports of official notices, so confirm on the official site before you pay or apply.</p>
+          <ul>
+            {SOURCES.map((s) => (
+              <li key={s.fact}>{s.fact}: <a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a></li>
+            ))}
+          </ul>
+        </details>
+        <Image className="a-logo" src={logoDark} alt="" unoptimized />
+        <p>CLATutor, Bengaluru. <a href="https://clatutor.com/">clatutor.com</a></p>
+      </div></footer>
     </MotionConfig>
   );
 }

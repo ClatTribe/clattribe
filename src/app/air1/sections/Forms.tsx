@@ -17,7 +17,7 @@ export default function Forms({ today }: { today: number }) {
 
   return (
     <section>
-      <h1>Law entrance forms and dates</h1>
+      <h1>Law entrance <em>forms and dates</em></h1>
       <p className="a-lead">Sorted by what needs you first. Add a date to your calendar and it will remind you two days before.</p>
       <p className="a-notice"><strong>CLAT 2027 counselling is on hold.</strong> The Consortium will not go ahead until the answer key case is decided.</p>
       <div className="a-filters" role="group" aria-label="Filter by status">

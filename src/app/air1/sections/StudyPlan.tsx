@@ -40,7 +40,7 @@ export default function StudyPlan({ today }: { today: number }) {
 
   return (
     <section>
-      <h1>Your plan for CLAT 2028</h1>
+      <h1>Your plan for <em>CLAT 2028</em></h1>
       <p className="a-lead">It starts today and works back from {fmtDate(dayOf(CLAT_2028_EXPECTED))}, the expected exam date.</p>
 
       <ol className="a-phases">

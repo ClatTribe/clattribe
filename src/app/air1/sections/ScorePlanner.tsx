@@ -27,7 +27,7 @@ export default function ScorePlanner({ useRank: applyRank }: { useRank: (r: numb
 
   return (
     <section>
-      <h1>Plan the score behind your rank</h1>
+      <h1>Plan the <em>score</em> behind your rank</h1>
       <p className="a-lead">Set how many questions you will attempt in each section and how many you usually get right.</p>
       <div className="a-planner">
         <div className="a-rows a-panel">
@@ -45,7 +45,7 @@ export default function ScorePlanner({ useRank: applyRank }: { useRank: (r: numb
             );
           })}
         </div>
-        <div className="a-total a-panel" aria-live="polite">
+        <div className="a-total a-panel a-dark" aria-live="polite">
           <p className="a-big"><CountUp value={total} decimals={2} /></p>
           <p>marks out of 120</p>
           <p>In CLAT 2027 that was a rank {text}.</p>
