@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CLAT_2028_EXPECTED, DATA_CHECKED, SOURCES, type Category } from "./data";
 import { daysBetween, fmtDate, useStored, useToday } from "./lib";
@@ -66,10 +67,10 @@ export default function CommandCentre() {
   return (
     <>
       <header className="a-top">
-        <a className="a-brand" href="#predictor" onClick={(e) => { e.preventDefault(); go("predictor"); }}>
-          <Image className="a-logo" src={logo} alt="CLATutor" unoptimized />
+        <div className="a-brand">
+          <Link href="/"><Image className="a-logo" src={logo} alt="CLATutor home" unoptimized /></Link>
           <span className="a-product">AIR 1 Command Centre</span>
-        </a>
+        </div>
         <a className="a-btn" href={WHATSAPP} target="_blank" rel="noopener noreferrer">
           <span className="a-long">Talk to a mentor on WhatsApp</span>
           <span className="a-short">Ask a mentor</span>

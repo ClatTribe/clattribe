@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const toolText: Record<string, string> = {
   "/portal": "Lessons, tests and current affairs between classes.",
-  "/air1": "One screen that plans your day and tracks where you stand.",
+  "/air1": "See which law universities your rank can reach, and track every form and date.",
 };
 
 export default function HomePage() {
