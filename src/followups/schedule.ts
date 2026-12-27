@@ -5,19 +5,32 @@ const DAY = 24 * HOUR;
 
 /* Days after the first message. The same ten slots as IPM Careers' series. */
 export const EMAIL_DAYS = [0, 1, 3, 5, 7, 10, 14, 18, 25, 35];
+/* Students in Class 12 or repeating decide within weeks, so theirs is shorter, as at IPM Careers. */
+export const FAST_EMAIL_DAYS = [0, 1, 2, 4, 6, 8, 10, 13, 17, 21];
 export const WHATSAPP_DAYS = [0, 4];
 
 const indiaHour = (now: number) => new Date(now + 5.5 * HOUR).getUTCHours();
 const indiaDay = (time: number) => Math.floor((time + 5.5 * HOUR) / DAY);
 
+/** Emails above this number answer a repeat enquiry and are not part of the series. */
+export const REPLY_STEP = 100;
+
 /** The step to send now, counted from 1, or null. Steps go in order, and never two on one day. */
 export function dueStep(lead: FollowUpLead, days: number[], now: number): number | null {
-  const last = lead.history.reduce((a, b) => (b.step > a.step ? b : a), { step: 0, at: 0, status: "" });
+  const done = Math.max(0, ...lead.history.filter((h) => h.step <= REPLY_STEP).map((h) => h.step));
   if (lead.history.filter((h) => h.status === "failed").length > 1) return null; // the address or number doesn't work
-  const step = last.step + 1;
+  const step = done + 1;
   if (step > days.length) return null;
-  if (last.step && indiaDay(now) <= indiaDay(last.at)) return null;
+  if (wroteToday(lead, now)) return null;
   return indiaDay(now) >= indiaDay(lead.start) + days[step - 1] ? step : null;
+}
+
+/** True if they have had a message on this channel today. */
+export const wroteToday = (lead: FollowUpLead, now: number) => lead.history.some((h) => indiaDay(h.at) >= indiaDay(now));
+
+export function emailDays(lead: FollowUpLead, now: number): number[] {
+  const { stage } = examPlan(lead.class, lead.created_at, now);
+  return stage === "now" || stage === "retake" ? FAST_EMAIL_DAYS : EMAIL_DAYS;
 }
 
 /** The welcome email answers an enquiry, so it goes at any hour. The rest wait for the day. */

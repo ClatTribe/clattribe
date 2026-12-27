@@ -1,7 +1,7 @@
 import { NotAllowed, rpc, type Candidates, type Channel, type NewLead } from "./database";
-import { buildEmail, newLeadAlert } from "./emails";
+import { askedWith, buildEmail, buildReply, newLeadAlert } from "./emails";
 import { gmailReady, openGmail } from "./gmail";
-import { dueStep, EMAIL_DAYS, emailHour, WHATSAPP_DAYS, whatsappHour } from "./schedule";
+import { dueStep, emailDays, emailHour, REPLY_STEP, WHATSAPP_DAYS, whatsappHour, wroteToday } from "./schedule";
 import * as wa from "./whatsapp";
 
 /* Gmail allows about 500 a day. The WhatsApp limit is low on purpose: IPM Careers keeps its own to 25 a day,
@@ -15,10 +15,16 @@ const short = (error: unknown) => (error instanceof Error ? error.message : Stri
 async function sendEmails(key: string, now: number, stopAt: number) {
   const fresh = await rpc<NewLead[]>("clatutor_new_leads", { key });
   const { leads, last_day } = await rpc<Candidates>("clatutor_follow_up_candidates", { key, channel: "Email" });
+  const asked = new Map(fresh.map((lead) => [lead.id, lead]));
+  // Someone who enquires again gets an answer to that, unless we have already written to them today.
+  const reply = (lead: Candidates["leads"][number]) => {
+    const again = asked.get(lead.id);
+    return again && again.enquiries > 1 && lead.history.length && !wroteToday(lead, now) ? REPLY_STEP + again.enquiries : null;
+  };
   const due = leads
-    .map((lead) => ({ lead, step: dueStep(lead, EMAIL_DAYS, now) }))
-    .filter((d): d is { lead: typeof d.lead; step: number } => d.step !== null && emailHour(d.step, now))
-    .sort((a, b) => a.step - b.step) // welcomes first
+    .map((lead) => ({ lead, step: reply(lead) ?? dueStep(lead, emailDays(lead, now), now) }))
+    .filter((d): d is { lead: typeof d.lead; step: number } => d.step !== null && (d.step > REPLY_STEP || emailHour(d.step, now)))
+    .sort((a, b) => (a.step % REPLY_STEP) - (b.step % REPLY_STEP)) // welcomes and answers first
     .slice(0, Math.max(0, Math.min(EMAILS_A_RUN, EMAILS_A_DAY - last_day)));
   if (!due.length && !fresh.length) return { alerts: 0, due: 0, sent: 0, failed: 0 };
 
@@ -35,7 +41,8 @@ async function sendEmails(key: string, now: number, stopAt: number) {
     }
     for (const { lead, step } of due) {
       if (Date.now() > stopAt) break;
-      const mail = buildEmail(lead, step, now);
+      const form = askedWith(asked.get(lead.id));
+      const mail = step > REPLY_STEP ? buildReply(lead, form) : buildEmail(lead, step, now, form);
       if (!(await claim(key, lead.id, "Email", step, mail.subject))) continue;
       try {
         await gmail.send(lead.email, mail);

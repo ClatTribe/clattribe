@@ -1,5 +1,5 @@
 -- CLATutor's automatic follow-ups by email and WhatsApp. Run after leads.sql.
--- The website sends them (src/followups). Every five minutes this database calls the website with a key kept in
+-- The website sends them (src/followups). Every two minutes this database calls the website with a key kept in
 -- Supabase Vault, and the website hands the same key back to read and record follow-ups. No key, no access.
 
 -- One row per lead: when each series began, whether they opted out, and the token in their unsubscribe link.
