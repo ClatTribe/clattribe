@@ -15,15 +15,19 @@ import Eligibility from "./sections/Eligibility";
 import ScorePlanner from "./sections/ScorePlanner";
 import Papers from "./sections/Papers";
 import StudyPlan from "./sections/StudyPlan";
+import StarterKit from "./sections/StarterKit";
+import GkCapsule from "./sections/GkCapsule";
 import { Sheets, Faqs } from "./sections/Reference";
 
 const TABS = [
   ["predictor", "Rank predictor"],
-  ["forms", "Forms and dates"],
+  ["start", "Starter kit"],
+  ["gk", "GK capsule"],
+  ["forms", "Dates"],
   ["compare", "Compare NLUs"],
   ["eligibility", "Eligibility"],
   ["score", "Score planner"],
-  ["papers", "Papers and mocks"],
+  ["papers", "Papers"],
   ["plan", "Study plan"],
   ["sheets", "Cheat sheets"],
   ["faq", "Questions"],
@@ -106,6 +110,8 @@ export default function CommandCentre({ teamPhotos }: { teamPhotos: boolean }) {
       <main className="a-main" ref={mainRef} tabIndex={-1}>
         <motion.div key={tab} data-first={moved === 0 || undefined} initial={moved ? { x: 48 * moved } : false} animate={{ x: 0 }}>
           {tab === "predictor" && <Predictor rank={rank} setRank={setRank} category={category} setCategory={setCategory} go={go} />}
+          {tab === "start" && <StarterKit go={go} />}
+          {tab === "gk" && <GkCapsule />}
           {tab === "forms" && <Forms today={today} />}
           {tab === "compare" && <Compare category={category} setCategory={setCategory} />}
           {tab === "eligibility" && <Eligibility category={category} setCategory={setCategory} />}
