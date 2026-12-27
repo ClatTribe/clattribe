@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Reveal from "@/site/Reveal";
 import { site } from "@/site/data";
 
 export const metadata: Metadata = {
@@ -22,7 +23,7 @@ export default function AboutPage() {
       <section className="ct-section">
         <div className="ct-wrap ct-people">
           <h2>Who you will learn from</h2>
-          <article>
+          <Reveal className="ct-card">
             <h3>Pranab K. Mehta</h3>
             <p className="ct-course-when">Academic head</p>
             <p>
@@ -30,18 +31,18 @@ export default function AboutPage() {
               for CLAT, CAT, GMAT and other entrance exams. He runs academics and the technology
               behind it.
             </p>
-          </article>
-          <article>
+          </Reveal>
+          <Reveal className="ct-card">
             <h3>Niraj Kumar</h3>
             <p className="ct-course-when">Mathematics</p>
             <p>
               Teaching at CLATutor since 2008. He takes arithmetic and mathematics, and built the
               institute’s ties with schools and colleges.
             </p>
-          </article>
+          </Reveal>
         </div>
       </section>
-      <section className="ct-section ct-yellow">
+      <section className="ct-section ct-verdict">
         <div className="ct-wrap ct-closing">
           <h2>Come and meet us</h2>
           <p>

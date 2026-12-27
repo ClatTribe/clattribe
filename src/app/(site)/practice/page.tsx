@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PassageQuestion from "@/site/PassageQuestion";
+import Reveal from "@/site/Reveal";
 import { sections } from "@/site/data";
 
 export const metadata: Metadata = {
@@ -22,17 +23,17 @@ export default function PracticePage() {
       </section>
       {sections.map((s) => (
         <section key={s.id} id={s.id} className="ct-section ct-practice">
-          <div className="ct-wrap ct-practice-grid">
+          <Reveal className="ct-wrap ct-practice-grid">
             <div>
               <h2>{s.name}</h2>
               <p>{s.asks}</p>
               <p>{s.range} of the 120 questions.</p>
             </div>
             <PassageQuestion title="Read the passage" question={s.question} />
-          </div>
+          </Reveal>
         </section>
       ))}
-      <section className="ct-section ct-yellow">
+      <section className="ct-section ct-verdict">
         <div className="ct-wrap ct-closing">
           <h2>Want to know where you stand?</h2>
           <p>Talk through your answers with a senior teacher in a free session.</p>

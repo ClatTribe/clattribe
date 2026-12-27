@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Reveal from "@/site/Reveal";
 import { batch, courses, online, whatsappLink } from "@/site/data";
 
 export const metadata: Metadata = {
@@ -22,7 +23,7 @@ export default function CoursesPage() {
       <section className="ct-section">
         <div className="ct-wrap ct-course-list">
           {courses.map((c) => (
-            <article key={c.id} id={c.id}>
+            <article key={c.id} id={c.id}><Reveal className="ct-card">
               <div>
                 <h2>{c.name}</h2>
                 <p className="ct-course-when">{c.forWhom}</p>
@@ -36,11 +37,11 @@ export default function CoursesPage() {
                   Ask for timings and fees on WhatsApp
                 </a>
               </div>
-            </article>
+            </Reveal></article>
           ))}
         </div>
       </section>
-      <section className="ct-section ct-dark" id="online">
+      <section className="ct-section ct-glow" id="online">
         <div className="ct-wrap ct-batch">
           <div>
             <h2>{batch.exam} online</h2>

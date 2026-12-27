@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function CounsellingPage() {
   return (
-    <section className="ct-section ct-yellow ct-fill">
+    <section className="ct-section ct-verdict ct-fill">
       <div className="ct-wrap ct-split">
         <div>
           <h1>Free counselling</h1>
