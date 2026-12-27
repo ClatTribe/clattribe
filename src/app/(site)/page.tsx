@@ -9,9 +9,10 @@ import Reveal from "@/site/Reveal";
 import Screens from "@/site/Screens";
 import Stats from "@/site/Stats";
 import StudentVideos from "@/site/StudentVideos";
-import WallVideo from "@/site/WallVideo";
+import TeacherStage from "@/site/TeacherStage";
 import { batch, lawSchools, legalQuestion, online, site } from "@/site/data";
 import { toolLinks } from "@/site/nav";
+import { teachers } from "@/site/teachers";
 
 export const metadata: Metadata = {
   title: { absolute: "CLATutor: CLAT coaching in Bangalore and online" },
@@ -20,18 +21,20 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
-      <section className="ct-hero">
-        <WallVideo />
-        <div className="ct-wrap ct-hero-row">
-          <h1>Get into a National Law University</h1>
-          <div>
+      <section className={teachers.length ? "ct-hero" : "ct-hero is-bare"}>
+        <h1>
+          We’re <br className="ct-phone" />on <br className="ct-wide" />your <br className="ct-phone" />side.
+        </h1>
+        {teachers.length > 0 && <TeacherStage teachers={teachers} />}
+        <div className="ct-hero-foot">
+          <div className="ct-wrap">
             <p>
-              CLAT coaching at five Bangalore centres and live online, since 2008. The
-              next {batch.exam} batch starts on {batch.starts}.
+              {teachers.length > 0 ? "Nine teachers, five Bangalore centres" : "Five Bangalore centres"} and live
+              classes online. Coaching for CLAT since 2008.
             </p>
             <div className="ct-actions">
               <Link href="/counselling" className="ct-button">Book free counselling</Link>
-              <Link href="/courses" className="ct-button ct-button-line">See courses</Link>
+              <Link href="/about" className="ct-button ct-button-line">Meet the teachers</Link>
             </div>
           </div>
         </div>

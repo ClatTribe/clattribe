@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins, STIX_Two_Text } from "next/font/google";
+import { Archivo, Poppins, STIX_Two_Text } from "next/font/google";
 import Footer from "@/site/Footer";
 import Header from "@/site/Header";
 import { mainLinks, toolLinks } from "@/site/nav";
@@ -7,6 +7,7 @@ import WhatsAppButton from "@/site/WhatsAppButton";
 import "./site.css";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--ct-sans" });
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--ct-display" });
 const stix = STIX_Two_Text({ subsets: ["latin"], variable: "--ct-serif" });
 
 const title = "CLATutor: CLAT coaching in Bangalore and online";
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   const links = [...mainLinks, ...toolLinks];
   return (
-    <div className={`ct ${poppins.variable} ${stix.variable}`}>
+    <div className={`ct ${poppins.variable} ${archivo.variable} ${stix.variable}`}>
       <a href="#content" className="ct-skip">Skip to content</a>
       <Header links={links} />
       <div id="content">{children}</div>

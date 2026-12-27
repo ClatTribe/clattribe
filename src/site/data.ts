@@ -132,7 +132,7 @@ export const online = {
 };
 
 export const studentVideos = [
-  { name: "Pawan", detail: "NLSIU", file: "clat-nlsiu-student-testimonial-pawan-strategy-landscape.mp4" },
+  { name: "Pavan", detail: "NLSIU", file: "clat-nlsiu-student-testimonial-pawan-strategy-landscape.mp4" },
   { name: "Leon", detail: "AIR 349", file: "clatutor-clat-coaching-student-testimonial-leon-air349-landscape.mp4" },
   { name: "Avantika", file: "clatutor%20avantika%2016x9.mp4" },
   { name: "Bhargav", file: "clatutor%20bhargav%2016x9.mp4" },
