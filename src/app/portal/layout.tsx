@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { Host_Grotesk, STIX_Two_Text } from "next/font/google";
+import { Fraunces, Host_Grotesk, STIX_Two_Text } from "next/font/google";
 import Shell from "@/portal/components/Shell";
 import "./portal.css";
 
 const ui = Host_Grotesk({ subsets: ["latin"], variable: "--pt-ui" });
+const display = Fraunces({ subsets: ["latin"], style: ["normal", "italic"], variable: "--pt-display" });
 const reading = STIX_Two_Text({ subsets: ["latin"], variable: "--pt-reading" });
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`pt ${ui.variable} ${reading.variable}`}>
+    <div className={`pt ${ui.variable} ${display.variable} ${reading.variable}`}>
       <Shell>{children}</Shell>
     </div>
   );

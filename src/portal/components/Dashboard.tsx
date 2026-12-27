@@ -162,7 +162,17 @@ export default function Dashboard({ tests }: { tests: TestSummary[] }) {
   return (
     <div className="pt-today">
       <section className="pt-today-work">
-        <h1>{ready && state.name ? `Today’s work, ${state.name}` : "Today’s work"}</h1>
+        <h1>
+          {ready && state.name ? (
+            <>
+              Today’s work, <em>{state.name}</em>
+            </>
+          ) : (
+            <>
+              Today’s <em>work</em>
+            </>
+          )}
+        </h1>
         <p className="pt-lead">
           {next ? `About ${minutesLeft} minutes. ` : "You have finished today’s plan. "}
           {weakest ? `${SECTION_BY_ID[weakest].name} needs you most. ` : ""}

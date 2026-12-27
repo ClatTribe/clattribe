@@ -7,7 +7,9 @@ export const metadata: Metadata = { title: "Past papers" };
 export default function PapersPage() {
   return (
     <>
-      <h1>Past papers</h1>
+      <h1>
+        Sit a <em>past paper</em>
+      </h1>
       <p className="pt-lead">
         Sit one in a single two-hour stretch, on paper, with the phone in another room. CLAT is a pen-and-paper exam.
       </p>
