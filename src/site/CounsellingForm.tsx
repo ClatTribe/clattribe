@@ -25,6 +25,7 @@ export default function CounsellingForm() {
     const result = await saveLead({
       name: get("name"),
       phone: get("phone"),
+      email: get("email"),
       studentClass: get("stage"),
       centre: get("centre") === "Malleshwaram" ? "Malleswaram" : get("centre"), // the CRM's spelling
       question: get("question"),
@@ -68,6 +69,10 @@ export default function CounsellingForm() {
           title="Enter a phone number with at least 10 digits"
         />
       </label>
+      <label className="ct-form-wide">
+        Email (optional, for study tips and course details)
+        <input name="email" type="email" autoComplete="email" maxLength={120} />
+      </label>
       <label>
         Class
         <select name="stage" defaultValue="Class 12">
@@ -93,7 +98,7 @@ export default function CounsellingForm() {
         <button type="submit" className="ct-button" disabled={state.step === "saving"}>
           {state.step === "saving" ? "Saving…" : "Request free counselling"}
         </button>
-        <p className="ct-form-hint">CLATutor will call or WhatsApp you about your enquiry. Under 18? A parent’s number is fine.</p>
+        <p className="ct-form-hint">CLATutor will call or WhatsApp you about your enquiry, and email you if you add an address. Under 18? A parent’s number is fine.</p>
       </div>
     </form>
   );

@@ -60,16 +60,18 @@ begin
     order by created_at desc limit 1;
 
   if found_id is null then
-    insert into clatutor.leads (id, name, phone, class, centre, source, exam, stage, created_at, conversations)
+    insert into clatutor.leads (id, name, phone, email, class, centre, source, exam, stage, created_at, conversations)
     values (
-      gen_random_uuid()::text, left(coalesce(lead->>'name', ''), 80), digits, left(coalesce(lead->>'class', ''), 40),
-      left(coalesce(lead->>'centre', ''), 40), left(coalesce(nullif(lead->>'source', ''), 'Website'), 40), 'CLAT UG', 'New Lead',
+      gen_random_uuid()::text, left(coalesce(lead->>'name', ''), 80), digits, left(coalesce(lead->>'email', ''), 120),
+      left(coalesce(lead->>'class', ''), 40), left(coalesce(lead->>'centre', ''), 40), left(coalesce(nullif(lead->>'source', ''), 'Website'), 40),
+      left(coalesce(nullif(lead->>'exam', ''), 'CLAT UG'), 40), 'New Lead',
       (extract(epoch from now()) * 1000)::bigint, entries
     );
   else
     -- Details the team already has are never overwritten.
     update clatutor.leads set
       name = coalesce(nullif(name, ''), left(coalesce(lead->>'name', ''), 80)),
+      email = coalesce(nullif(email, ''), left(coalesce(lead->>'email', ''), 120)),
       class = coalesce(nullif(class, ''), left(coalesce(lead->>'class', ''), 40)),
       centre = coalesce(nullif(centre, ''), left(coalesce(lead->>'centre', ''), 40)),
       conversations = case when jsonb_array_length(conversations) < 300 then conversations || entries else conversations end

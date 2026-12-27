@@ -18,6 +18,7 @@ interface FormErrors {
 }
 
 const PredictorForm: React.FC<PredictorFormProps> = ({ onPredict, isLoading }) => {
+  const [email, setEmail] = useState('');
   const [isFormSubmitted, setIsFormSubmitted] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [formData, setFormData] = useState<UserPreferences>({
@@ -101,7 +102,7 @@ const PredictorForm: React.FC<PredictorFormProps> = ({ onPredict, isLoading }) =
       }
 
       // Also sent to the CLATutor CRM, whether or not the old table accepts it.
-      void saveLead({ name: formData.fullName.trim(), phone: formData.phoneNumber.trim(), form: 'NLU preference list', question: `Category ${formData.category}, CLAT rank ${formData.rank}` });
+      void saveLead({ name: formData.fullName.trim(), phone: formData.phoneNumber.trim(), email: email.trim(), form: 'NLU preference list', question: `Category ${formData.category}, CLAT rank ${formData.rank}` });
 
       // FIRST TIME SUBMISSION: Save data to Supabase
       const SUPABASE_URL = 'https://fjswchcothephgtzqbgq.supabase.co';
@@ -216,6 +217,23 @@ const PredictorForm: React.FC<PredictorFormProps> = ({ onPredict, isLoading }) =
           {errors.phoneNumber && (
             <p className="mt-1 text-xs text-red-400">{errors.phoneNumber}</p>
           )}
+        </div>
+
+        {/* Email, for CLATutor's follow-ups */}
+        <div>
+          <label htmlFor="lead-email" className="block text-xs font-medium text-gray-400 mb-2">Email (optional)</label>
+          <input
+            type="email"
+            id="lead-email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="For study tips"
+            maxLength={120}
+            disabled={isSubmitting || isFormSubmitted}
+            className="w-full bg-[#1e293b] border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#F59E0B] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+          />
+          <p className="mt-1 text-xs text-gray-400">CLATutor may call or WhatsApp you about your CLAT preparation, and email you if you add an address.</p>
         </div>
         
         {/* Category - Always editable */}

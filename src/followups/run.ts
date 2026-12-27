@@ -1,0 +1,117 @@
+import { NotAllowed, rpc, type Candidates, type Channel, type NewLead } from "./database";
+import { buildEmail, newLeadAlert } from "./emails";
+import { gmailReady, openGmail } from "./gmail";
+import { dueStep, EMAIL_DAYS, emailHour, WHATSAPP_DAYS, whatsappHour } from "./schedule";
+import * as wa from "./whatsapp";
+
+/* Gmail allows about 500 a day. The WhatsApp limit is low on purpose: IPM Careers keeps its own to 25 a day,
+   so that WhatsApp does not restrict a new number. */
+const EMAILS_A_DAY = 300;
+const EMAILS_A_RUN = 15;
+const WHATSAPPS_A_DAY = 10;
+
+const short = (error: unknown) => (error instanceof Error ? error.message : String(error)).slice(0, 250);
+
+async function sendEmails(key: string, now: number, stopAt: number) {
+  const fresh = await rpc<NewLead[]>("clatutor_new_leads", { key });
+  const { leads, last_day } = await rpc<Candidates>("clatutor_follow_up_candidates", { key, channel: "Email" });
+  const due = leads
+    .map((lead) => ({ lead, step: dueStep(lead, EMAIL_DAYS, now) }))
+    .filter((d): d is { lead: typeof d.lead; step: number } => d.step !== null && emailHour(d.step, now))
+    .sort((a, b) => a.step - b.step) // welcomes first
+    .slice(0, Math.max(0, Math.min(EMAILS_A_RUN, EMAILS_A_DAY - last_day)));
+  if (!due.length && !fresh.length) return { alerts: 0, due: 0, sent: 0, failed: 0 };
+
+  const gmail = openGmail();
+  let sent = 0;
+  let failed = 0;
+  try {
+    await gmail.check(); // a wrong password stops here, before any step is used up
+    for (const lead of fresh) {
+      if (!(await claim(key, lead.id, "Alert", lead.enquiries, "New enquiry"))) continue;
+      const error = await gmail.alert(newLeadAlert(lead)).then(() => "", short);
+      if (error) console.error("New lead alert failed:", error);
+      await result(key, lead.id, "Alert", lead.enquiries, error ? "failed" : "sent", error);
+    }
+    for (const { lead, step } of due) {
+      if (Date.now() > stopAt) break;
+      const mail = buildEmail(lead, step, now);
+      if (!(await claim(key, lead.id, "Email", step, mail.subject))) continue;
+      try {
+        await gmail.send(lead.email, mail);
+        await result(key, lead.id, "Email", step, "sent");
+        sent++;
+      } catch (error) {
+        console.error("Follow-up email failed:", short(error));
+        await result(key, lead.id, "Email", step, "failed", short(error));
+        failed++;
+        if (failed >= 3) break;
+      }
+    }
+  } finally {
+    gmail.close();
+  }
+  return { alerts: fresh.length, due: due.length, sent, failed };
+}
+
+async function sendWhatsApps(key: string, now: number) {
+  const { leads, last_day, last_month } = await rpc<Candidates>("clatutor_follow_up_candidates", { key, channel: "WhatsApp" });
+  const replies = last_month || last_day ? await handleReplies(key) : 0;
+  const next = leads.find((lead) => wa.indianMobile(lead.phone) && dueStep(lead, WHATSAPP_DAYS, now));
+  if (!next || !whatsappHour(now) || last_day >= WHATSAPPS_A_DAY) return { replies, sent: 0 };
+  if (!(await wa.numberHealthy()) || (await wa.tooManyFailures())) return { replies, sent: 0, paused: "The WhatsApp number needs a rest" };
+
+  // One message a run, so there is never a burst from the shared number.
+  const step = dueStep(next, WHATSAPP_DAYS, now)!;
+  const phone = wa.indianMobile(next.phone)!;
+  const busy = await wa.inAnotherChat(phone);
+  if (!(await claim(key, next.id, "WhatsApp", step, wa.TEMPLATES[step - 1]))) return { replies, sent: 0 };
+  if (busy) {
+    await result(key, next.id, "WhatsApp", step, "skipped", "Already chatting with IPM Careers on this number");
+    return { replies, sent: 0, skipped: 1 };
+  }
+  try {
+    await wa.sendTemplate(phone, step, next.name, `clatutor-${next.id}-${step}`);
+    await result(key, next.id, "WhatsApp", step, "sent");
+    return { replies, sent: 1 };
+  } catch (error) {
+    console.error("Follow-up WhatsApp failed:", short(error));
+    await result(key, next.id, "WhatsApp", step, "failed", short(error));
+    return { replies, sent: 0, failed: 1 };
+  }
+}
+
+async function handleReplies(key: string) {
+  let saved = 0;
+  for (const reply of await wa.newReplies(30 * 60_000)) {
+    const optOut = wa.optsOut(reply.text);
+    const state = await rpc<string>("clatutor_follow_up_reply", {
+      key, phone: reply.phone, message_id: reply.id, body: reply.text, at: reply.at, opt_out: optOut,
+    });
+    if (state !== "new" && state !== "again") continue;
+    saved++;
+    const answer = optOut ? (wa.birdStops(reply.text) ? null : wa.GOODBYE) : state === "new" ? wa.THANKS : null;
+    if (answer) await wa.sendText(reply.phone, answer, `clatutor-reply-${reply.id}`).catch((error) => console.error("Reply not sent:", short(error)));
+  }
+  return saved;
+}
+
+const claim = (key: string, lead: string, channel: Channel, step: number, subject: string) =>
+  rpc<boolean>("clatutor_follow_up_claim", { key, lead, channel, step, subject });
+const result = (key: string, lead: string, channel: Channel, step: number, status: "sent" | "failed" | "skipped", error = "") =>
+  rpc<null>("clatutor_follow_up_result", { key, lead, channel, step, status, error });
+
+/** One run. A channel does nothing until its password or key is set, and trouble in one never stops the other. */
+export async function runFollowUps(key: string, now = Date.now()) {
+  const stopAt = Date.now() + 40_000;
+  const guard = (work: Promise<object>) => work.catch((error) => {
+    if (error instanceof NotAllowed) throw error;
+    console.error("Follow-ups:", short(error));
+    return { error: short(error) };
+  });
+  const [email, whatsapp] = await Promise.all([
+    gmailReady() ? guard(sendEmails(key, now, stopAt)) : "off",
+    wa.whatsappReady() ? guard(sendWhatsApps(key, now)) : "off",
+  ]);
+  return { email, whatsapp };
+}

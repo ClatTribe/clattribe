@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { after, NextResponse } from "next/server";
 import { storeLead } from "@/pranab/database";
 import { CALLBACK, needsTeacher, systemPrompt, writtenAnswer } from "@/pranab/knowledge";
-import { cleanPhone, findName, findPhone, hidePhones, type ChatLine, type Visit } from "@/pranab/lead";
+import { cleanPhone, findEmail, findName, findPhone, hideContacts, type ChatLine, type Visit } from "@/pranab/lead";
 
 export const maxDuration = 30;
 
@@ -40,7 +40,7 @@ async function askModel(request: Request, chat: ChatLine[], page: string, hasNum
       max_tokens: 2000, // thinking counts towards this; the prompt keeps the reply short
       output_config: { effort: "low" },
       system: systemPrompt(page, hasNumber),
-      messages: chat.map((m) => ({ role: m.role, content: hidePhones(m.content) })),
+      messages: chat.map((m) => ({ role: m.role, content: hideContacts(m.content) })),
     });
     if (message.stop_reason !== "end_turn") {
       console.error("Pranab AI: no usable answer", message.stop_reason);
@@ -72,9 +72,11 @@ export async function POST(request: Request) {
   const visit = body?.visit;
   const typed = findPhone(last.content);
 
+  const email = findEmail(last.content) ?? undefined;
+
   // A number typed in the chat is saved before anything else happens.
   let saved = false;
-  if (typed) saved = await storeLead({ phone: typed.phone, form: "Pranab AI chat", page, visit, chat });
+  if (typed) saved = await storeLead({ phone: typed.phone, email, form: "Pranab AI chat", page, visit, chat });
   if (typed && !/[a-z]{3,}.*\s.*[a-z]{3,}.*\s.*[a-z]{3,}/i.test(typed.rest)) {
     return NextResponse.json({ typed: typed.phone, saved });
   }
@@ -89,7 +91,7 @@ export async function POST(request: Request) {
   // Once we have their number, the rest of the chat is added to their enquiry.
   if (known && (saved || !typed)) {
     const lines: ChatLine[] = [...(typed ? [] : [last]), { role: "assistant", content: answer.reply }];
-    after(() => storeLead({ phone: known, name, form: "Pranab AI chat, continued", page, chat: lines }));
+    after(() => storeLead({ phone: known, name, email, form: "Pranab AI chat, continued", page, chat: lines }));
   }
   return NextResponse.json({ ...answer, ...(typed && { typed: typed.phone, saved }) });
 }
