@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { FAQS, SHEETS } from "../data";
+import Head from "./Head";
 
 export function Sheets() {
   const [sheet, setSheet] = useState(0);
@@ -10,8 +11,7 @@ export function Sheets() {
   const s = SHEETS[sheet];
   return (
     <section>
-      <h1>Cheat sheets</h1>
-      <p className="a-lead">Quick revision for the bus ride. Turn on self-test to hide the answers.</p>
+      <Head title="Cheat sheets" lead="Quick revision for the bus ride. Turn on self-test to hide the answers." people={[5, 8]} />
       <div className="a-filters" role="group" aria-label="Choose a sheet">
         {SHEETS.map((x, i) => <button key={x.title} aria-pressed={i === sheet} onClick={() => { setSheet(i); setShown([]); }}>{x.title}</button>)}
       </div>
@@ -32,7 +32,7 @@ export function Sheets() {
 export function Faqs() {
   return (
     <section>
-      <h1>Questions <em>students ask</em></h1>
+      <Head title="Questions students ask" people={[7, 3]} />
       <div className="a-faqs a-panel">
         {FAQS.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
       </div>

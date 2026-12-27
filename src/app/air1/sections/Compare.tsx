@@ -4,6 +4,7 @@ import { useState } from "react";
 import { SEATS, type Category, type Seat } from "../data";
 import { closingFor, fmtRank } from "../lib";
 import CategoryPicker from "./CategoryPicker";
+import Head from "./Head";
 
 type SortKey = "closing" | "seats" | "fee";
 const LIMIT = 3;
@@ -37,8 +38,7 @@ export default function Compare({ category, setCategory }: { category: Category;
 
   return (
     <section>
-      <h1>Compare <em>National Law Universities</em></h1>
-      <p className="a-lead">Tick up to three to see them side by side.</p>
+      <Head title="Compare National Law Universities" lead="Tick up to three to see them side by side." people={[5, 3]} />
 
       {chosen.length > 0 && (
         <div className="a-scroll a-panel a-side a-dark">

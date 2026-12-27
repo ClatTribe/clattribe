@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Host_Grotesk } from "next/font/google";
+import { Archivo, Poppins } from "next/font/google";
 import "./air1.css";
 
-const grotesk = Host_Grotesk({ subsets: ["latin"], variable: "--font-air1" });
-const fraunces = Fraunces({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-air1-serif" });
+const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-air1" });
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-air1-display" });
 
 export const metadata: Metadata = {
   title: { absolute: "AIR 1 Command Centre for CLAT | CLATutor" },
@@ -15,8 +15,8 @@ export const metadata: Metadata = {
   openGraph: { title: "AIR 1 Command Centre for CLAT", siteName: "CLATutor", url: "/air1", images: [] },
 };
 
-export const viewport: Viewport = { themeColor: "#f4ecdc", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#ffcc00", colorScheme: "light" };
 
 export default function Air1Layout({ children }: { children: React.ReactNode }) {
-  return <div className={`air1 ${grotesk.variable} ${fraunces.variable}`}>{children}</div>;
+  return <div className={`air1 ${poppins.variable} ${archivo.variable}`}>{children}</div>;
 }

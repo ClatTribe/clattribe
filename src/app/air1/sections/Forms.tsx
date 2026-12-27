@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { FORMS } from "../data";
 import { dayOf, daysBetween, downloadReminder, fmtDate, formStatus, keyDate, type FormStatus } from "../lib";
+import Head from "./Head";
 
 const LABEL: Record<FormStatus, string> = { open: "Open now", soon: "Coming up", hold: "On hold", closed: "Closed" };
 
@@ -17,8 +18,7 @@ export default function Forms({ today }: { today: number }) {
 
   return (
     <section>
-      <h1>Law entrance <em>forms and dates</em></h1>
-      <p className="a-lead">Sorted by what needs you first. Add a date to your calendar and it will remind you two days before.</p>
+      <Head title="Law entrance forms and dates" lead="Sorted by what needs you first. Add a date to your calendar and it will remind you two days before." people={[6, 1]} />
       <p className="a-notice"><strong>CLAT 2027 counselling is on hold.</strong> The Consortium will not go ahead until the answer key case is decided.</p>
       <div className="a-filters" role="group" aria-label="Filter by status">
         <button aria-pressed={filter === "all"} onClick={() => setFilter("all")}>All {rows.length}</button>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PAPERS } from "../data";
 import { dayOf, fmtDate, useStored } from "../lib";
+import Head from "./Head";
 
 interface Mock { id: string; name: string; date: string; score: number }
 const W = 640, H = 220, L = 36, R = 44, T = 16, B = 28;
@@ -48,8 +49,7 @@ export default function Papers({ today }: { today: number }) {
 
   return (
     <section>
-      <h1>Past papers and your <em>mock scores</em></h1>
-      <p className="a-lead">Sit each paper in one 120-minute stretch, then log the score to watch your trend.</p>
+      <Head title="Past papers and your mock scores" lead="Sit each paper in one 120-minute stretch, then log the score to watch your trend." people={[9, 4]} />
 
       <ul className="a-papers a-panel">
         {PAPERS.map((p) => (

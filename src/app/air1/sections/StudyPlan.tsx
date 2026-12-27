@@ -2,6 +2,7 @@
 
 import { CLAT_2028_EXPECTED, SECTIONS, type SectionId } from "../data";
 import { dayOf, daysBetween, fmtDate, useStored } from "../lib";
+import Head from "./Head";
 
 const DAY = 86_400_000;
 const PHASES = [
@@ -40,8 +41,7 @@ export default function StudyPlan({ today }: { today: number }) {
 
   return (
     <section>
-      <h1>Your plan for <em>CLAT 2028</em></h1>
-      <p className="a-lead">It starts today and works back from {fmtDate(dayOf(CLAT_2028_EXPECTED))}, the expected exam date.</p>
+      <Head title="Your plan for CLAT 2028" lead={<>It starts today and works back from {fmtDate(dayOf(CLAT_2028_EXPECTED))}, the expected exam date.</>} people={[4, 3]} />
 
       <ol className="a-phases">
         {phases.map((p) => (

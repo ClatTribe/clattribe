@@ -4,6 +4,7 @@ import { SECTIONS, type SectionId } from "../data";
 import { fmtRank, rankFromMarks, useStored } from "../lib";
 
 import CountUp from "./CountUp";
+import Head from "./Head";
 
 type Row = { attempts: number; accuracy: number };
 const START: Record<SectionId, Row> = {
@@ -27,8 +28,7 @@ export default function ScorePlanner({ useRank: applyRank }: { useRank: (r: numb
 
   return (
     <section>
-      <h1>Plan the <em>score</em> behind your rank</h1>
-      <p className="a-lead">Set how many questions you will attempt in each section and how many you usually get right.</p>
+      <Head title="Plan the score behind your rank" lead="Set how many questions you will attempt in each section and how many you usually get right." people={[2, 6]} />
       <div className="a-planner">
         <div className="a-rows a-panel">
           {SECTIONS.map((s) => {

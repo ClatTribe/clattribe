@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ELIGIBILITY, type Category } from "../data";
 import CategoryPicker from "./CategoryPicker";
+import Head from "./Head";
 
 export default function Eligibility({ category, setCategory }: { category: Category; setCategory: (c: Category) => void }) {
   const [marks, setMarks] = useState("");
@@ -12,8 +13,7 @@ export default function Eligibility({ category, setCategory }: { category: Categ
 
   return (
     <section>
-      <h1>Which <em>law exams</em> can you take?</h1>
-      <p className="a-lead">Enter your Class 12 percentage. Still in school? Use what you expect to score.</p>
+      <Head title="Which law exams can you take?" lead="Enter your Class 12 percentage. Still in school? Use what you expect to score." people={[8, 2]} />
       <div className="a-controls">
         <label className="a-field a-rank"><span>Class 12 percentage</span>
           <input type="number" min={0} max={100} inputMode="decimal" value={marks} placeholder="72" onChange={(e) => setMarks(e.target.value)} /></label>

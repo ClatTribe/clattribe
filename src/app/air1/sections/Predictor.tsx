@@ -3,9 +3,10 @@
 import { useMemo, useState } from "react";
 import { SEATS, type Category } from "../data";
 import { BAND_LABEL, bandFor, closingFor, fmtRank } from "../lib";
-import type { TabId } from "../CommandCentre";
+import { WHATSAPP, type TabId } from "../CommandCentre";
 import CountUp from "./CountUp";
 import CategoryPicker from "./CategoryPicker";
+import { People } from "./Head";
 
 const STEPS = 1000;
 const MIN = 50;
@@ -45,11 +46,12 @@ export default function Predictor({ rank, setRank, category, setCategory, go }: 
   const line = pos(rank);
 
   return (
-    <section className="a-stage">
-      <div className="a-stage-side">
-      <h1>Where can your <em>CLAT rank</em> take you?</h1>
-      <p className="a-lead">Type your rank or drag the gold marker. Each bar ends at the last All India Rank admitted in CLAT 2026.</p>
-
+    <section>
+      <div className="a-head a-head-split">
+        <div>
+        <h1>Where can your CLAT rank take you?</h1>
+        <p className="a-lead">Type your rank or drag the marker. Each bar ends at the last All India Rank admitted in CLAT 2026.</p>
+        </div>
       <div className="a-controls">
         <label className="a-field a-rank">
           <span>Your All India Rank</span>
@@ -67,18 +69,31 @@ export default function Predictor({ rank, setRank, category, setCategory, go }: 
         </label>
         <CategoryPicker value={category} onChange={setCategory} />
       </div>
-
+      </div>
+      <div className="a-stage">
+      <div className="a-stage-side">
       <div className="a-answer a-dark" aria-live="polite">
         {within.length > 0 ? (
           <>
-            <p className="a-reach"><strong><CountUp value={within.length} /></strong><span>of {rows.length} {category} lists<br />within your rank</span></p>
-            <p>The hardest to get is {within[0].seat.nlu}, {within[0].seat.city}.</p>
+            <p className="a-reach"><strong><CountUp value={within.length} /></strong><span>of {rows.length} {category} lists<br />within rank {fmtRank(rank)}</span></p>
+            <ol className="a-best">
+              {within.slice(0, 3).map(({ seat, closing }) => (
+                <li key={seat.id}><b>{seat.nlu}</b> {seat.course}<span>closed at {fmtRank(closing)}</span></li>
+              ))}
+            </ol>
           </>
         ) : (
           <p>Rank {fmtRank(rank)} is past every {category} all-India list. <button className="a-link" onClick={() => go("forms")}>See the exams still open</button></p>
         )}
       </div>
       <p className="a-notice"><strong>CLAT 2027 counselling is on hold</strong> until the answer key case is decided, so ranks may still change. Next reported hearing: 7 January 2027.</p>
+      <div className="a-mentor">
+        <div>
+          <h2>Not sure how to order your choices?</h2>
+          <a className="a-btn" href={WHATSAPP} target="_blank" rel="noopener noreferrer">Ask a mentor</a>
+        </div>
+        <People ids={[8, 3]} />
+      </div>
       </div>
 
       <div className="a-stage-main">
@@ -133,6 +148,7 @@ export default function Predictor({ rank, setRank, category, setCategory, go }: 
         )}
         <p>“Inside” means at least 10% better than last year’s closing rank, and “Just missed” means up to 15% past it. Closing ranks move every year, and home-state seats often close much later than these all-India figures.</p>
         <p>Know your marks but not your rank? <button className="a-link" onClick={() => go("score")}>Estimate it in the score planner</button></p>
+      </div>
       </div>
       </div>
     </section>

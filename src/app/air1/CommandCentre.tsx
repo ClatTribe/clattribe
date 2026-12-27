@@ -7,8 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { CLAT_2028_EXPECTED, DATA_CHECKED, SOURCES, type Category } from "./data";
 import { daysBetween, fmtDate, useStored, useToday } from "./lib";
 import CountUp from "./sections/CountUp";
-import logo from "./logo.svg";
-import logoDark from "./logo-dark.svg";
+import { TeamPhotos } from "./sections/Head";
 import Predictor from "./sections/Predictor";
 import Forms from "./sections/Forms";
 import Compare from "./sections/Compare";
@@ -33,9 +32,9 @@ export type TabId = (typeof TABS)[number][0];
 const isTab = (s: string): s is TabId => TABS.some(([id]) => id === s);
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
-const WHATSAPP = `https://wa.me/918150884422?text=${encodeURIComponent("Hi CLATutor, I'm using the AIR 1 Command Centre and would like to talk about CLAT preparation.")}`;
+export const WHATSAPP = `https://wa.me/918150884422?text=${encodeURIComponent("Hi CLATutor, I'm using the AIR 1 Command Centre and would like to talk about CLAT preparation.")}`;
 
-export default function CommandCentre() {
+export default function CommandCentre({ teamPhotos }: { teamPhotos: boolean }) {
   const today = useToday();
   const [tab, setTab] = useState<TabId>("predictor");
   // 1 or -1 once the student has changed tab, so content slides in from the side they moved towards.
@@ -74,10 +73,11 @@ export default function CommandCentre() {
   const daysLeft = daysBetween(today, CLAT_2028_EXPECTED);
 
   return (
+    <TeamPhotos.Provider value={teamPhotos}>
     <MotionConfig reducedMotion="user" transition={{ duration: 0.55, ease: EASE }}>
       <header className="a-top">
         <div className="a-brand">
-          <Link href="/"><Image className="a-logo" src={logo} alt="CLATutor home" unoptimized /></Link>
+          <Link href="/"><Image className="a-logo" src="/brand/clatutor-logo-on-yellow.svg" width={1609} height={513} alt="CLATutor home" priority unoptimized /></Link>
           <span className="a-product">AIR 1 Command Centre</span>
         </div>
         {daysLeft > 0 && (
@@ -104,7 +104,7 @@ export default function CommandCentre() {
       </div>
 
       <main className="a-main" ref={mainRef} tabIndex={-1}>
-        <motion.div key={tab} data-first={moved === 0 || undefined} initial={moved ? { opacity: 0, x: 48 * moved } : false} animate={{ opacity: 1, x: 0 }}>
+        <motion.div key={tab} data-first={moved === 0 || undefined} initial={moved ? { x: 48 * moved } : false} animate={{ x: 0 }}>
           {tab === "predictor" && <Predictor rank={rank} setRank={setRank} category={category} setCategory={setCategory} go={go} />}
           {tab === "forms" && <Forms today={today} />}
           {tab === "compare" && <Compare category={category} setCategory={setCategory} />}
@@ -127,9 +127,10 @@ export default function CommandCentre() {
             ))}
           </ul>
         </details>
-        <Image className="a-logo" src={logoDark} alt="" unoptimized />
+        <Image className="a-logo" src="/brand/clatutor-logo-on-black.svg" width={1609} height={513} alt="" unoptimized />
         <p>CLATutor, Bengaluru. <a href="https://clatutor.com/">clatutor.com</a></p>
       </div></footer>
     </MotionConfig>
+    </TeamPhotos.Provider>
   );
 }
