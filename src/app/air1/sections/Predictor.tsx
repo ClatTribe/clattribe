@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { SEATS, type Category } from "../data";
 import { BAND_LABEL, bandFor, closingFor, fmtRank } from "../lib";
 import type { TabId } from "../CommandCentre";
+import CountUp from "./CountUp";
 import CategoryPicker from "./CategoryPicker";
 
 const STEPS = 1000;
@@ -30,7 +31,7 @@ export default function Predictor({ rank, setRank, category, setCategory, go }: 
     [category],
   );
   const missing = SEATS.length - rows.length;
-  const max = rows[rows.length - 1].closing * 1.45;
+  const max = rows[rows.length - 1].closing * 1.75;
   const span = Math.log(max / MIN);
   // Rounded so the server and browser print the same style values.
   const pos = (r: number) => Number(Math.min(1, Math.max(0, Math.log(Math.max(r, 1) / MIN) / span)).toFixed(4));
@@ -44,9 +45,10 @@ export default function Predictor({ rank, setRank, category, setCategory, go }: 
   const line = pos(rank);
 
   return (
-    <section>
+    <section className="a-stage">
+      <div className="a-stage-side">
       <h1>Where can your CLAT rank take you?</h1>
-      <p className="a-lead">Type your rank or drag the marker. Each bar ends at the last All India Rank admitted in CLAT 2026.</p>
+      <p className="a-lead">Type your rank or drag the light. Each bar ends at the last All India Rank admitted in CLAT 2026.</p>
 
       <div className="a-controls">
         <label className="a-field a-rank">
@@ -66,14 +68,20 @@ export default function Predictor({ rank, setRank, category, setCategory, go }: 
         <CategoryPicker value={category} onChange={setCategory} />
       </div>
 
-      <p className="a-answer" aria-live="polite">
+      <div className="a-answer" aria-live="polite">
         {within.length > 0 ? (
-          <>Rank {fmtRank(rank)} makes <mark>{within.length} of {rows.length}</mark> {category} lists. The hardest to get is {within[0].seat.nlu}, {within[0].seat.city}.</>
+          <>
+            <p className="a-reach"><strong><CountUp value={within.length} /></strong><span>of {rows.length} {category} lists<br />within your rank</span></p>
+            <p>The hardest to get is {within[0].seat.nlu}, {within[0].seat.city}.</p>
+          </>
         ) : (
-          <>Rank {fmtRank(rank)} is past every {category} all-India list. <button className="a-link" onClick={() => go("forms")}>See the exams still open</button></>
+          <p>Rank {fmtRank(rank)} is past every {category} all-India list. <button className="a-link" onClick={() => go("forms")}>See the exams still open</button></p>
         )}
-      </p>
+      </div>
+      <p className="a-notice"><strong>CLAT 2027 counselling is on hold</strong> until the answer key case is decided, so ranks may still change. Next reported hearing: 7 January 2027.</p>
+      </div>
 
+      <div className="a-stage-main">
       <div className="a-chart" style={{ "--line": line } as React.CSSProperties}>
         <div className="a-axis">
           <span className="a-axis-name">Rank</span>
@@ -88,11 +96,11 @@ export default function Predictor({ rank, setRank, category, setCategory, go }: 
             aria-valuetext={`Rank ${fmtRank(rank)}`} onChange={(e) => setRank(fromPos(Number(e.target.value) / STEPS))} />
         </div>
         <ol className="a-bars">
-          {rows.map(({ seat, closing }) => {
+          {rows.map(({ seat, closing }, i) => {
             const band = bandFor(rank, closing);
             const isOpen = open === seat.id;
             return (
-              <li key={seat.id} data-band={band}>
+              <li key={seat.id} data-band={band} style={{ "--i": i } as React.CSSProperties}>
                 <button aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : seat.id)}>
                   <span className="a-bar-name"><b>{seat.nlu}</b> <i>{seat.course}</i></span>
                   <span className="a-bar-plot">
@@ -123,6 +131,7 @@ export default function Predictor({ rank, setRank, category, setCategory, go }: 
         )}
         <p>“Inside” means at least 10% better than last year’s closing rank, and “Just missed” means up to 15% past it. Closing ranks move every year, and home-state seats often close much later than these all-India figures.</p>
         <p>Know your marks but not your rank? <button className="a-link" onClick={() => go("score")}>Estimate it in the score planner</button></p>
+      </div>
       </div>
     </section>
   );

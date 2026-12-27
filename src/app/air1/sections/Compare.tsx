@@ -41,7 +41,7 @@ export default function Compare({ category, setCategory }: { category: Category;
       <p className="a-lead">Tick up to three to see them side by side.</p>
 
       {chosen.length > 0 && (
-        <div className="a-scroll a-side">
+        <div className="a-scroll a-panel a-side">
           <table>
             <thead><tr><td />{chosen.map((s) => (
               <th scope="col" key={s.id}>{s.nlu}<small>{s.course}</small><button className="a-link" onClick={() => toggle(s.id)}>Remove</button></th>
@@ -63,7 +63,7 @@ export default function Compare({ category, setCategory }: { category: Category;
         <CategoryPicker value={category} onChange={setCategory} />
       </div>
 
-      <div className="a-scroll">
+      <div className="a-scroll a-panel">
         <table className="a-table">
           <thead><tr>
             <th scope="col"><span className="a-sr">Pick</span></th>

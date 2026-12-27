@@ -19,7 +19,7 @@ export function Sheets() {
         <p>{s.intro}</p>
         <label className="a-check"><input type="checkbox" checked={hide} onChange={(e) => { setHide(e.target.checked); setShown([]); }} /> Self-test</label>
       </div>
-      <dl className="a-sheet">
+      <dl className="a-sheet a-panel">
         {s.items.map(([term, text], i) => (
           <div key={term}><dt>{term}</dt>
             <dd>{hide && !shown.includes(i) ? <button className="a-link" onClick={() => setShown([...shown, i])}>Show answer</button> : text}</dd></div>
@@ -33,7 +33,7 @@ export function Faqs() {
   return (
     <section>
       <h1>Questions students ask</h1>
-      <div className="a-faqs">
+      <div className="a-faqs a-panel">
         {FAQS.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
       </div>
     </section>

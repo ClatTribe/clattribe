@@ -52,7 +52,7 @@ export default function StudyPlan({ today }: { today: number }) {
       </ol>
 
       <div className="a-two">
-        <div>
+        <div className="a-panel">
           <h2>Your week by section</h2>
           <label className="a-field a-wide"><span>{hours} hours a week outside school</span>
             <input type="range" min={4} max={40} value={hours} onChange={(e) => setHours(Number(e.target.value))} /></label>
@@ -67,7 +67,7 @@ export default function StudyPlan({ today }: { today: number }) {
             })}
           </dl>
         </div>
-        <div>
+        <div className="a-panel">
           <h2>This week</h2>
           <p className="a-sub">Week of {fmtDate(monday)}. {ticks.length} of {WEEK.length} done.</p>
           <ul className="a-ticks">

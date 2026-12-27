@@ -24,7 +24,7 @@ export default function Eligibility({ category, setCategory }: { category: Categ
           : valid ? <>You meet the marks rule for <mark>{ok} of {ELIGIBILITY.length}</mark> exams.</>
           : "Your result will show against each exam below."}
       </p>
-      <div className="a-scroll">
+      <div className="a-scroll a-panel">
         <table className="a-table">
           <thead><tr><th scope="col">Exam</th><th scope="col" className="a-num">You need</th><th scope="col">Result</th><th scope="col">Good to know</th></tr></thead>
           <tbody>

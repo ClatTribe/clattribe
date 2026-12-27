@@ -3,6 +3,8 @@
 import { SECTIONS, type SectionId } from "../data";
 import { fmtRank, rankFromMarks, useStored } from "../lib";
 
+import CountUp from "./CountUp";
+
 type Row = { attempts: number; accuracy: number };
 const START: Record<SectionId, Row> = {
   english: { attempts: 24, accuracy: 95 },
@@ -28,7 +30,7 @@ export default function ScorePlanner({ useRank: applyRank }: { useRank: (r: numb
       <h1>Plan the score behind your rank</h1>
       <p className="a-lead">Set how many questions you will attempt in each section and how many you usually get right.</p>
       <div className="a-planner">
-        <div className="a-rows">
+        <div className="a-rows a-panel">
           {SECTIONS.map((s) => {
             const r = plan[s.id];
             return (
@@ -43,8 +45,8 @@ export default function ScorePlanner({ useRank: applyRank }: { useRank: (r: numb
             );
           })}
         </div>
-        <div className="a-total" aria-live="polite">
-          <p className="a-big">{total}</p>
+        <div className="a-total a-panel" aria-live="polite">
+          <p className="a-big"><CountUp value={total} decimals={2} /></p>
           <p>marks out of 120</p>
           <p>In CLAT 2027 that was a rank {text}.</p>
           {est.bound !== "worse" && <button className="a-btn" onClick={() => applyRank(est.rank)}>See NLUs for rank {fmtRank(est.rank)}</button>}

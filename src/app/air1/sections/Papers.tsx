@@ -16,7 +16,7 @@ function Trend({ mocks }: { mocks: Mock[] }) {
   const last = mocks.length - 1;
   const h = hover ?? last;
   return (
-    <figure className="a-trend">
+    <figure className="a-trend a-panel">
       <figcaption>{mocks[h].name}, {fmtDate(mocks[h].date)}: <b>{mocks[h].score}</b></figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Mock scores from ${mocks[0].score} to ${mocks[last].score} over ${mocks.length} mocks`} onPointerLeave={() => setHover(null)}
         onPointerMove={(e) => {
@@ -51,7 +51,7 @@ export default function Papers({ today }: { today: number }) {
       <h1>Past papers and your mock scores</h1>
       <p className="a-lead">Sit each paper in one 120-minute stretch, then log the score to watch your trend.</p>
 
-      <ul className="a-papers">
+      <ul className="a-papers a-panel">
         {PAPERS.map((p) => (
           <li key={p.year}>
             <div><h2>CLAT {p.year}</h2><p className="a-sub">Held {p.held}. {p.questions} questions, {p.pages} pages, {p.mb} MB PDF.</p></div>
