@@ -11,12 +11,12 @@ import Eligibility from "./sections/Eligibility";
 import ScorePlanner from "./sections/ScorePlanner";
 import Papers from "./sections/Papers";
 import StudyPlan from "./sections/StudyPlan";
-import StarterKit from "./sections/StarterKit";
+import MindJournals from "./sections/MindJournals";
 import { Sheets, Faqs } from "./sections/Reference";
 
 const TABS = [
   ["predictor", "Rank predictor"],
-  ["start", "Starter kit"],
+  ["mind-journals", "Mind Journals"],
   ["forms", "Dates"],
   ["compare", "Compare NLUs"],
   ["eligibility", "Eligibility"],
@@ -55,7 +55,7 @@ export default function CommandCentre({ teamPhotos }: { teamPhotos: boolean }) {
         </details>
       }>
       {tab === "predictor" && <Predictor rank={rank} setRank={setRank} category={category} setCategory={setCategory} go={go} />}
-      {tab === "start" && <StarterKit go={go} />}
+      {tab === "mind-journals" && <MindJournals />}
       {tab === "forms" && <Forms today={today} />}
       {tab === "compare" && <Compare category={category} setCategory={setCategory} />}
       {tab === "eligibility" && <Eligibility category={category} setCategory={setCategory} />}
