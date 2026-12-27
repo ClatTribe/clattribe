@@ -178,6 +178,44 @@ export const SHEETS = [
     ["Paradox", "Look for the fact that lets both statements be true."],
     ["Tone", "Judge from adjectives and verbs, not the topic."],
   ]},
+  { title: "Reading passages", intro: "CLAT tests what the author meant, not what you already know.", items: [
+    ["Read the questions first", "Thirty seconds on them tells you what to look for."],
+    ["First sentences", "The opening line of a paragraph usually tells you what it is about."],
+    ["Turning words", "However, nevertheless, on the contrary. The author's real point often follows."],
+    ["Fact or opinion", "Mark which claims are the author's own view. Questions often ask."],
+    ["Inference", "One small step beyond the text. The dull, safe option is often right."],
+    ["Always, never, all", "Be suspicious of extreme options unless the passage is just as strong."],
+    ["Title", "It has to fit the whole passage. One that fits a single paragraph is wrong."],
+    ["Almost correct", "An option that is wrong in one word is wrong. Read all of it."],
+    ["Copied words", "An option using the passage's own words can still twist its meaning."],
+    ["Stuck for 90 seconds", "Mark it, move on, and come back."],
+  ]},
+  { title: "Legal reasoning", intro: "The rule in the passage is the law for that question.", items: [
+    ["Rule first", "Find each condition in the rule, then check the facts against it one by one."],
+    ["All or nothing", "If one condition fails, the rule does not apply."],
+    ["Exceptions", "If the passage gives an exception, expect a question on it."],
+    ["Negligence", "Duty, breach, causation and damage. All four are needed."],
+    ["Strict liability", "Something dangerous escaped and did harm. Fault does not matter."],
+    ["Vicarious liability", "An employer answers only for acts in the course of employment."],
+    ["Valid contract", "Offer, acceptance, consideration, free consent and a lawful object."],
+    ["Void or voidable", "Force or fraud makes a contract voidable, so the wronged side can choose to end it."],
+    ["Counter-offer", "It ends the original offer."],
+    ["Theft or robbery", "Robbery is theft with force, or the threat of it."],
+  ]},
+  { title: "Vocabulary", intro: "Words that turn up in legal and opinion writing.", items: [
+    ["Abrogate", "To repeal or abolish a law, right or agreement."],
+    ["Acquiesce", "To accept something without protest, though unwillingly."],
+    ["Adjudicate", "To make a formal decision on a dispute."],
+    ["Capricious", "Changing suddenly, with no good reason."],
+    ["Caveat", "A warning, or a condition attached to something."],
+    ["Clemency", "Mercy shown by someone in authority."],
+    ["Construe", "To interpret words in a particular way."],
+    ["Culpable", "Deserving blame."],
+    ["De facto", "In reality, whether or not it is officially so."],
+    ["Dichotomy", "A sharp division between two opposed things."],
+    ["Egregious", "Shockingly bad."],
+    ["Empirical", "Based on observation or evidence, not theory."],
+  ]},
 ];
 
 export const FAQS: [string, string][] = [
@@ -189,7 +227,7 @@ export const FAQS: [string, string][] = [
   ["Does NLU Delhi accept CLAT?", "No. NLU Delhi has its own exam, AILET, with 110 merit seats for BA LLB plus 10 supernumerary seats in 2027."],
   ["Can I apply while I am in Class 12?", "Yes. You can take CLAT in Class 12 and show your passing marks at admission. You need 45%, or 40% if you are SC or ST."],
   ["Is there an age limit for CLAT?", "There is no upper age limit for CLAT UG."],
-  ["I missed CLAT. What is still open?", "BITS Law School, NMIMS (NLAT), Christ University, Jindal (LNAT) and MH CET Law all have dates ahead. See Forms and dates."],
+  ["I missed CLAT. What is still open?", "BITS Law School, NMIMS (NLAT), Christ University, Jindal (LNAT) and MH CET Law all have dates ahead. See Dates."],
 ];
 
 export const SOURCES: { fact: string; name: string; url: string }[] = [
