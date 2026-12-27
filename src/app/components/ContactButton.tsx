@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { Phone, MessageCircle, Headphones, X } from 'lucide-react';
 
 // The CLATutor pages have their own contact details, so the old button stays off them.
-const CLATUTOR_ROUTES = ['/courses', '/centres', '/practice', '/about', '/counselling', '/portal', '/air1'];
+const CLATUTOR_ROUTES = ['/courses', '/centres', '/practice', '/about', '/counselling', '/var2', '/portal', '/air1'];
 
 const ContactButton = () => {
   const pathname = usePathname();
