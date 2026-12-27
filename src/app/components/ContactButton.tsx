@@ -1,8 +1,13 @@
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 import { Phone, MessageCircle, Headphones, X } from 'lucide-react';
 
+// The CLATutor pages have their own contact details, so the old button stays off them.
+const CLATUTOR_ROUTES = ['/courses', '/centres', '/practice', '/about', '/counselling', '/portal', '/air1'];
+
 const ContactButton = () => {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -40,6 +45,13 @@ const ContactButton = () => {
     window.open(`https://wa.me/${whatsappNumber}`, '_blank');
     setIsOpen(false);
   };
+
+  if (
+    pathname === '/' ||
+    CLATUTOR_ROUTES.some((route) => pathname === route || pathname?.startsWith(`${route}/`))
+  ) {
+    return null;
+  }
 
   return (
     <div ref={containerRef} className="fixed bottom-4 right-6 z-50">
