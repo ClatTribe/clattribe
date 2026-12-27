@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { alertUnsaved } from "@/pranab/alert";
 import { storeLead } from "@/pranab/database";
 import { cleanPhone, type LeadInput } from "@/pranab/lead";
 
@@ -8,6 +9,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Enter a phone number with at least 10 digits." }, { status: 400 });
   }
   if (lead.company) return NextResponse.json({ saved: true });
-  const saved = await storeLead({ ...lead, chat: Array.isArray(lead.chat) ? lead.chat : [] });
+  const enquiry = { ...lead, chat: Array.isArray(lead.chat) ? lead.chat : [] };
+  const saved = await storeLead(enquiry);
+  if (!saved) after(() => alertUnsaved(enquiry));
   return NextResponse.json({ saved }, { status: saved ? 200 : 503 });
 }

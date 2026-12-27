@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { after, NextResponse } from "next/server";
+import { alertUnsaved } from "@/pranab/alert";
 import { storeLead } from "@/pranab/database";
 import { CALLBACK, needsTeacher, systemPrompt, writtenAnswer } from "@/pranab/knowledge";
 import { cleanPhone, findEmail, findName, findPhone, hideContacts, type ChatLine, type Visit } from "@/pranab/lead";
@@ -76,7 +77,11 @@ export async function POST(request: Request) {
 
   // A number typed in the chat is saved before anything else happens.
   let saved = false;
-  if (typed) saved = await storeLead({ phone: typed.phone, email, form: "Pranab AI chat", page, visit, chat });
+  if (typed) {
+    const enquiry = { phone: typed.phone, email, form: "Pranab AI chat", page, visit, chat };
+    saved = await storeLead(enquiry);
+    if (!saved) after(() => alertUnsaved(enquiry));
+  }
   if (typed && !/[a-z]{3,}.*\s.*[a-z]{3,}.*\s.*[a-z]{3,}/i.test(typed.rest)) {
     return NextResponse.json({ typed: typed.phone, saved });
   }
