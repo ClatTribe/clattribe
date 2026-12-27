@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { after, NextResponse } from "next/server";
 import { storeLead } from "@/pranab/database";
-import { CALLBACK, systemPrompt, writtenAnswer } from "@/pranab/knowledge";
+import { CALLBACK, needsTeacher, systemPrompt, writtenAnswer } from "@/pranab/knowledge";
 import { cleanPhone, findName, findPhone, hidePhones, type ChatLine, type Visit } from "@/pranab/lead";
 
 export const maxDuration = 30;
@@ -47,8 +47,8 @@ async function askModel(request: Request, chat: ChatLine[], page: string, hasNum
       return null;
     }
     const text = message.content.map((block) => (block.type === "text" ? block.text : "")).join("").trim();
-    const reply = text.replaceAll(CALLBACK, "").trim();
-    return reply ? { reply, callback: text.includes(CALLBACK) } : null;
+    const reply = text.replaceAll(CALLBACK, "").replace(/\n{3,}/g, "\n\n").trim();
+    return reply ? { reply, callback: text.includes(CALLBACK) || needsTeacher(reply) } : null;
   } catch (error) {
     if (error instanceof Anthropic.APIError) console.error("Pranab AI: model unavailable", error.status, error.message);
     else console.error("Pranab AI: model unavailable", error);
