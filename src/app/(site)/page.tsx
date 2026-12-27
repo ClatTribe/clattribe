@@ -3,13 +3,13 @@ import Link from "next/link";
 import CentreMap from "@/site/CentreMap";
 import CounsellingForm from "@/site/CounsellingForm";
 import CoursePicker from "@/site/CoursePicker";
-import GavelScene from "@/site/GavelScene";
 import PaperBar from "@/site/PaperBar";
 import PassageQuestion from "@/site/PassageQuestion";
 import Reveal from "@/site/Reveal";
 import Screens from "@/site/Screens";
 import Stats from "@/site/Stats";
 import StudentVideos from "@/site/StudentVideos";
+import WallVideo from "@/site/WallVideo";
 import { batch, lawSchools, legalQuestion, online, site } from "@/site/data";
 import { toolLinks } from "@/site/nav";
 
@@ -20,41 +20,42 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
-      <GavelScene>
-        <div className="ct-caption ct-caption-main" data-from="0" data-to="0.16">
-          <h1>Your seat at a National Law University starts here.</h1>
-          <p>CLAT coaching in five Bangalore centres and live online, since 2008.</p>
-          <div className="ct-actions">
-            <Link href="/counselling" className="ct-button">Book free counselling</Link>
-            <Link href="/courses" className="ct-button ct-button-line">See the courses</Link>
+      <section className="ct-hero">
+        <WallVideo />
+        <div className="ct-wrap ct-hero-row">
+          <h1>Get into a National Law University</h1>
+          <div>
+            <p>
+              CLAT coaching at five Bangalore centres and live online, since 2008. The
+              next {batch.exam} batch starts on {batch.starts}.
+            </p>
+            <div className="ct-actions">
+              <Link href="/counselling" className="ct-button">Book free counselling</Link>
+              <Link href="/courses" className="ct-button ct-button-line">See courses</Link>
+            </div>
           </div>
         </div>
-        <div className="ct-caption" data-from="0.24" data-to="0.42">
-          <h2>Read the facts.</h2>
-          <p>Every CLAT question hands you a passage. The answer is already in it.</p>
-        </div>
-        <div className="ct-caption" data-from="0.5" data-to="0.68">
-          <h2>Apply the rule.</h2>
-          <p>No prior law needed. You take the principle you are given and test it on new facts.</p>
-        </div>
-        <div className="ct-caption" data-from="0.81" data-to="1">
-          <h2>Make the call.</h2>
-          <p>That is how lawyers think, and it is what we teach.</p>
-        </div>
-      </GavelScene>
+      </section>
 
-      <Stats />
-
-      <div className="ct-ticker" role="img" aria-label="Law schools that admit through CLAT">
-        <div aria-hidden="true">
-          {[...lawSchools, ...lawSchools].map((n, i) => <span key={i}>{n}</span>)}
+      <section className="ct-section ct-dark">
+        <div className="ct-wrap">
+          <Reveal className="ct-center">
+            <h2>A small batch, <em>and a year of serious work.</em></h2>
+            <p className="ct-lead">What comes with the {batch.exam} live online course.</p>
+          </Reveal>
+          <Reveal order={1}><Stats /></Reveal>
         </div>
-      </div>
+        <div className="ct-ticker" role="img" aria-label="Law schools that admit through CLAT">
+          <div aria-hidden="true">
+            {[...lawSchools, ...lawSchools].map((n, i) => <span key={i}>{n}</span>)}
+          </div>
+        </div>
+      </section>
 
       <section className="ct-section">
         <div className="ct-wrap ct-split ct-split-center">
           <Reveal>
-            <h2>Try one now</h2>
+            <h2>Try one <em>now</em></h2>
             <p className="ct-lead">
               This is what legal reasoning looks like in the paper. Pick an answer and watch the
               deciding words light up in the passage.
@@ -70,7 +71,7 @@ export default function HomePage() {
       <section className="ct-section">
         <div className="ct-wrap">
           <Reveal>
-            <h2>120 questions in 120 minutes</h2>
+            <h2>120 questions in <em>120 minutes</em></h2>
             <p className="ct-lead">One bar for each question. Choose a section to try it.</p>
           </Reveal>
           <PaperBar />
@@ -80,7 +81,7 @@ export default function HomePage() {
       <section className="ct-section ct-glow">
         <div className="ct-wrap">
           <Reveal className="ct-center">
-            <h2>Where are you now?</h2>
+            <h2>Where are you <em>now?</em></h2>
             <p className="ct-lead">The right course depends on how long you have before the exam.</p>
           </Reveal>
           <Reveal order={1}><CoursePicker /></Reveal>
@@ -95,19 +96,21 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="ct-section">
-        <div className="ct-wrap">
-          <Reveal className="ct-center">
-            <h2>Class ends. Preparation doesn’t.</h2>
-          </Reveal>
-          <Screens live={toolLinks.map((t) => t.href)} />
-        </div>
-      </section>
+      {toolLinks.length > 0 && (
+        <section className="ct-section">
+          <div className="ct-wrap">
+            <Reveal className="ct-center">
+              <h2>Class ends. <em>Preparation doesn’t.</em></h2>
+            </Reveal>
+            <Screens live={toolLinks.map((t) => t.href)} />
+          </div>
+        </section>
+      )}
 
       <section className="ct-section">
         <div className="ct-wrap">
           <Reveal>
-            <h2>Hear it from students</h2>
+            <h2>Hear it from <em>students</em></h2>
             <p className="ct-lead">
               Rated 4.9 on Google. <a href={site.reviews}>Read all 109 reviews</a>.
             </p>
@@ -119,7 +122,7 @@ export default function HomePage() {
       <section className="ct-section">
         <div className="ct-wrap">
           <Reveal>
-            <h2>Five centres across Bangalore</h2>
+            <h2>Five centres across <em>Bangalore</em></h2>
           </Reveal>
           <CentreMap />
         </div>
@@ -128,7 +131,7 @@ export default function HomePage() {
       <section className="ct-section ct-verdict">
         <div className="ct-wrap ct-split ct-split-center">
           <Reveal>
-            <h2>Talk to a senior teacher, free</h2>
+            <h2>Talk to a senior teacher, <em>free</em></h2>
             <p className="ct-lead">
               When to start, which course fits, how to plan around boards. Sessions are by
               appointment.

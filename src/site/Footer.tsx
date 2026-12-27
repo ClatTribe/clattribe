@@ -4,7 +4,7 @@ import type { NavLink } from "./nav";
 
 export default function Footer({ links }: { links: NavLink[] }) {
   return (
-    <footer className="ct-footer">
+    <footer className="ct-footer ct-dark">
       <div className="ct-wrap ct-footer-grid">
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
