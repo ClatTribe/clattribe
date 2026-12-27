@@ -70,6 +70,7 @@ async function sendWhatsApps(key: string, now: number) {
 
   // One message a run, so there is never a burst from the shared number.
   const step = dueStep(next, WHATSAPP_DAYS, now)!;
+  if (!(await wa.templateApproved(step))) return { replies, sent: 0, paused: "Waiting for WhatsApp to approve the message" };
   const phone = wa.indianMobile(next.phone)!;
   const busy = await wa.inAnotherChat(phone);
   if (!(await claim(key, next.id, "WhatsApp", step, wa.TEMPLATES[step - 1]))) return { replies, sent: 0 };

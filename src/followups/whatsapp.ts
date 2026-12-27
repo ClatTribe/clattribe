@@ -67,6 +67,12 @@ export async function numberHealthy() {
   return number?.status === "connected" && number.quality_rating === "green";
 }
 
+/** WhatsApp approves each message before it can be sent. Until then we wait, so that no lead's turn is used up. */
+export async function templateApproved(step: number) {
+  const { available_languages } = await bird<{ available_languages?: string[] }>(`templates/${TEMPLATES[step - 1]}`);
+  return !!available_languages?.includes("en");
+}
+
 /** True if WhatsApp failed more than a third of our messages in the last day. */
 export async function tooManyFailures() {
   const since = new Date(Date.now() - 86_400_000).toISOString();
