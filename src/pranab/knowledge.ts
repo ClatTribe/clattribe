@@ -5,7 +5,7 @@ import { teachers } from "@/site/teachers";
 const classroomFee = "Classroom fees are not published on the website.";
 const counselling = "A free one-to-one session with a senior teacher, by appointment. Book at /counselling.";
 
-const facts = () => `
+export const facts = () => `
 CLATUTOR
 CLAT coaching in Bangalore: classrooms at five centres and live online batches.
 Contact: phone and WhatsApp ${site.phoneDisplay}, ${site.email}.

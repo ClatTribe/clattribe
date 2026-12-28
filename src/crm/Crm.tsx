@@ -6,7 +6,9 @@ import Link from 'next/link'
 import { createClient } from '@/crm/lib/client'
 import { clearDemoData } from '@/crm/lib/demo'
 import { Brand } from '@/crm/Brand'
-import { buildMessage, suggestNextStep } from '@/crm/lib/messages'
+import { AdForms, AutomationView, CallPlan, Duplicates, FollowUpCard, FollowUpDots, GroupEmail, NextStep } from '@/crm/Automation'
+import { stepName } from '@/crm/lib/followups'
+import { buildMessage } from '@/crm/lib/messages'
 import {
   Lead,
   Settings,
@@ -14,6 +16,8 @@ import {
   ConvEntry,
   SentMessage,
   CallTranscript,
+  CrmTools,
+  FollowUpRecord,
 } from '@/crm/lib/types'
 import { CENTRES, EXAMS, EXAM_YEARS, DEFAULT_EXAM, DEFAULT_SOURCES, STAGES, STAGE_COLORS, OBJECTIONS, CSV_FIELDS, MESSAGE_TYPES } from '@/crm/lib/constants'
 import { leadToRow, rowToLead, settingsToRow, rowToSettings } from '@/crm/lib/db-mapper'
@@ -201,13 +205,16 @@ const DEFAULT_SETTINGS: Settings = {
   team: [{ name: 'You', branch: 'HQ' }],
   sources: DEFAULT_SOURCES,
   theme: 'light',
+  defaultAssignee: '',
+  followUpsOn: true,
+  inboundKey: '',
 }
 
 // ═══════════════════════════════════════════════════════════
 // MEMOIZED SIDEBAR LEAD ITEM (avoids re-rendering all 176 items)
 // ═══════════════════════════════════════════════════════════
-const SidebarLeadItem = memo(function SidebarLeadItem({ lead, isSelected, isChecked, onSelect, onToggle }: {
-  lead: Lead; isSelected: boolean; isChecked: boolean; onSelect: () => void; onToggle: () => void
+const SidebarLeadItem = memo(function SidebarLeadItem({ lead, record, isSelected, isChecked, onSelect, onToggle }: {
+  lead: Lead; record?: FollowUpRecord; isSelected: boolean; isChecked: boolean; onSelect: () => void; onToggle: () => void
 }) {
   const lastConv = lead.conversations?.length > 0 ? lead.conversations[lead.conversations.length - 1] : null
   const totalRemarks = (lead.conversations?.length || 0) + (lead.sentMessages?.length || 0) + (lead.callTranscripts?.length || 0)
@@ -240,6 +247,7 @@ const SidebarLeadItem = memo(function SidebarLeadItem({ lead, isSelected, isChec
           Follow-up: {formatDate(lead.followUpAt)} {lead.followUpNote ? `— ${lead.followUpNote.substring(0, 40)}` : ''}
         </div>
       )}
+      <FollowUpDots record={record} />
       {lead.notes && (
         <div style={{ fontSize: '10px', paddingLeft: '28px', color: 'var(--text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           Notes: {lead.notes.substring(0, 50)}{lead.notes.length > 50 ? '...' : ''}
@@ -361,6 +369,7 @@ const NAV_TABS = [
   { key: 'teamactivity', label: 'Team Activity' },
   { key: 'ghost', label: 'Gone quiet' },
   { key: 'messages', label: 'Messages' },
+  { key: 'automation', label: 'Automatic messages' },
   { key: 'analytics', label: 'Analytics' },
   { key: 'settings', label: 'Settings' },
 ]
@@ -374,6 +383,7 @@ function NavIcon({ name }: { name: string }) {
     case 'teamactivity': return <svg {...p}><path d="M3 12h4l3-7 4 14 3-7h4" /></svg>
     case 'ghost': return <svg {...p}><path d="M5 21V10a7 7 0 0 1 14 0v11l-3-2-2.5 2-1.5-2-1.5 2L8 19z" /><circle cx="9.5" cy="10" r=".8" /><circle cx="14.5" cy="10" r=".8" /></svg>
     case 'messages': return <svg {...p}><path d="M4 5h16v11H9l-5 4z" /></svg>
+    case 'automation': return <svg {...p}><path d="M3 6h13v10H3zM3 7l6.5 5L16 7" /><path d="M19 9.5a6 6 0 0 1-3 10.5M21 12l-2-2.5L16.5 11" /></svg>
     case 'analytics': return <svg {...p}><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
     default: return <svg {...p}><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" /></svg>
   }
@@ -393,6 +403,11 @@ export default function CRMApp({ sample: isDemo = false }: { sample?: boolean })
   // CRM state
   const [leads, setLeads] = useState<Lead[]>([])
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS)
+  const [followUps, setFollowUps] = useState<Record<string, FollowUpRecord>>({})
+  const tools: CrmTools = supabase.tools
+  const loadFollowUps = useCallback(async () => {
+    try { setFollowUps(await tools.followUps()) } catch (error) { console.error('Failed to load follow-ups:', error) }
+  }, [tools])
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const contentScrollRef = useRef<number>(0)
 
@@ -465,6 +480,7 @@ export default function CRMApp({ sample: isDemo = false }: { sample?: boolean })
   // Bulk selection
   const [selectedLeadIds, setSelectedLeadIds] = useState<Set<string>>(new Set())
   const [showBulkActions, setShowBulkActions] = useState(false)
+  const [showGroupEmail, setShowGroupEmail] = useState(false)
 
   // Form state
   const [formData, setFormData] = useState<Partial<Lead>>({})
@@ -537,6 +553,7 @@ export default function CRMApp({ sample: isDemo = false }: { sample?: boolean })
           setUser(data.session.user)
           const leadsData = await fetchAllRows((a, b) => supabase.from('leads').select('*').order('created_at', { ascending: true }).range(a, b))
           setLeads(leadsData.map(rowToLead))
+          loadFollowUps()
 
           const { data: settingsData } = await supabase
             .from('settings')
@@ -681,10 +698,11 @@ export default function CRMApp({ sample: isDemo = false }: { sample?: boolean })
     try {
       const data = await fetchAllRows((a, b) => supabase.from('leads').select('*').order('created_at', { ascending: true }).range(a, b))
       setLeads(data.map(rowToLead))
+      await loadFollowUps()
     } catch (error) {
       console.error('Failed to load leads:', error)
     }
-  }, [supabase])
+  }, [supabase, loadFollowUps])
 
   /** Saves one lead without reloading the list, and says whether it worked. */
   const writeLead = useCallback(async (lead: Lead) => {
@@ -1100,6 +1118,19 @@ export default function CRMApp({ sample: isDemo = false }: { sample?: boolean })
     setGeneratedMessage('')
   }
 
+  /** Sends the written email from the CLATutor Gmail. The server records it on the student. */
+  const handleSendEmail = async (subject: string) => {
+    if (!selectedLead) return
+    try {
+      const { recorded } = await tools.sendEmail(selectedLead.id, subject, generatedMessage)
+      addNotification(isDemo ? 'Sample CRM: logged on the student, nothing was sent' : recorded ? 'Email sent' : 'Email sent, but it could not be saved on the student. Please add a remark.', recorded ? 'success' : 'error')
+      setGeneratedMessage('')
+      await loadLeads()
+    } catch (error) {
+      addNotification(error instanceof Error ? error.message : 'The email was not sent', 'error')
+    }
+  }
+
   // Theme toggle
   const toggleTheme = () => {
     const newTheme = theme === 'dark' ? 'light' : 'dark'
@@ -1399,9 +1430,10 @@ export default function CRMApp({ sample: isDemo = false }: { sample?: boolean })
                 <SidebarLeadItem
                   key={lead.id}
                   lead={lead}
+                  record={followUps[lead.id]}
                   isSelected={selectedId === lead.id}
                   isChecked={selectedLeadIds.has(lead.id)}
-                  onSelect={() => { if (currentView === 'followups') openLeadFrom(lead.id, 'followups'); else selectLead(lead.id) }}
+                  onSelect={() => { if (currentView === 'followups' || currentView === 'automation') openLeadFrom(lead.id, currentView); else selectLead(lead.id) }}
                   onToggle={() => toggleLeadSelection(lead.id)}
                 />
               ))}
@@ -1423,6 +1455,9 @@ export default function CRMApp({ sample: isDemo = false }: { sample?: boolean })
             <DashboardView
               leads={leads}
               settings={settings}
+              tools={tools}
+              notify={addNotification}
+              onOpenLead={id => openLeadFrom(id, 'dashboard')}
               onNewLead={() => { setFormData({}); setSelectedId(null); setShowAddLeadModal(true) }}
               onViewLeads={() => setCurrentView('leads')}
             />
@@ -1432,6 +1467,10 @@ export default function CRMApp({ sample: isDemo = false }: { sample?: boolean })
             <LeadsDetailView
               lead={selectedLead}
               settings={settings}
+              record={followUps[selectedLead.id]}
+              tools={tools}
+              onFollowUpsChanged={loadFollowUps}
+              onWrite={() => setCurrentView('messages')}
               onUpdateLead={saveLeadToDb}
               me={isDemo && selectedLead.assignedTo ? selectedLead.assignedTo : currentMemberName}
               onDeleteLead={isAdmin ? () => deleteLeadFromDb(selectedLead.id) : undefined}
@@ -1578,7 +1617,28 @@ export default function CRMApp({ sample: isDemo = false }: { sample?: boolean })
               message={generatedMessage}
               onPick={(key: string) => selectedLead && setGeneratedMessage(buildMessage(key, selectedLead))}
               onSendMessage={handleSendMessage}
+              onSendEmail={handleSendEmail}
               onMessageChange={setGeneratedMessage}
+              tools={tools}
+              notify={addNotification}
+            />
+          )}
+
+          {currentView === 'automation' && (
+            <AutomationView
+              leads={leads}
+              records={followUps}
+              settings={settings}
+              isAdmin={isAdmin}
+              sample={isDemo}
+              tools={tools}
+              onOpen={id => openLeadFrom(id, 'automation')}
+              onSwitch={async on => {
+                await tools.saveSwitches(settings.defaultAssignee, on)
+                setSettings(s => ({ ...s, followUpsOn: on }))
+                addNotification(on ? 'Automatic messages are on' : 'Automatic messages are switched off', 'success')
+              }}
+              notify={addNotification}
             />
           )}
 
@@ -1590,6 +1650,10 @@ export default function CRMApp({ sample: isDemo = false }: { sample?: boolean })
             <SettingsView
               settings={settings}
               onSaveSettings={saveSettingsToDb}
+              leads={leads}
+              tools={tools}
+              onChanged={loadLeads}
+              notify={addNotification}
             />
           )}
         </div>
@@ -1664,6 +1728,17 @@ export default function CRMApp({ sample: isDemo = false }: { sample?: boolean })
           onChangeStage={bulkChangeStage}
           onDelete={isAdmin ? bulkDeleteLeads : undefined}
           onAssign={bulkAssign}
+          onEmail={isAdmin ? () => setShowGroupEmail(true) : undefined}
+        />
+      )}
+
+      {showGroupEmail && (
+        <GroupEmail
+          leads={leads.filter(l => selectedLeadIds.has(l.id))}
+          sample={isDemo}
+          tools={tools}
+          onClose={sent => { setShowGroupEmail(false); if (sent) loadLeads() }}
+          notify={addNotification}
         />
       )}
 
@@ -1706,8 +1781,9 @@ const LoginScreen = memo(function LoginScreen({ sample, error, onLogin }: { samp
 // ═══════════════════════════════════════════════════════════
 // DASHBOARD VIEW
 // ═══════════════════════════════════════════════════════════
-const DashboardView = memo(function DashboardView({ leads, settings, onNewLead, onViewLeads }: {
-  leads: Lead[]; settings: Settings; onNewLead: () => void; onViewLeads: () => void
+const DashboardView = memo(function DashboardView({ leads, settings, tools, notify, onOpenLead, onNewLead, onViewLeads }: {
+  leads: Lead[]; settings: Settings; tools: CrmTools; notify: (message: string, type?: string) => void
+  onOpenLead: (id: string) => void; onNewLead: () => void; onViewLeads: () => void
 }) {
   const [dashDateFilter, setDashDateFilter] = useState('all')
   const [dashDateFrom, setDashDateFrom] = useState('')
@@ -1802,6 +1878,8 @@ const DashboardView = memo(function DashboardView({ leads, settings, onNewLead, 
         </div>
       </div>
 
+      <CallPlan leads={leads} tools={tools} onOpen={onOpenLead} notify={notify} />
+
       <div className="funnel">
         <div className="funnel-title">Pipeline Funnel {dashDateFilter !== 'all' && <span style={{ fontSize: '12px', color: 'var(--text-tertiary)', fontWeight: 400 }}>({dateLabel})</span>}</div>
         <div className="funnel-stages">
@@ -1836,17 +1914,6 @@ const DashboardView = memo(function DashboardView({ leads, settings, onNewLead, 
         </div>
       </div>
 
-      <div className="action-items">
-        <div className="action-items-title">Action Items</div>
-        {filtered.filter(l => !FINAL_STAGES.includes(l.stage) && daysSince(l.followUpAt || l.createdAt) > 0).slice(0, 5).map(lead => (
-          <div key={lead.id} className="action-item">
-            <div className="action-item-lead">Follow up with {lead.name}</div>
-            <div className="action-item-note">{lead.followUpNote || 'No notes'}</div>
-            <div className="action-item-time">{daysSince(lead.followUpAt || lead.createdAt)} days overdue</div>
-          </div>
-        ))}
-      </div>
-
       <div style={{ display: 'flex', gap: '8px' }}>
         <button className="lead-action-btn" onClick={onNewLead}>Add New Lead</button>
         <button className="lead-action-btn" onClick={onViewLeads}>View All Leads</button>
@@ -1859,7 +1926,7 @@ const DashboardView = memo(function DashboardView({ leads, settings, onNewLead, 
 // LEADS DETAIL VIEW
 // ═══════════════════════════════════════════════════════════
 function LeadsDetailView({
-  lead, me, settings, onUpdateLead, onDeleteLead, onEditLeadClick, onEnrollClick,
+  lead, me, settings, record, tools, onFollowUpsChanged, onWrite, onUpdateLead, onDeleteLead, onEditLeadClick, onEnrollClick,
   onShowCallAssistant, onClose, addNotification,
 }: any) {
   const [followUpDate, setFollowUpDate] = useState('')
@@ -1885,6 +1952,7 @@ function LeadsDetailView({
           <button className="lead-action-btn" onClick={onEditLeadClick}>Edit</button>
           <button className="lead-action-btn" onClick={onEnrollClick}>Enroll</button>
           <button className="lead-action-btn" onClick={onShowCallAssistant}>Call</button>
+          <button className="lead-action-btn" onClick={onWrite}>Message</button>
           {onDeleteLead && <button className="lead-action-btn" onClick={() => { if (confirm('Delete this lead?')) onDeleteLead() }}>Delete</button>}
           <button onClick={onClose} style={{ background: 'none', border: '1px solid var(--border)', color: 'var(--text)', borderRadius: '8px', padding: '6px 12px', cursor: 'pointer', fontSize: '16px', fontWeight: 700, lineHeight: 1 }} title="Close" aria-label="Close lead">✕</button>
         </div>
@@ -1928,11 +1996,10 @@ function LeadsDetailView({
       </div>
 
       {!FINAL_STAGES.includes(lead.stage) && (
-        <div className="next-step">
-          <div className="next-step-label">Suggested next step</div>
-          <div>{suggestNextStep(lead)}</div>
-        </div>
+        <NextStep lead={lead} tools={tools} notify={addNotification} />
       )}
+
+      <FollowUpCard lead={lead} record={record} settings={settings} tools={tools} onChanged={onFollowUpsChanged} notify={addNotification} />
 
       {/* Remarks Section */}
       <div className="pipeline-section">
@@ -1952,7 +2019,7 @@ function LeadsDetailView({
                 addNotification('Remark added', 'success')
               }
             }}
-            style={{ flex: 1 }}
+            style={{ flex: 1, minWidth: 0 }}
           />
           <button className="lead-action-btn" onClick={() => {
             if (!newRemark.trim()) return
@@ -2036,6 +2103,9 @@ function LeadsDetailView({
           })
           lead.callTranscripts?.forEach((ct: CallTranscript) => {
             events.push({ time: ct.date, type: '📞 Call', content: `${ct.duration}min - ${ct.summary}`, channel: 'Call' })
+          })
+          record?.sent.forEach((s: FollowUpRecord['sent'][number]) => {
+            events.push({ time: s.at, type: s.status === 'failed' ? '⚠️ Not delivered' : '🤖 Automatic', content: `${stepName(s)}: ${s.subject}`, channel: s.channel })
           })
           events.sort((a, b) => b.time - a.time)
           if (events.length === 0) return <div style={{ color: 'var(--text-tertiary)', fontSize: '13px' }}>No activity yet</div>
@@ -2756,11 +2826,32 @@ const TeamActivityView = memo(function TeamActivityView({ leads, settings, onSel
 // ═══════════════════════════════════════════════════════════
 // COMMS AI VIEW
 // ═══════════════════════════════════════════════════════════
-function MessagesView({ lead, message, onPick, onSendMessage, onMessageChange }: {
-  lead: Lead | null; message: string; onPick: (key: string) => void; onSendMessage: (channel: string) => void; onMessageChange: (m: string) => void
+function MessagesView({ lead, message, onPick, onSendMessage, onSendEmail, onMessageChange, tools, notify }: {
+  lead: Lead | null; message: string; onPick: (key: string) => void; onSendMessage: (channel: string) => void
+  onSendEmail: (subject: string) => Promise<void>; onMessageChange: (m: string) => void
+  tools: CrmTools; notify: (message: string, type?: string) => void
 }) {
   const [active, setActive] = useState('')
-  useEffect(() => { setActive(''); onMessageChange('') }, [lead?.id])
+  const [channel, setChannel] = useState<'WhatsApp' | 'Email'>('WhatsApp')
+  const [tone, setTone] = useState('friendly')
+  const [extra, setExtra] = useState('')
+  const [subject, setSubject] = useState('')
+  const [busy, setBusy] = useState('')
+  const current = useRef('')
+  current.current = lead?.id ?? ''
+  useEffect(() => { setActive(''); setExtra(''); setSubject(''); onMessageChange('') }, [lead?.id])
+
+  const write = async () => {
+    if (!lead) return
+    setBusy('write')
+    try {
+      const written = await tools.assist({ task: 'message', leadId: lead.id, channel, purpose: active, tone, extra })
+      if (current.current !== lead.id) return // another student is open now
+      onMessageChange(written.text ?? '')
+      if (written.subject) setSubject(written.subject)
+    } catch (error) { notify(error instanceof Error ? error.message : 'Please try again', 'error') }
+    finally { setBusy('') }
+  }
 
   return (
     <div className="leads-detail">
@@ -2772,18 +2863,35 @@ function MessagesView({ lead, message, onPick, onSendMessage, onMessageChange }:
           <div style={{ padding: '10px 12px', background: 'var(--card-bg)', borderRadius: '8px', marginBottom: '16px', fontSize: '13px' }}>
             <strong>{lead.name}</strong> · {lead.exam} {lead.examYear} · {lead.stage}{lead.centre && ` · ${lead.centre}`}
           </div>
+          <div style={{ display: 'flex', gap: '6px', marginBottom: '14px' }}>
+            {(['WhatsApp', 'Email'] as const).map(c => (
+              <button key={c} className={`filter-option ${channel === c ? 'active' : ''}`} onClick={() => setChannel(c)}>{c}</button>
+            ))}
+          </div>
           <div style={{ fontSize: '13px', fontWeight: 600, marginBottom: '8px' }}>What is this message for?</div>
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' }}>
             {MESSAGE_TYPES.map(t => (
-              <button key={t.key} className={`filter-option ${active === t.key ? 'active' : ''}`} onClick={() => { setActive(t.key); onPick(t.key) }}>{t.label}</button>
+              <button key={t.key} className={`filter-option ${active === t.key ? 'active' : ''}`} onClick={() => { setActive(t.key); if (!subject) setSubject(`${lead.exam || DEFAULT_EXAM} at CLATutor`); onPick(t.key) }}>{t.label}</button>
             ))}
           </div>
           {active && (
             <>
-              <textarea className="form-input" aria-label="Message" value={message} onChange={e => onMessageChange(e.target.value)} rows={9} style={{ width: '100%', fontFamily: 'inherit', lineHeight: 1.55 }} />
+              <div className="ai-row">
+                <select className="form-input" aria-label="Tone" value={tone} onChange={e => setTone(e.target.value)}>
+                  <option value="friendly">Friendly</option><option value="formal">Formal</option><option value="short">Short</option><option value="Hinglish">Hinglish</option>
+                </select>
+                <input className="form-input" aria-label="Anything to add" placeholder="Anything to add? (optional)" value={extra} onChange={e => setExtra(e.target.value)} />
+                <button className="lead-action-btn" disabled={!!busy} onClick={write}>{busy === 'write' ? 'Writing...' : 'Write with AI'}</button>
+              </div>
+              {channel === 'Email' && <input className="form-input" aria-label="Subject" placeholder="Subject" value={subject} onChange={e => setSubject(e.target.value)} style={{ width: '100%', marginBottom: '8px' }} />}
+              <textarea className="form-input" aria-label="Message" value={message} onChange={e => onMessageChange(e.target.value)} rows={channel === 'Email' ? 13 : 9} style={{ width: '100%', fontFamily: 'inherit', lineHeight: 1.55 }} />
               <div className="output-buttons">
-                <button className="send-btn" onClick={() => onSendMessage('whatsapp')}>Open in WhatsApp</button>
-                <button className="copy-btn" onClick={() => onSendMessage('email')}>Open in email</button>
+                {channel === 'WhatsApp'
+                  ? <button className="send-btn" onClick={() => onSendMessage('whatsapp')}>Open in WhatsApp</button>
+                  : <>
+                    <button className="send-btn" disabled={!!busy || !subject.trim() || !message.trim()} onClick={async () => { setBusy('send'); await onSendEmail(subject); setBusy('') }}>{busy === 'send' ? 'Sending...' : 'Send email'}</button>
+                    <button className="copy-btn" onClick={() => onSendMessage('email')}>Open in my email app</button>
+                  </>}
                 <button className="copy-btn" onClick={() => navigator.clipboard.writeText(message)}>Copy</button>
               </div>
             </>
@@ -3204,8 +3312,9 @@ const GhostLeadsView = memo(function GhostLeadsView({ leads, onSelectLead, onRes
 // ═══════════════════════════════════════════════════════════
 // SETTINGS VIEW
 // ═══════════════════════════════════════════════════════════
-const SettingsView = memo(function SettingsView({ settings, onSaveSettings }: {
+const SettingsView = memo(function SettingsView({ settings, onSaveSettings, leads, tools, onChanged, notify }: {
   settings: Settings; onSaveSettings: (s: Settings) => void
+  leads: Lead[]; tools: CrmTools; onChanged: () => Promise<void>; notify: (message: string, type?: string) => void
 }) {
   const [localSettings, setLocalSettings] = useState(settings)
   const [newMemberName, setNewMemberName] = useState('')
@@ -3261,6 +3370,18 @@ const SettingsView = memo(function SettingsView({ settings, onSaveSettings }: {
       </div>
 
       <div className="pipeline-section">
+        <div className="section-title">New enquiries</div>
+        <p className="fup-explain">Each new enquiry from the website or an ad gets a first call time: 15 minutes later between 9 am and 8 pm, otherwise 10 am. If a Closed or Dead student enquires again, they reopen as a New Lead.</p>
+        <label style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', fontSize: '13px' }}>
+          Give them to
+          <select className="form-input" value={localSettings.defaultAssignee} onChange={e => setLocalSettings({ ...localSettings, defaultAssignee: e.target.value })} style={{ width: '280px' }}>
+            <option value="">Nobody, anyone can take them</option>
+            {localSettings.team?.map(m => <option key={m.name} value={m.name}>{m.name}</option>)}
+          </select>
+        </label>
+      </div>
+
+      <div className="pipeline-section">
         <div className="section-title">Lead Sources</div>
         <div className="filter-options">
           {localSettings.sources?.map((source, idx) => (
@@ -3286,6 +3407,9 @@ const SettingsView = memo(function SettingsView({ settings, onSaveSettings }: {
           }}>Add</button>
         </div>
       </div>
+
+      <AdForms inboundKey={settings.inboundKey} notify={notify} />
+      <Duplicates leads={leads} tools={tools} onChanged={onChanged} notify={notify} />
     </div>
   )
 })
@@ -3573,9 +3697,9 @@ function CallAssistantModal({ lead, onClose, onSaveTranscript }: {
 // MODAL: BULK SEQUENCE
 // ═══════════════════════════════════════════════════════════
 
-function BulkActionsModal({ count, settings, onClose, onChangeStage, onDelete, onAssign }: {
+function BulkActionsModal({ count, settings, onClose, onChangeStage, onDelete, onAssign, onEmail }: {
   count: number; settings: Settings; onClose: () => void; onChangeStage: (s: string) => void
-  onDelete?: () => void; onAssign: (a: string) => void
+  onDelete?: () => void; onAssign: (a: string) => void; onEmail?: () => void
 }) {
   const [selectedStage, setSelectedStage] = useState('')
   const [selectedAssignee, setSelectedAssignee] = useState('')
@@ -3608,6 +3732,7 @@ function BulkActionsModal({ count, settings, onClose, onChangeStage, onDelete, o
           </div>
 
           <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
+            {onEmail && <button className="lead-action-btn" onClick={() => { onEmail(); onClose() }}>Email them</button>}
             {onDelete && <button className="lead-action-btn" style={{ background: 'var(--c-red)' }} onClick={() => { onDelete(); onClose() }}>Delete Selected</button>}
           </div>
         </div>

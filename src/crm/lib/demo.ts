@@ -5,11 +5,14 @@
  */
 import { CENTRES } from './constants'
 import { buildSample } from './demo-data'
+import { rowToLead } from './db-mapper'
+import { buildMessage, suggestNextStep } from './messages'
+import type { CrmTools, FollowUpRecord } from './types'
 
-const KEY = 'clatutor-crm-sample-v2'
+const KEY = 'clatutor-crm-sample-v3'
 const OUT = 'clatutor-crm-sample-signed-out'
 type Row = Record<string, any>
-type Store = { leads: Row[]; settings: Row[] }
+type Store = { leads: Row[]; settings: Row[]; followUps: Record<string, FollowUpRecord> }
 
 let memory: Store | null = null
 
@@ -33,7 +36,7 @@ export function clearDemoData() {
 
 const user = { id: 'sample', email: 'admin@example.com' }
 
-function table(name: keyof Store) {
+function table(name: 'leads' | 'settings') {
   const ok = (data: any = null) => Promise.resolve({ data, error: null })
   return {
     select: () => ({
@@ -59,10 +62,45 @@ function table(name: keyof Store) {
   }
 }
 
+const find = (id: string) => load().leads.find(l => l.id === id)!
+
+/** Nothing here leaves the browser: no email, no WhatsApp and no AI. Suggestions are the ready-made ones. */
+const tools: CrmTools = {
+  followUps: async () => structuredClone(load().followUps),
+  pause: async (id, paused) => {
+    const all = load().followUps
+    all[id] = { ...(all[id] ?? { email_start: null, whatsapp_start: null, replied_at: null, email_off_at: null, whatsapp_off_at: null, sent: [] }), paused_at: paused ? Date.now() : null }
+    save()
+  },
+  saveSwitches: async (defaultAssignee, followUpsOn) => { Object.assign(load().settings[0], { default_assignee: defaultAssignee, follow_ups_on: followUpsOn }); save() },
+  merge: async (keepId, dropId) => {
+    const keep = find(keepId), drop = find(dropId)
+    for (const [key, value] of Object.entries(drop)) {
+      if (Array.isArray(value)) keep[key] = [...keep[key], ...value]
+      else if (!keep[key]) keep[key] = value
+    }
+    load().leads = load().leads.filter(l => l.id !== dropId)
+    save()
+  },
+  status: async () => ({ gmail: true, whatsapp: true }),
+  testEmail: async () => { throw new Error('This is the sample, so no email was sent.') },
+  sendEmail: async (id, subject, message) => {
+    find(id).sent_messages.push({ day: 'Email', label: subject, message, channel: 'Email', sentAt: Date.now() })
+    save()
+    return { recorded: true }
+  },
+  assist: async ask => {
+    if (ask.task === 'plan') return { plan: Object.fromEntries(ask.leadIds.map(id => [id, suggestNextStep(rowToLead(find(id)))])) }
+    const lead = rowToLead(find(ask.leadId))
+    return ask.task === 'next' ? { text: suggestNextStep(lead) } : { text: buildMessage(ask.purpose, lead), subject: `${lead.exam} at CLATutor` }
+  },
+}
+
 export function createDemoClient() {
   const signedOut = () => { try { return localStorage.getItem(OUT) === '1' } catch { return false } }
   const channel: any = { on: () => channel, subscribe: () => channel }
   return {
+    tools,
     from: table,
     channel: () => channel,
     removeChannel: () => {},

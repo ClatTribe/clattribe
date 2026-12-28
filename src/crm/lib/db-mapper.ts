@@ -84,7 +84,7 @@ export function rowToLead(row: Record<string, any>): Lead {
 
 // ─── Settings (one row shared by the whole team) ────────
 export function settingsToRow(settings: Settings, userId: string): Record<string, any> {
-  return { id: 'global', team: settings.team, sources: settings.sources, theme: settings.theme, updated_by: userId }
+  return { id: 'global', team: settings.team, sources: settings.sources, theme: settings.theme, default_assignee: settings.defaultAssignee, follow_ups_on: settings.followUpsOn, updated_by: userId }
 }
 
 export function rowToSettings(row: Record<string, any>): Settings {
@@ -92,5 +92,8 @@ export function rowToSettings(row: Record<string, any>): Settings {
     team: row.team ?? [],
     sources: row.sources ?? DEFAULT_SOURCES,
     theme: row.theme ?? 'light',
+    defaultAssignee: row.default_assignee ?? '',
+    followUpsOn: row.follow_ups_on ?? true,
+    inboundKey: row.inbound_key ?? '',
   }
 }

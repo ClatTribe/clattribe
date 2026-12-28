@@ -1,4 +1,6 @@
+import { EMAIL_DAYS } from '@/followups/schedule'
 import { DEFAULT_SOURCES } from './constants'
+import type { FollowUpRecord, FollowUpSend } from './types'
 
 // Repeats weight the mix, so the charts are not flat
 const SOURCES = ['Website', 'Instagram', 'Website', 'Walk-in', 'Referral', 'Website', 'WhatsApp', 'YouTube', 'Walk-in', 'School workshop', 'Instagram', 'Google', 'Phone call']
@@ -71,5 +73,23 @@ export function buildSample(centres: string[]) {
       zombie_resurrected: false, zombie_attempts: 0, last_zombie_at: 0,
     }
   })
-  return { leads, settings: [{ id: 'global', team: TEAM, sources: DEFAULT_SOURCES, theme: 'light' }] }
+  const followUps = Object.fromEntries(leads.map((lead, i) => [lead.id, sampleFollowUps(lead, i, now)]))
+  return { leads, followUps, settings: [{ id: 'global', team: TEAM, sources: DEFAULT_SOURCES, theme: 'light', default_assignee: '', follow_ups_on: true, inbound_key: 'shown-to-admins-only' }] }
+}
+
+// Short names for the sample's history. The real subjects are in src/followups/emails.ts.
+const SAMPLE_SUBJECTS = ['Thanks for asking about CLAT', 'What CLAT tests, section by section', 'A legal reasoning question to try', 'Reading for CLAT', 'Your free counselling session', 'Current affairs in ten minutes a day', 'Which law universities to aim for', 'A sample week of study', 'Questions parents ask us', 'Shall we keep in touch?']
+
+function sampleFollowUps(lead: { created_at: number; stage: string }, i: number, now: number): FollowUpRecord {
+  const stopped = DONE.includes(lead.stage) ? lead.created_at + 6 * DAY : i % 13 === 6 ? lead.created_at + 4 * DAY : now
+  const sent: FollowUpSend[] = EMAIL_DAYS.map((day, n) => ({ channel: 'Email' as const, step: n + 1, subject: SAMPLE_SUBJECTS[n], status: 'sent' as const, error: '', at: lead.created_at + day * DAY + (n ? HOUR : 120_000) }))
+    .filter(s => s.at <= Math.min(now, stopped))
+  for (const [n, day] of [0, 4].entries()) {
+    const at = lead.created_at + day * DAY + 2 * HOUR
+    if (at <= Math.min(now, stopped)) sent.push({ channel: 'WhatsApp', step: n + 1, subject: n ? 'Free practice' : 'First enquiry', status: i % 17 === 8 ? 'failed' : 'sent', error: i % 17 === 8 ? 'This number is not on WhatsApp' : '', at })
+  }
+  return {
+    email_start: lead.created_at, whatsapp_start: lead.created_at, paused_at: null, whatsapp_off_at: null,
+    replied_at: i % 8 === 3 ? lead.created_at + 3 * HOUR : null, email_off_at: i % 13 === 6 ? stopped : null, sent,
+  }
 }
