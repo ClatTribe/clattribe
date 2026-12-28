@@ -14,6 +14,8 @@ export type LeadInput = {
   question?: string;
   visit?: Visit;
   chat?: ChatLine[];
+  /* Forms in the command centre whose dates they want by email. Needs an email address. */
+  reminders?: string[];
   /* Hidden field that only bots fill in. */
   company?: string;
 };

@@ -1,4 +1,5 @@
 import { NotAllowed, rpc, type Candidates, type Channel, type NewLead } from "./database";
+import { buildDateMail, dueDates, type Reminder } from "./dates";
 import { askedWith, buildEmail, buildReply, newLeadAlert } from "./emails";
 import { gmailReady, openGmail } from "./gmail";
 import { dueStep, emailDays, emailHour, REPLY_STEP, WHATSAPP_DAYS, whatsappHour, wroteToday } from "./schedule";
@@ -61,6 +62,40 @@ async function sendEmails(key: string, now: number, stopAt: number) {
   return { alerts: fresh.length, due: due.length, sent, failed };
 }
 
+/** Emails before the dates that students picked in the command centre. */
+async function sendDates(key: string, now: number, stopAt: number) {
+  if (!emailHour(2, now)) return { sent: 0 };
+  const due = (await rpc<Reminder[]>("clatutor_date_reminders", { key }))
+    .map((reminder) => ({ reminder, dates: dueDates(reminder, now) }))
+    .filter((d) => d.dates.length)
+    .slice(0, EMAILS_A_RUN);
+  if (!due.length) return { sent: 0 };
+
+  const gmail = openGmail();
+  let sent = 0;
+  let failed = 0;
+  try {
+    await gmail.check();
+    for (const { reminder, dates } of due) {
+      if (Date.now() > stopAt || failed >= 3) break;
+      const taken = [];
+      for (const date of dates) {
+        const id = { key, lead: reminder.lead, form: date.row.id, kind: date.kind, target: date.target };
+        if (await rpc<boolean>("clatutor_date_reminder_claim", id)) taken.push({ id, date });
+      }
+      if (!taken.length) continue;
+      const error = await gmail.send(reminder.email, buildDateMail(reminder, taken.map((t) => t.date))).then(() => "", short);
+      if (error) console.error("Date reminder failed:", error);
+      for (const { id } of taken) await rpc<null>("clatutor_date_reminder_result", { ...id, status: error ? "failed" : "sent", error });
+      if (error) failed++;
+      else sent++;
+    }
+  } finally {
+    gmail.close();
+  }
+  return { sent, failed };
+}
+
 async function sendWhatsApps(key: string, now: number) {
   const { leads, last_day, last_month } = await rpc<Candidates>("clatutor_follow_up_candidates", { key, channel: "WhatsApp" });
   const replies = last_month || last_day ? await handleReplies(key) : 0;
@@ -117,9 +152,10 @@ export async function runFollowUps(key: string, now = Date.now()) {
     console.error("Follow-ups:", short(error));
     return { error: short(error) };
   });
-  const [email, whatsapp] = await Promise.all([
+  const [email, dates, whatsapp] = await Promise.all([
     gmailReady() ? guard(sendEmails(key, now, stopAt)) : "off",
+    gmailReady() ? guard(sendDates(key, now, stopAt)) : "off",
     wa.whatsappReady() ? guard(sendWhatsApps(key, now)) : "off",
   ]);
-  return { email, whatsapp };
+  return { email, dates, whatsapp };
 }
