@@ -43,17 +43,17 @@ export const OBJECTIONS = [
 ]
 
 export const CSV_FIELDS = [
-  { key: 'name', label: 'Full Name *', required: true },
-  { key: 'phone', label: 'Phone (10 digits) *', required: true },
-  { key: 'email', label: 'Email *', required: true },
-  { key: 'exam', label: 'Target Exam', required: false },
-  { key: 'class', label: 'Class / Year', required: false },
-  { key: 'city', label: 'City', required: false },
-  { key: 'centre', label: 'Centre', required: false },
-  { key: 'source', label: 'Source', required: false },
-  { key: 'parent', label: 'Parent Name', required: false },
-  { key: 'stage', label: 'Stage', required: false },
-  { key: 'notes', label: 'Notes', required: false }
+  { key: 'name', header: /^(full |student(['’]?s)? )?name\b/i, label: 'Full Name *', required: true },
+  { key: 'phone', header: /^(phone|mobile|contact|whatsapp)/i, label: 'Phone (10 digits) *', required: true },
+  { key: 'email', header: /^e-?mail/i, label: 'Email *', required: true },
+  { key: 'exam', header: /^(target )?exam( \*)?$/i, label: 'Target Exam', required: false },
+  { key: 'class', header: /^class/i, label: 'Class / Year', required: false },
+  { key: 'city', header: /^city/i, label: 'City', required: false },
+  { key: 'centre', header: /^cent(re|er)/i, label: 'Centre', required: false },
+  { key: 'source', header: /^source/i, label: 'Source', required: false },
+  { key: 'parent', header: /^parent/i, label: 'Parent Name', required: false },
+  { key: 'stage', header: /^stage/i, label: 'Stage', required: false },
+  { key: 'notes', header: /^notes?/i, label: 'Notes', required: false }
 ]
 
 // Ready-made messages (text in messages.ts)

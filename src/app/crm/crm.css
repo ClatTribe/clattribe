@@ -1503,6 +1503,20 @@ html.dark .crm {
   gap: 12px;
 }
 
+/* Let the form scroll instead of squeezing the boxes in it */
+.crm .modal-body > * { flex-shrink: 0; }
+
+.crm .msg-change {
+  display: none;
+  margin-left: 8px;
+  text-decoration: underline;
+  font-weight: 600;
+  color: var(--text);
+  background: none;
+  border: none;
+  padding: 6px 0;
+}
+
 .crm .modal-footer {
   display: flex;
   gap: 8px;
@@ -1892,9 +1906,19 @@ html.dark .crm {
   }
 
   /* An open lead gets the whole phone screen; its close button returns to the list */
-  .crm .view-leads.has-selection .sidebar {
+  .crm .view-leads.has-selection .sidebar,
+  .crm .view-messages.has-selection .sidebar {
     display: none;
   }
+
+  /* These pages are about the whole team, so they open on their own content, not on the lead list */
+  .crm .view-teamactivity .sidebar,
+  .crm .view-automation .sidebar,
+  .crm .view-settings .sidebar {
+    display: none;
+  }
+
+  .crm .msg-change { display: inline-block; }
 
   .crm .content-area {
     overflow: visible;

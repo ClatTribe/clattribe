@@ -3,6 +3,7 @@ import { Archivo, Poppins, STIX_Two_Text } from "next/font/google";
 import Footer from "@/site/Footer";
 import Header from "@/site/Header";
 import { mainLinks, toolLinks } from "@/site/nav";
+import { sharing } from "@/site/share";
 import WhatsAppButton from "@/site/WhatsAppButton";
 import "./site.css";
 
@@ -15,12 +16,11 @@ const description =
   "Classroom CLAT coaching at five Bangalore centres and live online batches of 25. Teaching law aspirants since 2008.";
 
 export const metadata: Metadata = {
+  ...sharing(title, description, "home"),
   title: { default: title, template: "%s | CLATutor" },
   description,
   keywords: ["CLAT coaching Bangalore", "CLAT 2028", "AILET", "online CLAT coaching", "CLATutor"],
   alternates: { canonical: null },
-  openGraph: { type: "website", locale: "en_IN", siteName: "CLATutor", title, description },
-  twitter: { card: "summary", title, description, images: [] },
   // A sample for CLATutor to review: keep it out of search until they adopt it.
   robots: { index: false, follow: false },
   icons: { icon: "/brand/clatutor-mark.svg", shortcut: "/brand/clatutor-mark.svg" },

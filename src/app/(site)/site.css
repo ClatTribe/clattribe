@@ -318,6 +318,7 @@
 .ct-form input, .ct-form select, .ct-form textarea { width: 100%; min-height: 3.25rem; padding: 0.625rem 1rem; color: var(--ink); background: #fff; border: 1px solid #8a8a8a; border-radius: 0.875rem; font: inherit; font-weight: 400; font-size: 1.0625rem; transition: border-color 0.2s, background-color 0.2s; }
 .ct-form input:focus, .ct-form select:focus, .ct-form textarea:focus { border-color: var(--gold); background: #fff8e8; }
 .ct-form-wide { grid-column: 1 / -1; }
+.ct .ct-form-error { font-weight: 500; font-size: 0.9375rem; color: #c1121f; }
 .ct .ct-form-hint { margin-top: 0.875rem; font-size: 1rem; color: var(--muted); }
 
 /* Inner pages */
@@ -368,9 +369,12 @@
 @media (max-width: 79rem) {
   .ct-menu-button { display: block; position: relative; z-index: 2; }
   .ct-logo { position: relative; z-index: 2; }
-  .ct-nav { position: fixed; inset: 0; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.25rem; padding: 6rem 1.5rem 2rem; background: var(--page); font-size: clamp(2rem, 8vw, 3rem); letter-spacing: -0.02em; opacity: 0; visibility: hidden; transform: translateY(-1.5rem); transition: opacity 0.35s, transform 0.5s var(--out), visibility 0.35s; }
+  .ct-nav { position: fixed; inset: 0; flex-direction: column; align-items: flex-start; gap: 0.25rem; padding: 5.5rem 1.5rem 1.5rem; overflow-y: auto; background: var(--page); font-size: clamp(1.5rem, min(8vw, 4.4svh), 3rem); letter-spacing: -0.02em; opacity: 0; visibility: hidden; transform: translateY(-1.5rem); transition: opacity 0.35s, transform 0.5s var(--out), visibility 0.35s; }
   .is-open .ct-nav { opacity: 1; visibility: visible; transform: none; }
-  .ct-nav .ct-button { margin-top: 1.5rem; min-height: 3.5rem; font-size: 1.125rem; letter-spacing: 0; }
+  /* Centred when there is room, and scrollable from the top when there is not */
+  .ct-nav > :first-child { margin-top: auto; }
+  .ct-nav > :last-child { margin-bottom: auto; }
+  .ct-nav .ct-button { flex: none; margin-top: 1.5rem; min-height: 3.5rem; font-size: 1.125rem; letter-spacing: 0; }
   .ct-header.is-open { border-color: transparent; }
 }
 @media (max-width: 72rem) {
@@ -413,12 +417,25 @@
   .ct-team li .ct-tag { left: 50%; right: auto; transform: translate(calc(-1 * var(--face)), 0.75rem); }
   .ct-team li.is-active .ct-tag { transform: translate(calc(-1 * var(--face)), 0); }
   .ct-team { top: auto; bottom: 14.5%; width: calc(var(--h) * 1.5); }
+  /* The floating buttons sit to the right, so the words can go low enough to clear the name tag */
+  .ct-hero-foot { padding-bottom: 1.75rem; }
   .ct-hero-foot .ct-wrap { display: block; }
   .ct-hero-foot p { font-size: 1.0625rem; margin-bottom: 1.125rem; }
   .ct-hero .ct-button-line { display: none; }
   .ct-faces { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1rem; }
   .ct .ct-faces h3 { font-size: 1.25rem; }
   .ct .ct-faces p { font-size: 1rem; line-height: 1.35; }
+}
+@media (max-width: 56rem) and (max-height: 40rem) {
+  .ct-tag > span { display: none; }
+}
+/* Keep the intro and its button clear of the round AI and WhatsApp buttons */
+@media (max-width: 30rem) {
+  .ct-hero-foot p { padding-right: 3.75rem; font-size: 0.9375rem; line-height: 1.4; }
+}
+@media (max-width: 22.5rem) {
+  .ct-hero-foot p { font-size: 0.875rem; margin-bottom: 0.875rem; }
+  .ct-hero-foot .ct-button { padding-inline: 1rem; font-size: 0.9375rem; }
 }
 @media (max-width: 44rem) {
   .ct-stats { grid-template-columns: minmax(0, 1fr); }

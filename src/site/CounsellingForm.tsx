@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
+import { cleanPhone } from "@/pranab/lead";
 import { saveLead } from "@/pranab/save";
 import { centres, site, whatsappLink } from "./data";
 
-type State = { step: "form" | "saving" } | { step: "saved" | "failed"; link: string };
+type State = { step: "form" | "saving" | "badPhone" } | { step: "saved" | "failed"; link: string };
 
 /* Saves the enquiry first, so it reaches CLATutor even if the visitor never sends a WhatsApp message. */
 export default function CounsellingForm() {
@@ -11,8 +12,14 @@ export default function CounsellingForm() {
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const phone = e.currentTarget.elements.namedItem("phone") as HTMLInputElement;
     const form = new FormData(e.currentTarget);
     const get = (key: string) => String(form.get(key) ?? "").trim();
+    const correctPhone = () => {
+      setState({ step: "badPhone" });
+      phone.focus();
+    };
+    if (!cleanPhone(get("phone"))) return correctPhone();
     const lines = [
       "Hello CLATutor, I would like a free counselling session.",
       `Name: ${get("name")}`,
@@ -32,6 +39,7 @@ export default function CounsellingForm() {
       company: get("company"),
       form: "Counselling form",
     });
+    if (result === "rejected") return correctPhone();
     setState({ step: result === "saved" ? "saved" : "failed", link: whatsappLink(lines.join("\n")) });
   }
 
@@ -67,8 +75,11 @@ export default function CounsellingForm() {
           required
           pattern="[+0-9 \-]{10,18}"
           title="Enter a phone number with at least 10 digits"
+          aria-invalid={state.step === "badPhone"}
+          aria-describedby={state.step === "badPhone" ? "ct-phone-error" : undefined}
         />
       </label>
+      {state.step === "badPhone" && <p id="ct-phone-error" className="ct-form-wide ct-form-error" role="alert">Check this number. Indian mobile numbers have 10 digits and start with 6, 7, 8 or 9.</p>}
       <label className="ct-form-wide">
         Email (optional, for study tips and course details)
         <input name="email" type="email" autoComplete="email" maxLength={120} />

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import HomeSections from "@/site/HomeSections";
+import { sharing } from "@/site/share";
 import StudentHero from "@/site/StudentHero";
 
 /* A second look for CLATutor to compare with the home page. Not linked from the site, and kept out of search. */
 export const metadata: Metadata = {
+  ...sharing("CLATutor: website option 2", "Real CLATutor students, in their own words. Coaching at five Bangalore centres and live online.", "var2", "/var2"),
   title: { absolute: "CLATutor: website option 2" },
   robots: { index: false, follow: false },
 };
