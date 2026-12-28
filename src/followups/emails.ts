@@ -16,7 +16,7 @@ export function firstName(name: string): string {
 
 export type Mail = { subject: string; html: string; text: string; unsubscribe: string };
 
-export type Form = "nlu" | "ailet" | "list" | "dates" | "other";
+export type Form = "nlu" | "ailet" | "list" | "dates" | "gk" | "other";
 
 /** Which form they have just filled in. */
 export function askedWith(lead?: NewLead): Form {
@@ -24,6 +24,7 @@ export function askedWith(lead?: NewLead): Form {
   if (entry.startsWith("NLU predictor")) return "nlu";
   if (entry.startsWith("AILET predictor")) return "ailet";
   if (entry.startsWith("Exam date reminders")) return "dates";
+  if (entry.startsWith("GK capsule by email")) return "gk";
   return entry.startsWith("NLU preference list") ? "list" : "other";
 }
 
@@ -43,6 +44,10 @@ const AFTER_FORM: Record<Exclude<Form, "other">, { about: string; line: string }
   dates: {
     about: "your exam date reminders",
     line: `Your reminders are on. We will email you a week before each last date you picked, then three days before, the day before, and on the day. [See all the dates](${page("/air1#forms")}).`,
+  },
+  gk: {
+    about: "your morning GK capsule",
+    line: `The GK capsule will reach you from 7 am each day. [Today’s is here](${page("/gk-capsule")}), with a short passage and five questions.`,
   },
 };
 
@@ -112,7 +117,7 @@ export function buildEmail(lead: FollowUpLead, step: number, now = Date.now(), f
         list([
           `[Five practice questions](${page("/practice")}), one from each section, with every option explained`,
           `[The study portal](${page("/portal")}), with a plan for each day`,
-          `[The GK capsule](${page("/gk-capsule")}), with current affairs, flashcards and a quiz`,
+          `[The GK capsule](${page("/gk-capsule")}), with new stories and a CLAT passage every day`,
         ]),
         ...(centre ? [p(`You asked about our ${centre.name} centre. [Open the map](${centre.map}).`)] : []),
         p("Over the next few weeks we will send you a few short emails, each with one thing you can use."),

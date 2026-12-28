@@ -3,19 +3,21 @@
 import { useState } from "react";
 import Head from "../air1/sections/Head";
 import { TOPICS } from "./static";
-import { GK } from "./stories";
+import type { SetKnown } from "./StoryList";
+import type { Card } from "./progress";
+import type { GkItem } from "./stories";
 
-interface Card { id: string; front: string; back: string; note?: string }
-
-const DECKS: { id: string; title: string; cards: Card[] }[] = [
-  { id: "news", title: "News", cards: GK.map((s) => ({ id: s.id, front: s.q, back: s.a, note: s.title })) },
-  ...TOPICS.map((t) => ({
+const STATIC_DECKS: { id: string; title: string; cards: Card[] }[] =
+  TOPICS.map((t) => ({
     id: t.id, title: t.title,
     cards: t.items.map(([term, text]) => ({ id: `${t.id}:${term}`, front: t.ask(term), back: text })),
-  })),
-];
+  }));
 
-function Round({ cards, setKnown, close }: { cards: Card[]; setKnown: (f: (k: string[]) => string[]) => void; close: () => void }) {
+/** The newest stories are one deck, so that the news deck never grows too long to finish. */
+const NEWEST = 40;
+const newsDeck = (stories: GkItem[]) => ({ id: "news", title: "News", cards: stories.slice(0, NEWEST).map((s) => ({ id: s.id, front: s.q, back: s.a, note: s.title })) });
+
+function Round({ cards, setKnown, onMissed, close }: { cards: Card[]; setKnown: SetKnown; onMissed: (card: Card) => void; close: () => void }) {
   // A missed card goes to the back of the queue, so the round ends when every card is known.
   const [queue, setQueue] = useState(cards);
   const [open, setOpen] = useState(false);
@@ -24,7 +26,10 @@ function Round({ cards, setKnown, close }: { cards: Card[]; setKnown: (f: (k: st
 
   const answer = (knew: boolean) => {
     setKnown((k) => (knew ? [...new Set([...k, card.id])] : k.filter((x) => x !== card.id)));
-    if (!knew) setMissed((m) => [...new Set([...m, card.id])]);
+    if (!knew) {
+      setMissed((m) => [...new Set([...m, card.id])]);
+      onMissed(card);
+    }
     setQueue(knew ? queue.slice(1) : [...queue.slice(1), card]);
     setOpen(false);
   };
@@ -32,7 +37,7 @@ function Round({ cards, setKnown, close }: { cards: Card[]; setKnown: (f: (k: st
   if (!card) return (
     <div className="a-test a-panel a-dark" role="status">
       <h2>You got through all {cards.length}</h2>
-      <p>{missed.length ? `${missed.length} took more than one try. Come back to them tomorrow.` : "You knew every one the first time."}</p>
+      <p>{missed.length ? `${missed.length} took more than one try. They will be in your revision tomorrow.` : "You knew every one the first time."}</p>
       <button className="a-btn" onClick={close}>Choose another set</button>
     </div>
   );
@@ -51,14 +56,14 @@ function Round({ cards, setKnown, close }: { cards: Card[]; setKnown: (f: (k: st
   );
 }
 
-export default function Flashcards({ known, setKnown }: { known: string[]; setKnown: (f: (k: string[]) => string[]) => void }) {
+export default function Flashcards({ stories, known, setKnown, missed }: { stories: GkItem[]; known: string[]; setKnown: SetKnown; missed: (card: Card) => void }) {
   const [round, setRound] = useState<Card[] | null>(null);
   return (
     <section>
       <Head title="Flashcards" lead="Say the answer before you look. Cards you miss come round again." people={[5, 8]} />
-      {round ? <Round cards={round} setKnown={setKnown} close={() => setRound(null)} /> : (
+      {round ? <Round cards={round} setKnown={setKnown} onMissed={missed} close={() => setRound(null)} /> : (
         <ul className="g-decks">
-          {DECKS.map((d) => {
+          {[newsDeck(stories), ...STATIC_DECKS].map((d) => {
             const left = d.cards.filter((c) => !known.includes(c.id));
             const done = d.cards.length - left.length;
             return (

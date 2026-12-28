@@ -1,3 +1,4 @@
+import { DAILY_GK } from "@/followups/capsule";
 import { reminderItems } from "@/followups/dates";
 import { cleanEmail, cleanPhone, hideContacts, type LeadInput, type Visit } from "./lead";
 
@@ -28,7 +29,7 @@ export async function storeLead(lead: LeadInput): Promise<boolean> {
   const phone = cleanPhone(cut(lead.phone, 40));
   if (!phone) return false;
   const email = cleanEmail(cut(lead.email, 200)) ?? "";
-  const dates = reminderItems(lead.reminders);
+  const dates = [...reminderItems(lead.reminders), ...(lead.dailyGk ? [{ form: DAILY_GK, seen: "" }] : [])];
   const now = Date.now();
   const from = arrival(lead.visit);
   const entries = [

@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-28",
+  "stories": [
+    {
+      "id": "toll-roads", "date": "2026-12-18", "topic": "Courts", "must": true,
+      "title": "No full toll on an unfinished highway, says the Supreme Court",
+      "what": "The Court upheld an order cutting toll to 20% at two plazas on the Pathankot-Udhampur stretch of NH-44, which is still being widened. Toll can be charged only for a road that is complete and maintained. Until then it must be suspended or reduced.",
+      "behind": "Article 19(1)(d) gives citizens the right to move freely throughout India. Article 19(5) allows reasonable restrictions on it, in the interests of the general public or to protect a Scheduled Tribe.",
+      "q": "Which clause lets the State put reasonable restrictions on free movement within India?",
+      "a": "Article 19(5), in the interests of the general public or to protect a Scheduled Tribe.",
+      "source": ["LiveLaw", "https://www.livelaw.in/supreme-court/toll-cannot-be-levied-if-highway-is-incomplete-or-poorly-maintained-supreme-court-563214"]
+    },
+    {
+      "id": "jailed-mp", "date": "2026-12-27", "topic": "Parliament", "must": true,
+      "title": "High Court stops a jailed MP’s visit to Parliament",
+      "what": "The Punjab and Haryana High Court set aside an order that would have let Amritpal Singh, the MP for Khadoor Sahib, attend Parliament in custody from 28 to 30 December. It held that attending Parliament is not an emergency ground for release under Punjab’s 1962 law on temporary release.",
+      "behind": "Being an MP gives no right to leave lawful custody. Article 105 protects what members say and how they vote in Parliament. Under Article 101(4), a House may declare a seat vacant if a member stays away for sixty days without its permission.",
+      "q": "After how long an absence can a House declare a member’s seat vacant?",
+      "a": "Sixty days without the permission of the House, under Article 101(4).",
+      "source": ["LawBeat", "https://lawbeat.in/news-updates/attending-parliament-not-an-emergent-ground-for-custody-parole-punjab-haryana-hc-cancels-mp-amritpal-singh-relief-1664990"]
+    },
+    {
+      "id": "karnataka-flag", "date": "2026-12-21", "topic": "Constitution",
+      "title": "Karnataka votes to give its flag legal status",
+      "what": "The state legislature passed the State Symbols (Prevention of Improper Use) Bill, 2026 without opposition. It covers the yellow and red flag with the two-headed Gandaberunda, the state emblem and the state song. It still needed the Governor’s assent when we checked.",
+      "behind": "The Constitution says nothing about state flags. Under Article 200 a Governor can assent to a bill, withhold assent and return it, or reserve it for the President. Article 51A(a) makes it every citizen’s duty to respect the National Flag.",
+      "q": "Which article sets out what a Governor can do with a bill passed by the state legislature?",
+      "a": "Article 200: assent, withhold assent and return it, or reserve it for the President.",
+      "source": ["Adda247", "https://currentaffairs.adda247.com/karnataka-grants-statutory-recognition-to-state-flag-emblem-and-anthem/"]
+    },
+    {
+      "id": "model-bit", "date": "2026-12-24", "topic": "Economy",
+      "title": "India softens its model investment treaty",
+      "what": "The Union Cabinet has approved a new model, according to reports. A foreign investor may have to spend as little as one year in Indian courts before going to international arbitration, down from five. Tax disputes stay outside the treaty.",
+      "behind": "A bilateral investment treaty protects investors from one country in the other. India tightened its model in 2015, after losing the White Industries arbitration in 2011 under its treaty with Australia.",
+      "q": "Which arbitration, lost in 2011, led India to rethink its investment treaties?",
+      "a": "White Industries v. India, brought under the treaty with Australia.",
+      "source": ["Adda247", "https://currentaffairs.adda247.com/model-bilateral-investment-treaty-2026/"]
+    }
+  ],
+  "passage": {
+    "story": "toll-roads",
+    "title": "Paying for a road that is not there yet",
+    "text": [
+      "Drivers between Pathankot and Udhampur had a simple complaint. The highway was being widened from four lanes to six, and the journey was full of diversions, potholes and damaged stretches. The toll plazas were working perfectly. An advocate took the matter to the High Court of Jammu and Kashmir and Ladakh in the public interest, and the Court cut the toll to 20% of the earlier rate until the road was ready.",
+      "The National Highways Authority of India appealed. It said that toll recovers the cost of building the road, and that the rules already limit toll to 75% while a four-lane road is being widened to six. On 18 December 2026 the Supreme Court dismissed the appeal. Recovering the cost of a project is one consideration, it said, but it “can never be the sole consideration”.",
+      "The Court’s reasoning starts from what a toll is. It is a fee, and what the driver gets in return is a road that has been built and is being looked after. A toll barrier does not by itself restrict the freedom to move. An excessive toll, or a toll on a road that is unfinished or neglected, does, and the State must then show that the restriction is reasonable. The 75% figure in the rules is the most that may be charged during widening. It can be lowered, even to nothing."
+    ],
+    "source": ["SCC Online", "https://www.scconline.com/blog/post/2026/12/19/supreme-court-no-toll-on-under-construction-highways-nh44/"],
+    "questions": [
+      {
+        "q": "A citizen argues that a very high toll stops her travelling from one state to another. Which freedom is she relying on?",
+        "options": ["Article 19(1)(a)", "Article 19(1)(d)", "Article 19(1)(g)", "Article 25(1)"], "answer": 1,
+        "why": "Article 19(1)(d) is the right to move freely throughout the territory of India."
+      },
+      {
+        "q": "On which ground can the State restrict the freedom of movement?",
+        "options": ["Defamation", "Decency or morality", "The interests of the general public", "Friendly relations with foreign states"], "answer": 2,
+        "why": "That is Article 19(5). The other three come from Article 19(2), which limits free speech."
+      },
+      {
+        "q": "What marks a fee out from a tax?",
+        "options": ["A fee is linked to a service given in return", "A fee can be charged only by a state", "A tax can be collected without a law", "A fee is always voluntary"], "answer": 0,
+        "why": "A tax need not bring the payer any particular benefit, and Article 265 says it must have the authority of law."
+      },
+      {
+        "q": "The highways authority says it is a separate body, so fundamental rights do not bind it. What is the best reply?",
+        "options": ["Fundamental rights bind everyone, including private companies", "It is bound only if Parliament says so in a law", "It is bound only when it makes a profit", "It is “State” under Article 12"], "answer": 3,
+        "why": "Article 12 includes “other authorities”, and the Court treated the highways authority as one."
+      },
+      {
+        "q": "A national highway is half built and full of diversions. What should happen to the toll, on this ruling?",
+        "options": ["It stays in full, because the builder must recover the cost", "It is suspended, or cut in proportion, until the road is ready", "It is doubled once the road is ready", "Nothing, because courts cannot look at toll rates"], "answer": 1,
+        "why": "Drivers pay for a road that is complete and maintained. Until it is, the toll must stop or come down."
+      }
+    ]
+  }
+}

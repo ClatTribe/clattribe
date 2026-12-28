@@ -1,4 +1,5 @@
 import { NotAllowed, rpc, type Candidates, type Channel, type NewLead } from "./database";
+import { alreadySent, buildCapsuleMail, capsuleClaim, capsuleToSend, waitingFor } from "./capsule";
 import { buildDateMail, dueDates, type Reminder } from "./dates";
 import { askedWith, buildEmail, buildReply, newLeadAlert } from "./emails";
 import { gmailReady, openGmail } from "./gmail";
@@ -9,6 +10,7 @@ import * as wa from "./whatsapp";
    so that WhatsApp does not restrict a new number. */
 const EMAILS_A_DAY = 300;
 const EMAILS_A_RUN = 15;
+const CAPSULES_A_DAY = 200; // on top of the 300, and still inside what Gmail allows
 const WHATSAPPS_A_DAY = 10;
 
 const short = (error: unknown) => (error instanceof Error ? error.message : String(error)).slice(0, 250);
@@ -96,6 +98,38 @@ async function sendDates(key: string, now: number, stopAt: number) {
   return { sent, failed };
 }
 
+/** The day's GK capsule, in the morning, to students who asked for it. */
+async function sendCapsules(key: string, now: number, stopAt: number) {
+  const edition = capsuleToSend(now);
+  if (!edition) return { sent: 0 };
+  const reminders = await rpc<Reminder[]>("clatutor_date_reminders", { key });
+  const room = CAPSULES_A_DAY - alreadySent(edition, reminders);
+  const waiting = waitingFor(edition, reminders, now);
+  if (waiting.length > room) console.error(`GK capsule: ${waiting.length - Math.max(0, room)} students will miss today's email. Gmail's daily limit is too low for this list.`);
+  const due = waiting.slice(0, Math.max(0, Math.min(EMAILS_A_RUN, room)));
+  if (!due.length) return { sent: 0 };
+
+  const gmail = openGmail();
+  let sent = 0;
+  let failed = 0;
+  try {
+    await gmail.check();
+    for (const reminder of due) {
+      if (Date.now() > stopAt || failed >= 3) break;
+      const id = capsuleClaim(key, reminder, edition);
+      if (!(await rpc<boolean>("clatutor_date_reminder_claim", id))) continue;
+      const error = await gmail.send(reminder.email, buildCapsuleMail(reminder, edition)).then(() => "", short);
+      if (error) console.error("GK capsule email failed:", error);
+      await rpc<null>("clatutor_date_reminder_result", { ...id, status: error ? "failed" : "sent", error });
+      if (error) failed++;
+      else sent++;
+    }
+  } finally {
+    gmail.close();
+  }
+  return { sent, failed };
+}
+
 async function sendWhatsApps(key: string, now: number) {
   const { leads, last_day, last_month } = await rpc<Candidates>("clatutor_follow_up_candidates", { key, channel: "WhatsApp" });
   const replies = last_month || last_day ? await handleReplies(key) : 0;
@@ -152,10 +186,11 @@ export async function runFollowUps(key: string, now = Date.now()) {
     console.error("Follow-ups:", short(error));
     return { error: short(error) };
   });
-  const [email, dates, whatsapp] = await Promise.all([
+  const [email, dates, capsule, whatsapp] = await Promise.all([
     gmailReady() ? guard(sendEmails(key, now, stopAt)) : "off",
     gmailReady() ? guard(sendDates(key, now, stopAt)) : "off",
+    gmailReady() ? guard(sendCapsules(key, now, stopAt)) : "off",
     wa.whatsappReady() ? guard(sendWhatsApps(key, now)) : "off",
   ]);
-  return { email, dates, whatsapp };
+  return { email, dates, capsule, whatsapp };
 }
