@@ -40,7 +40,7 @@ export default async function ArticlePage({ params }: Props) {
               <p className="mg-crumb"><Link href="/magazine">Magazine</Link> / {a.topic}</p>
               <h1>{a.title}</h1>
               <p className="mg-dek">{a.dek}</p>
-              <p className="mg-meta">CLATutor Magazine, <time dateTime={a.date}>{showDate(a.date)}</time>, {a.minutes} min read</p>
+              <p className="mg-meta">CLATutor Magazine, <time dateTime={a.date}>{showDate(a.date)}</time>, {a.minutes}&nbsp;min&nbsp;read</p>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/magazine/${a.object}.webp`} alt="" />

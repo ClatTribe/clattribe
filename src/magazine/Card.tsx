@@ -8,7 +8,7 @@ export default function Card({ article: a }: { article: Article }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`/magazine/${a.object}.webp`} alt="" loading="lazy" />
       </span>
-      <span className="mg-card-topic">{a.topic}, {a.minutes} min read</span>
+      <span className="mg-card-topic">{a.topic}, {a.minutes}&nbsp;min&nbsp;read</span>
       <h3>{a.title}</h3>
       <p>{a.dek}</p>
     </Link>
