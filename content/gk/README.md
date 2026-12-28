@@ -1,6 +1,6 @@
 # The daily GK capsule
 
-One file per day, named `YYYY-MM-DD.json` for the day it is published in India. The page at `/gk-capsule` shows the newest file as today's capsule, and the 7 am email is built from the file for that date. The page is built when the site is deployed, so a new file goes live with a merge to `master`.
+One file per day, named `YYYY-MM-DD.json` for the day students read it in India. The page at `/gk-capsule` shows the newest file as today's capsule, and the 7 am email is built from the file for that date. The page is built when the site is deployed, so a new file goes live with a merge to `master`. A file merged the evening before stays hidden until its own day begins in India.
 
 `npm run check:gk` checks the format. It also runs before every build, so a broken file stops the build and the last good site stays up.
 

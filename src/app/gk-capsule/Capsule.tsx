@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { useStored, useToday } from "../air1/lib";
+import { dayOf, useStored, useToday } from "../air1/lib";
 import Shell, { useTabs } from "../air1/Shell";
 import type { Edition } from "./editions";
 import Flashcards from "./Flashcards";
@@ -20,20 +20,29 @@ const TABS = [
   ["static", "Static GK"],
 ] as const;
 
-export default function Capsule({ editions, stories, teamPhotos }: { editions: Edition[]; stories: GkItem[]; teamPhotos: boolean }) {
+export default function Capsule({ editions: published, stories, teamPhotos }: { editions: Edition[]; stories: GkItem[]; teamPhotos: boolean }) {
   const state = useTabs(TABS);
   const { tab, go } = state;
   // Story and card ids the student has marked as known, shared by the stories and the flashcards.
   const [known, setKnown] = useStored<string[]>("gk", []);
-  const progress = useProgress(useToday());
-  const newestFirst = useMemo(() => [...stories].sort((a, b) => b.date.localeCompare(a.date)), [stories]);
+  const today = useToday();
+  const progress = useProgress(today);
+  // A capsule is approved the evening before, so it waits in the page until its own day begins in India.
+  const { editions, newestFirst } = useMemo(() => {
+    const out = published.filter((e) => dayOf(e.date) <= today);
+    const early = new Set(out.length ? published.filter((e) => !out.includes(e)).flatMap((e) => e.stories.map((s) => s.id)) : []);
+    return {
+      editions: out.length ? out : published, // the prerendered page does not know the date yet
+      newestFirst: stories.filter((s) => !early.has(s.id)).sort((a, b) => b.date.localeCompare(a.date)),
+    };
+  }, [published, stories, today]);
   return (
     <Shell product="GK Capsule" state={state} teamPhotos={teamPhotos}
       mentorText="Hi CLATutor, I'm using the GK Capsule and would like to talk about CLAT preparation.">
       {tab === "today" && <Today editions={editions} progress={progress} known={known} setKnown={setKnown} />}
       {tab === "news" && <News stories={newestFirst} known={known} setKnown={setKnown} practise={() => go("flashcards")} />}
       {tab === "flashcards" && <Flashcards stories={newestFirst} known={known} setKnown={setKnown} missed={(card) => progress.keep([card], true)} />}
-      {tab === "quiz" && <Quiz editions={editions} stories={stories} readNews={() => go("today")} />}
+      {tab === "quiz" && <Quiz editions={editions} stories={newestFirst} readNews={() => go("today")} />}
       {tab === "static" && <StaticGk />}
     </Shell>
   );
