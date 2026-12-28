@@ -44,8 +44,8 @@ export default function Screens({ live }: { live: string[] }) {
         <Screen
           side={-1}
           image="/screens/gk-capsule.webp"
-          title="A GK capsule with the law behind the news"
-          text="Read the stories that matter in ten minutes, then test yourself with flashcards and a quiz."
+          title="A new GK capsule every day"
+          text="Four stories with the law behind them, a CLAT passage with five questions, and revision that comes back before you forget."
           href="/gk-capsule"
         />
       )}

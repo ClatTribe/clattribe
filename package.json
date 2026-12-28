@@ -4,9 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "node scripts/check-gk.mjs && next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "check:gk": "node scripts/check-gk.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

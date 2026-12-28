@@ -16,6 +16,8 @@ export type LeadInput = {
   chat?: ChatLine[];
   /* Forms in the command centre whose dates they want by email. Needs an email address. */
   reminders?: string[];
+  /* Wants the GK capsule by email every morning. Needs an email address. */
+  dailyGk?: boolean;
   /* Hidden field that only bots fill in. */
   company?: string;
 };

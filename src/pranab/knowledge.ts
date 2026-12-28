@@ -31,7 +31,7 @@ FREE ON THIS SITE
 - /practice: one worked question from each CLAT section
 - /portal: study portal with daily plan, timed practice, flashcards and papers
 - /air1: AIR 1 command centre with a rank and university predictor, form dates, study plan and past papers
-- /gk-capsule: current affairs, flashcards and a quiz
+- /gk-capsule: a new capsule every day, with stories, the law behind them and a CLAT passage with five questions. Also flashcards, a quiz, and a form to get it by email each morning
 - /magazine: articles on preparation, the exam, admissions and the law
 ${articles.map((a) => `  - /magazine/${a.slug}: ${a.title}`).join("\n")}
 
@@ -85,7 +85,7 @@ const answers: Answer[] = [
   { words: /\b(next batch|new batch|batch start|start date)/i, reply: `The next ${batch.exam} batch starts on ${batch.starts}. That exam is expected in ${batch.examMonth}.`, callback: true },
   { words: /\b(plan|timetable|schedule|routine|how many hours)\b/i, reply: "[The study portal](/portal) sets out each day's work, and the planner in [the command centre](/air1) helps you set section targets. A teacher can also build a plan around your school timetable.", callback: true },
   { words: /legal/i, reply: "Find each condition in the rule, then check the facts against it one at a time. If one condition fails, the rule does not apply. Ignore any real law you know that is not in the passage. Try a worked question on [the practice page](/practice)." },
-  { words: /current affairs|\bgk\b/i, reply: "CLAT asks 28 to 32 current affairs and GK questions, all from passages. Read one capsule a day and link each story to the law behind it. [The GK capsule](/gk-capsule) has stories, flashcards and a quiz." },
+  { words: /current affairs|\bgk\b/i, reply: "CLAT asks 28 to 32 current affairs and GK questions, all from passages. Read one capsule a day and link each story to the law behind it. [The GK capsule](/gk-capsule) has new stories and a short passage with five questions every day." },
   { words: /\b(teacher|mentor)s? (guide|help|call|talk|plan)|guide me/i, reply: "Yes. You can have a free one-to-one session with a senior CLATutor teacher, by appointment.", callback: true },
   { words: /\b(demo|counsell?ing session|counsell?or|call ?back|talk to|speak|visit|join|enrol+|admission in clatutor)\b/i, reply: "You can have a free one-to-one session with a senior CLATutor teacher, by appointment.", callback: true },
   { words: /\b(course|courses|batch|batches|suits?|class (9|10|11|12)|foundation|crash|dropper)\b/i, reply: `${courses.map((c) => `**${c.name}**: ${c.forWhom[0].toLowerCase()}${c.forWhom.slice(1)}.`).join("\n")}\n\nThe next ${batch.exam} batch starts on ${batch.starts}.`, callback: true },

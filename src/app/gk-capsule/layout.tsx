@@ -5,7 +5,7 @@ import "../air1/air1.css";
 import "./gk.css";
 
 const description =
-  "Current affairs for CLAT with the law behind each story, plus flashcards, a quiz, landmark cases and static GK.";
+  "New current affairs for CLAT every day: stories with the law behind them, a passage with five questions, and revision.";
 
 export const metadata: Metadata = {
   ...sharing("GK Capsule for CLAT", description, "gk-capsule", "/gk-capsule"),

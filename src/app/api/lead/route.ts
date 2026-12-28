@@ -8,7 +8,7 @@ export async function POST(request: Request) {
   if (!lead || typeof lead.phone !== "string" || !cleanPhone(lead.phone) || typeof lead.form !== "string") {
     return NextResponse.json({ error: "Enter a phone number with at least 10 digits." }, { status: 400 });
   }
-  if (lead.reminders && !cleanEmail(String(lead.email ?? ""))) {
+  if ((lead.reminders || lead.dailyGk) && !cleanEmail(String(lead.email ?? ""))) {
     return NextResponse.json({ error: "Enter an email address." }, { status: 400 });
   }
   if (lead.company) return NextResponse.json({ saved: true });
