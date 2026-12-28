@@ -7,10 +7,10 @@ One file per day, named `YYYY-MM-DD.json` for the day students read it in India.
 ## Making a day's capsule
 
 1. Read the last seven files, so that nothing is repeated.
-2. Search the news of the last two days. Pick four stories that CLAT could build a passage on: Supreme Court and High Court rulings, Parliament, the Constitution, treaties and world bodies, the economy, the environment, major awards and appointments. Leave out crime, gossip, party politics and anything without law or background behind it. A quiet day can go back up to two weeks, with the true date on the story.
+2. Search the news of the day before the capsule, late enough in the evening that the day's news is out. Students must find something new every morning. Pick four or five stories that CLAT could build a passage on: Supreme Court and High Court rulings, Parliament, the Constitution, treaties and world bodies, the economy, the environment, major awards and appointments. Leave out crime, gossip, party politics and anything without law or background behind it. On a quiet day a story may be from the day before that, never older: the check refuses it. Look at courts, Parliament, the RBI, sport, awards and the UN before calling a day quiet. The date on a story is the day the thing happened, not the day it was reported.
 3. Open at least two independent reports for each story, and the court's or ministry's own page when there is one. Every name, number and date must match in both. Leave out what does not, or say that reports differ.
 4. Check the static part too (article numbers, case names and years, schedules, treaty dates) against a source, never from memory.
-5. If a fact cannot be confirmed, drop the story. Three sound stories beat four. If there are not three, publish nothing that day: the page keeps the last capsule and says which day it is from.
+5. If a fact cannot be confirmed, drop the story. Three sound stories beat four. If there are not three, search again wider before giving up: a missed day leaves the page on the last capsule.
 
 ## Writing it
 

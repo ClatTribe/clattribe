@@ -2,76 +2,116 @@
   "date": "2026-12-28",
   "stories": [
     {
-      "id": "toll-roads", "date": "2026-12-18", "topic": "Courts", "must": true,
-      "title": "No full toll on an unfinished highway, says the Supreme Court",
-      "what": "The Court upheld an order cutting toll to 20% at two plazas on the Pathankot-Udhampur stretch of NH-44, which is still being widened. Toll can be charged only for a road that is complete and maintained. Until then it must be suspended or reduced.",
-      "behind": "Article 19(1)(d) gives citizens the right to move freely throughout India. Article 19(5) allows reasonable restrictions on it, in the interests of the general public or to protect a Scheduled Tribe.",
-      "q": "Which clause lets the State put reasonable restrictions on free movement within India?",
-      "a": "Article 19(5), in the interests of the general public or to protect a Scheduled Tribe.",
-      "source": ["LiveLaw", "https://www.livelaw.in/supreme-court/toll-cannot-be-levied-if-highway-is-incomplete-or-poorly-maintained-supreme-court-563214"]
-    },
-    {
-      "id": "jailed-mp", "date": "2026-12-27", "topic": "Parliament", "must": true,
+      "id": "jailed-mp",
+      "date": "2026-12-27",
+      "topic": "Parliament",
+      "must": true,
       "title": "High Court stops a jailed MP’s visit to Parliament",
       "what": "The Punjab and Haryana High Court set aside an order that would have let Amritpal Singh, the MP for Khadoor Sahib, attend Parliament in custody from 28 to 30 December. It held that attending Parliament is not an emergency ground for release under Punjab’s 1962 law on temporary release.",
       "behind": "Being an MP gives no right to leave lawful custody. Article 105 protects what members say and how they vote in Parliament. Under Article 101(4), a House may declare a seat vacant if a member stays away for sixty days without its permission.",
       "q": "After how long an absence can a House declare a member’s seat vacant?",
       "a": "Sixty days without the permission of the House, under Article 101(4).",
-      "source": ["LawBeat", "https://lawbeat.in/news-updates/attending-parliament-not-an-emergent-ground-for-custody-parole-punjab-haryana-hc-cancels-mp-amritpal-singh-relief-1664990"]
+      "source": [
+        "LawBeat",
+        "https://lawbeat.in/news-updates/attending-parliament-not-an-emergent-ground-for-custody-parole-punjab-haryana-hc-cancels-mp-amritpal-singh-relief-1664990"
+      ]
     },
     {
-      "id": "karnataka-flag", "date": "2026-12-21", "topic": "Constitution",
-      "title": "Karnataka votes to give its flag legal status",
-      "what": "The state legislature passed the State Symbols (Prevention of Improper Use) Bill, 2026 without opposition. It covers the yellow and red flag with the two-headed Gandaberunda, the state emblem and the state song. It still needed the Governor’s assent when we checked.",
-      "behind": "The Constitution says nothing about state flags. Under Article 200 a Governor can assent to a bill, withhold assent and return it, or reserve it for the President. Article 51A(a) makes it every citizen’s duty to respect the National Flag.",
-      "q": "Which article sets out what a Governor can do with a bill passed by the state legislature?",
-      "a": "Article 200: assent, withhold assent and return it, or reserve it for the President.",
-      "source": ["Adda247", "https://currentaffairs.adda247.com/karnataka-grants-statutory-recognition-to-state-flag-emblem-and-anthem/"]
+      "id": "cybercrime-treaty",
+      "date": "2026-12-27",
+      "topic": "World",
+      "title": "UN presses countries to ratify the cybercrime treaty",
+      "what": "The General Assembly adopted the Convention against Cybercrime on 24 December 2024. It has 99 signatories, India among them since September 2026, but is not yet in force. It is the first global treaty to treat sharing intimate images without consent as an offence.",
+      "behind": "Signing a treaty shows support, and ratifying it makes it binding. This one takes effect 90 days after the 40th ratification. The older Budapest Convention, a Council of Europe treaty of 2001, does not include India.",
+      "q": "How many ratifications does the UN cybercrime treaty need before it takes effect?",
+      "a": "Forty. It then takes effect 90 days later.",
+      "source": [
+        "UN News",
+        "https://news.un.org/en/story/2026/12/1169069"
+      ]
     },
     {
-      "id": "model-bit", "date": "2026-12-24", "topic": "Economy",
-      "title": "India softens its model investment treaty",
-      "what": "The Union Cabinet has approved a new model, according to reports. A foreign investor may have to spend as little as one year in Indian courts before going to international arbitration, down from five. Tax disputes stay outside the treaty.",
-      "behind": "A bilateral investment treaty protects investors from one country in the other. India tightened its model in 2015, after losing the White Industries arbitration in 2011 under its treaty with Australia.",
-      "q": "Which arbitration, lost in 2011, led India to rethink its investment treaties?",
-      "a": "White Industries v. India, brought under the treaty with Australia.",
-      "source": ["Adda247", "https://currentaffairs.adda247.com/model-bilateral-investment-treaty-2026/"]
+      "id": "pandemic-treaty",
+      "date": "2026-12-27",
+      "topic": "World",
+      "title": "Epidemic Preparedness Day, with the pandemic treaty still unfinished",
+      "what": "The UN marks this day every 27 December. The World Health Assembly adopted the WHO Pandemic Agreement in May 2025, but countries cannot sign it yet. One annex, on sharing dangerous germs and the vaccines made from them, is still being negotiated. Members aim to finish it by May 2027.",
+      "behind": "The World Health Organization is a UN specialised agency based in Geneva, and the World Health Assembly is its decision-making body. The Agreement needs 60 ratifications, and takes effect 30 days after the sixtieth. The UN General Assembly created the day in 2020 through resolution 75/27.",
+      "q": "Which body adopted the WHO Pandemic Agreement?",
+      "a": "The World Health Assembly, the decision-making body of the WHO, in May 2025.",
+      "source": [
+        "WHO",
+        "https://www.who.int/news/item/13-11-2026-member-states-reiterate-commitment-to-finalize-pandemic-agreement-pabs-annex-by-may-2027"
+      ]
     }
   ],
   "passage": {
-    "story": "toll-roads",
-    "title": "Paying for a road that is not there yet",
+    "story": "jailed-mp",
+    "title": "Can a jailed MP attend Parliament?",
     "text": [
-      "Drivers between Pathankot and Udhampur had a simple complaint. The highway was being widened from four lanes to six, and the journey was full of diversions, potholes and damaged stretches. The toll plazas were working perfectly. An advocate took the matter to the High Court of Jammu and Kashmir and Ladakh in the public interest, and the Court cut the toll to 20% of the earlier rate until the road was ready.",
-      "The National Highways Authority of India appealed. It said that toll recovers the cost of building the road, and that the rules already limit toll to 75% while a four-lane road is being widened to six. On 18 December 2026 the Supreme Court dismissed the appeal. Recovering the cost of a project is one consideration, it said, but it “can never be the sole consideration”.",
-      "The Court’s reasoning starts from what a toll is. It is a fee, and what the driver gets in return is a road that has been built and is being looked after. A toll barrier does not by itself restrict the freedom to move. An excessive toll, or a toll on a road that is unfinished or neglected, does, and the State must then show that the restriction is reasonable. The 75% figure in the rules is the most that may be charged during widening. It can be lowered, even to nothing."
+      "On 27 December 2026 the Punjab and Haryana High Court heard an urgent case on a Sunday evening. A lower court had allowed Amritpal Singh, the MP for Khadoor Sahib who is in jail facing trial, to attend Parliament under police escort. The State of Punjab objected, and the High Court set the order aside. Being an MP, it held, does not give a person in lawful custody an enforceable right to attend.",
+      "The Constitution does protect members of Parliament. Article 105 gives them freedom of speech in the House, and no court can act against them for what they say or how they vote there. By law and custom they are also safe from arrest in civil cases during a session, and for forty days before and after it. None of this covers a criminal charge or preventive detention.",
+      "The Supreme Court settled the main point long ago. In K. Anandan Nambiar, decided in October 1965, five judges held that a member who is validly detained has no special status above an ordinary citizen. The freedom to speak in the House belongs to a member who is attending it. If a valid order keeps the member away, that freedom has not been invaded. The seat is a separate matter. An MP who is only on trial keeps it, but one who is convicted and sentenced to at least two years in prison loses it at once, as the Court held in Lily Thomas in 2013."
     ],
-    "source": ["SCC Online", "https://www.scconline.com/blog/post/2026/12/19/supreme-court-no-toll-on-under-construction-highways-nh44/"],
+    "source": [
+      "LawBeat",
+      "https://lawbeat.in/news-updates/attending-parliament-not-an-emergent-ground-for-custody-parole-punjab-haryana-hc-cancels-mp-amritpal-singh-relief-1664990"
+    ],
     "questions": [
       {
-        "q": "A citizen argues that a very high toll stops her travelling from one state to another. Which freedom is she relying on?",
-        "options": ["Article 19(1)(a)", "Article 19(1)(d)", "Article 19(1)(g)", "Article 25(1)"], "answer": 1,
-        "why": "Article 19(1)(d) is the right to move freely throughout the territory of India."
+        "q": "An MP is arrested on a charge of murder while Parliament is in session. Is the arrest barred by parliamentary privilege?",
+        "options": [
+          "Yes, no member can be arrested during a session",
+          "No, the protection from arrest covers only civil cases",
+          "Yes, unless the Speaker agrees first",
+          "No, because privileges end when a session begins"
+        ],
+        "answer": 1,
+        "why": "Members are protected from arrest in civil cases. A criminal charge is outside that protection."
       },
       {
-        "q": "On which ground can the State restrict the freedom of movement?",
-        "options": ["Defamation", "Decency or morality", "The interests of the general public", "Friendly relations with foreign states"], "answer": 2,
-        "why": "That is Article 19(5). The other three come from Article 19(2), which limits free speech."
+        "q": "An MP accuses a company of fraud in a speech in the Lok Sabha. The company sues for defamation. What is the likely result?",
+        "options": [
+          "The suit succeeds if the speech was false",
+          "The suit succeeds only if the MP is convicted first",
+          "The suit can go ahead once the session ends",
+          "The suit fails, because of Article 105"
+        ],
+        "answer": 3,
+        "why": "Article 105(2) bars court proceedings against a member for anything said in Parliament."
       },
       {
-        "q": "What marks a fee out from a tax?",
-        "options": ["A fee is linked to a service given in return", "A fee can be charged only by a state", "A tax can be collected without a law", "A fee is always voluntary"], "answer": 0,
-        "why": "A tax need not bring the payer any particular benefit, and Article 265 says it must have the authority of law."
+        "q": "What did the Supreme Court hold in K. Anandan Nambiar?",
+        "options": [
+          "A validly detained member has no higher status than an ordinary citizen",
+          "A member can never be placed in preventive detention",
+          "A detained member must be taken to every sitting",
+          "Only the President can order a member’s detention"
+        ],
+        "answer": 0,
+        "why": "Freedom of speech in the House is for a member attending it. A valid detention does not invade it."
       },
       {
-        "q": "The highways authority says it is a separate body, so fundamental rights do not bind it. What is the best reply?",
-        "options": ["Fundamental rights bind everyone, including private companies", "It is bound only if Parliament says so in a law", "It is bound only when it makes a profit", "It is “State” under Article 12"], "answer": 3,
-        "why": "Article 12 includes “other authorities”, and the Court treated the highways authority as one."
+        "q": "An MP is convicted and sentenced to three years in prison. What happens to the seat after Lily Thomas (2013)?",
+        "options": [
+          "It is safe until the last appeal is decided",
+          "It is safe for three months",
+          "It is lost at once",
+          "It is lost only if the House votes for it"
+        ],
+        "answer": 2,
+        "why": "The Court struck down the rule that gave sitting members three months to appeal and keep the seat."
       },
       {
-        "q": "A national highway is half built and full of diversions. What should happen to the toll, on this ruling?",
-        "options": ["It stays in full, because the builder must recover the cost", "It is suspended, or cut in proportion, until the road is ready", "It is doubled once the road is ready", "Nothing, because courts cannot look at toll rates"], "answer": 1,
-        "why": "Drivers pay for a road that is complete and maintained. Until it is, the toll must stop or come down."
+        "q": "A member stays away from every sitting for seventy days without permission. What does Article 101(4) allow?",
+        "options": [
+          "The House may declare the seat vacant",
+          "The Supreme Court may fine the member",
+          "The Governor may order a new election",
+          "The member’s party may choose a replacement"
+        ],
+        "answer": 0,
+        "why": "After sixty days of absence without permission, the House may declare the seat vacant."
       }
     ]
   }
