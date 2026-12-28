@@ -31,6 +31,9 @@ const queue = readdirSync(days)
     return { text, file: `${s.id}.${print}.mp3` };
   });
 
+const notes = [];
+const warn = console.warn;
+console.warn = (...a) => (notes.push(a.join(" ")), warn(...a)); // TEMPORARY
 const key = process.env.GOOGLE_TTS_API_KEY?.trim();
 const count = { copied: 0, recorded: 0, missing: 0 };
 let sent = 0;
@@ -83,3 +86,4 @@ for (const v of ["Kore", "Aoede", "Charon"]) {
   const audio = await fromGoogle(`${first.title}. ${first.what} ${first.behind}`, `en-IN-Chirp3-HD-${v}`).catch((e) => console.warn(v, e.message));
   if (audio) writeFileSync(path.join(folder, `sample-${v}.mp3`), audio);
 }
+writeFileSync(path.join(folder, "log.txt"), JSON.stringify({ count, sent, key: Boolean(key), names: Object.keys(process.env).filter((n) => /TTS|GOOGLE/i.test(n)), target: process.env.VERCEL_ENV, notes }, null, 1));
