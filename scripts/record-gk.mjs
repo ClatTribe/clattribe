@@ -41,7 +41,7 @@ async function fromLiveSite(file) {
   return Buffer.from(await res.arrayBuffer());
 }
 
-async function fromGoogle(text) {
+async function fromGoogle(text, voice = VOICE) {
   if (!key || sent + text.length > LIMIT) return null;
   sent += text.length;
   const res = await fetch("https://texttospeech.googleapis.com/v1/text:synthesize", {
@@ -49,7 +49,7 @@ async function fromGoogle(text) {
     headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key },
     body: JSON.stringify({
       input: { text },
-      voice: { languageCode: "en-IN", name: VOICE },
+      voice: { languageCode: "en-IN", name: voice },
       audioConfig: { audioEncoding: "MP3" },
     }),
     signal: AbortSignal.timeout(60_000),
@@ -76,3 +76,10 @@ async function work() {
 
 await Promise.all(Array.from({ length: AT_ONCE }, work));
 console.log(`GK recordings: ${count.copied} copied from the live site, ${count.recorded} new (${sent} characters), ${count.missing} without one${key ? "" : " (no GOOGLE_TTS_API_KEY)"}.`);
+
+// TEMPORARY, for choosing a voice: the first story in three voices. Removed before merging.
+const first = JSON.parse(readFileSync(path.join(days, "2026-12-29.json"), "utf8")).stories[0];
+for (const v of ["Kore", "Aoede", "Charon"]) {
+  const audio = await fromGoogle(`${first.title}. ${first.what} ${first.behind}`, `en-IN-Chirp3-HD-${v}`).catch((e) => console.warn(v, e.message));
+  if (audio) writeFileSync(path.join(folder, `sample-${v}.mp3`), audio);
+}
