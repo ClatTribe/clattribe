@@ -1,5 +1,6 @@
 import { DATA_CHECKED, ELIGIBILITY, FAQS, FORMS, SEATS } from "@/app/air1/data";
 import { formStatus, indiaToday } from "@/app/air1/form-dates";
+import { articles } from "@/magazine/articles";
 import { batch, centres, courses, online, site } from "@/site/data";
 import { teachers } from "@/site/teachers";
 
@@ -31,6 +32,8 @@ FREE ON THIS SITE
 - /portal: study portal with daily plan, timed practice, flashcards and papers
 - /air1: AIR 1 command centre with a rank and university predictor, form dates, study plan and past papers
 - /gk-capsule: current affairs, flashcards and a quiz
+- /magazine: articles on preparation, the exam, admissions and the law
+${articles.map((a) => `  - /magazine/${a.slug}: ${a.title}`).join("\n")}
 
 EXAM FACTS (checked ${DATA_CHECKED})
 ${FAQS.map(([q, a]) => `- ${q} ${a}`).join("\n")}
