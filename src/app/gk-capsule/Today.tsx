@@ -19,7 +19,7 @@ const missedCards = ({ date, passage }: Edition, picks: Picks): Card[] =>
 
 type Step = "read" | "passage" | "revise";
 
-export default function Today({ editions, recorded, progress, known, setKnown }: { editions: Edition[]; recorded: string[]; progress: Progress; known: string[]; setKnown: SetKnown }) {
+export default function Today({ editions, recorded, progress, known, setKnown }: { editions: Edition[]; recorded: Record<string, string>; progress: Progress; known: string[]; setKnown: SetKnown }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [step, setStep] = useState<Step>("read");
   const [asking, setAsking] = useState(false);

@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# made by scripts/record-gk.mjs
+/public/gk-audio/
+
 # production
 /build
 

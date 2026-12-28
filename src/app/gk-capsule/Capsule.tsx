@@ -20,7 +20,7 @@ const TABS = [
   ["static", "Static GK"],
 ] as const;
 
-export default function Capsule({ editions: published, stories, recorded, teamPhotos }: { editions: Edition[]; stories: GkItem[]; recorded: string[]; teamPhotos: boolean }) {
+export default function Capsule({ editions: published, stories, recorded, teamPhotos }: { editions: Edition[]; stories: GkItem[]; recorded: Record<string, string>; teamPhotos: boolean }) {
   const state = useTabs(TABS);
   const { tab, go } = state;
   // Story and card ids the student has marked as known, shared by the stories and the flashcards.

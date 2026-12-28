@@ -7,10 +7,11 @@ import { FIRST_STORIES } from "./stories";
 /* Passages from the last month go to the browser. Stories from every day do. */
 const DAYS_WITH_PASSAGES = 31;
 
-/** Ids of the stories with a recording, from public/gk-audio. */
-function recordedStories() {
+/** File name of each story's recording, by story id. scripts/record-gk.mjs names them <id>.<fingerprint>.mp3. */
+function recordings(): Record<string, string> {
   const folder = path.join(process.cwd(), "public/gk-audio");
-  return existsSync(folder) ? readdirSync(folder).filter((f) => f.endsWith(".mp3")).map((f) => f.slice(0, -4)) : [];
+  const files = existsSync(folder) ? readdirSync(folder).filter((f) => f.endsWith(".mp3")) : [];
+  return Object.fromEntries(files.map((f) => [f.split(".")[0], f]));
 }
 
 export default function GkCapsulePage() {
@@ -19,7 +20,7 @@ export default function GkCapsulePage() {
     <Capsule
       editions={editions.slice(0, DAYS_WITH_PASSAGES)}
       stories={[...editions.flatMap((e) => e.stories), ...FIRST_STORIES]}
-      recorded={recordedStories()}
+      recorded={recordings()}
       teamPhotos={existsSync(path.join(process.cwd(), "public/team/teachers.json"))}
     />
   );

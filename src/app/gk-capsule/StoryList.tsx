@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { fmtDate } from "../air1/lib";
 import type { GkItem } from "./stories";
 
-/** Plays the recordings of stories, one after another. Only stories in public/gk-audio have one. */
-export function useReader(recorded: string[]) {
+/** Plays the recordings of stories, one after another. Takes the file name of each, by story id; some stories have none. */
+export function useReader(recorded: Record<string, string>) {
   const [reading, setReading] = useState<string | null>(null);
   const player = useRef<HTMLAudioElement | null>(null);
   useEffect(() => () => player.current?.pause(), []);
@@ -19,11 +19,11 @@ export function useReader(recorded: string[]) {
     if (reading === key) return stop();
     // One player for the whole list: phones only let the one that was tapped carry on to the next story.
     const audio = (player.current ??= new Audio());
-    const queue = items.filter((i) => recorded.includes(i.id));
+    const queue = items.filter((i) => recorded[i.id]);
     const next = () => {
       const item = queue.shift();
       if (!item) return stop();
-      audio.src = `/gk-audio/${item.id}.mp3`;
+      audio.src = `/gk-audio/${recorded[item.id]}`;
       // Tapping another story interrupts this one, which is not a failure.
       audio.play().catch((error: Error) => error.name !== "AbortError" && stop());
     };
@@ -32,7 +32,7 @@ export function useReader(recorded: string[]) {
     setReading(key);
     next();
   };
-  return { reading, read, stop, has: (item: GkItem) => recorded.includes(item.id) };
+  return { reading, read, stop, has: (item: GkItem) => item.id in recorded };
 }
 
 export type SetKnown = (f: (k: string[]) => string[]) => void;

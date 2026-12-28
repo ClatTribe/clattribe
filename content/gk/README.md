@@ -25,4 +25,4 @@ Then read the finished file once more as a doubtful editor, with the sources ope
 
 ## Recording it
 
-Each story can have a recording at `public/gk-audio/<story id>.mp3`: the title, `what` and `behind`, read by the same Indian English voice every day. Mono, about 64 kbps. The Listen button shows only on stories that have one, and "Listen to all of it" only when the whole day has them. If the words change, record the story again.
+`scripts/record-gk.mjs` runs before every build and records each story in this folder: the title, `what` and `behind`, read by one Indian English voice from Google Cloud Text-to-Speech. It needs `GOOGLE_TTS_API_KEY` in Vercel. There is nothing to do by hand: changing a story's words records it again, and recordings the live site already has are copied, not paid for again. One build sends Google at most 20,000 characters. The Listen button shows only on stories that have a recording, and "Listen to all of it" only when the whole day has them, so check the build log line "GK recordings" if a button is missing.
