@@ -87,4 +87,4 @@ for (const v of ["Kore", "Aoede", "Charon"]) {
   if (audio) writeFileSync(path.join(folder, `sample-${v}.mp3`), audio);
 }
 writeFileSync(path.join(folder, "log.txt"), JSON.stringify({ count, sent, key: Boolean(key), names: Object.keys(process.env).filter((n) => /TTS|GOOGLE/i.test(n)), target: process.env.VERCEL_ENV, notes }, null, 1));
-process.exit(key ? 0 : 1); // TEMPORARY
+process.exit(count.recorded + count.copied ? 0 : 1); // TEMPORARY
