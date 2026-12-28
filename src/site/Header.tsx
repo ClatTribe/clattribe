@@ -37,7 +37,7 @@ export default function Header({ links }: { links: NavLink[] }) {
         <nav id="ct-nav" className="ct-nav" aria-label="Main" onClick={() => setOpen(false)}>
           {links.map((l) => (
             <Link key={l.href} href={l.href} aria-current={pathname === l.href ? "page" : undefined}>
-              {l.label}
+              {l.short ? <><span className="ct-nav-short">{l.short}</span><span className="ct-nav-full">{l.label}</span></> : l.label}
             </Link>
           ))}
           <Link href="/counselling" className="ct-button ct-button-small">Book free counselling</Link>
