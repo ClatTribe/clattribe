@@ -16,13 +16,14 @@ export function firstName(name: string): string {
 
 export type Mail = { subject: string; html: string; text: string; unsubscribe: string };
 
-export type Form = "nlu" | "ailet" | "list" | "other";
+export type Form = "nlu" | "ailet" | "list" | "dates" | "other";
 
 /** Which form they have just filled in. */
 export function askedWith(lead?: NewLead): Form {
   const entry = lead?.conversations.find((c) => c.type === "system")?.content ?? "";
   if (entry.startsWith("NLU predictor")) return "nlu";
   if (entry.startsWith("AILET predictor")) return "ailet";
+  if (entry.startsWith("Exam date reminders")) return "dates";
   return entry.startsWith("NLU preference list") ? "list" : "other";
 }
 
@@ -38,6 +39,10 @@ const AFTER_FORM: Record<Exclude<Form, "other">, { about: string; line: string }
   list: {
     about: "your NLU preference list",
     line: "You made an NLU preference list with our tool. Before you submit a real one, put the universities in the order you would truly choose them, not the order you think you can get. A teacher can check your list with you, for free.",
+  },
+  dates: {
+    about: "your exam date reminders",
+    line: `Your reminders are on. We will email you a week before each last date you picked, then three days before, the day before, and on the day. [See all the dates](${page("/air1#forms")}).`,
   },
 };
 

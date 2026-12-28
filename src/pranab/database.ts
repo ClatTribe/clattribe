@@ -1,3 +1,4 @@
+import { reminderItems } from "@/followups/dates";
 import { cleanEmail, cleanPhone, hideContacts, type LeadInput, type Visit } from "./lead";
 
 /* CLATutor's leads have their own schema in IPM Careers' Supabase project, never the database behind
@@ -26,6 +27,8 @@ function arrival(visit?: Visit) {
 export async function storeLead(lead: LeadInput): Promise<boolean> {
   const phone = cleanPhone(cut(lead.phone, 40));
   if (!phone) return false;
+  const email = cleanEmail(cut(lead.email, 200)) ?? "";
+  const dates = reminderItems(lead.reminders);
   const now = Date.now();
   const from = arrival(lead.visit);
   const entries = [
@@ -39,20 +42,21 @@ export async function storeLead(lead: LeadInput): Promise<boolean> {
     })),
   ];
   try {
-    const res = await fetch(`${supabaseUrl}/rest/v1/rpc/clatutor_capture_lead`, {
+    const res = await fetch(`${supabaseUrl}/rest/v1/rpc/${dates.length && email ? "clatutor_save_date_reminders" : "clatutor_capture_lead"}`, {
       method: "POST",
       headers: { apikey: supabaseKey, "content-type": "application/json" },
       body: JSON.stringify({
         lead: {
           phone,
           name: cut(lead.name, 80),
-          email: cleanEmail(cut(lead.email, 200)) ?? "",
+          email,
           exam: cut(lead.exam, 40),
           class: cut(lead.studentClass, 40),
           centre: cut(lead.centre, 40),
           source: sourceName(lead.visit),
           conversations: entries,
         },
+        ...(dates.length && email && { address: email, items: dates }),
       }),
       signal: AbortSignal.timeout(8000),
     });

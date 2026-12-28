@@ -8,7 +8,7 @@ const DAY = 86_400_000;
 
 /** The page is prerendered, so start from the date the data was checked and switch to today after load. */
 export function useToday() {
-  return useSyncExternalStore(() => () => {}, indiaToday, () => dayOf(DATA_CHECKED));
+  return useSyncExternalStore(() => () => {}, () => indiaToday(), () => dayOf(DATA_CHECKED));
 }
 
 export const daysBetween = (from: number, iso: string) => Math.round((dayOf(iso) - from) / DAY);
