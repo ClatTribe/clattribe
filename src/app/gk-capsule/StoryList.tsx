@@ -1,39 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fmtDate } from "../air1/lib";
 import type { GkItem } from "./stories";
 
-/** Reads stories aloud, one after another, with the browser's own voice. */
-export function useReader() {
+/** Plays the recordings of stories, one after another. Only stories in public/gk-audio have one. */
+export function useReader(recorded: string[]) {
   const [reading, setReading] = useState<string | null>(null);
-  const [canRead, setCanRead] = useState(false);
-  useEffect(() => {
-    // The server cannot know whether this browser has a voice.
-    setCanRead("speechSynthesis" in window);
-    return () => window.speechSynthesis?.cancel();
-  }, []);
-  /** Starts reading, or stops if this is what is being read. The key names what was asked for. */
-  const read = (key: string, items: GkItem[]) => {
-    speechSynthesis.cancel();
-    if (reading === key) return setReading(null);
-    const stop = () => setReading((r) => (r === key ? null : r));
-    items.forEach((item, i) => {
-      const u = new SpeechSynthesisUtterance(`${item.title}. ${item.what} ${item.behind}`);
-      u.lang = "en-IN";
-      u.onerror = stop;
-      if (i === items.length - 1) u.onend = stop;
-      speechSynthesis.speak(u);
-    });
-    setReading(key);
+  const player = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => () => player.current?.pause(), []);
+
+  const stop = () => {
+    player.current?.pause();
+    setReading(null);
   };
-  return { reading, canRead, read };
+  /** Starts playing, or stops if this is what is being played. The key names what was asked for. */
+  const read = (key: string, items: GkItem[]) => {
+    if (reading === key) return stop();
+    // One player for the whole list: phones only let the one that was tapped carry on to the next story.
+    const audio = (player.current ??= new Audio());
+    const queue = items.filter((i) => recorded.includes(i.id));
+    const next = () => {
+      const item = queue.shift();
+      if (!item) return stop();
+      audio.src = `/gk-audio/${item.id}.mp3`;
+      // Tapping another story interrupts this one, which is not a failure.
+      audio.play().catch((error: Error) => error.name !== "AbortError" && stop());
+    };
+    audio.onended = next;
+    audio.onerror = stop;
+    setReading(key);
+    next();
+  };
+  return { reading, read, stop, has: (item: GkItem) => recorded.includes(item.id) };
 }
 
 export type SetKnown = (f: (k: string[]) => string[]) => void;
 
 export default function StoryList({ items, known, setKnown, reader }: { items: GkItem[]; known: string[]; setKnown: SetKnown; reader: ReturnType<typeof useReader> }) {
-  const { reading, canRead, read } = reader;
+  const { reading, read, has } = reader;
   const mark = (id: string, knew: boolean) => setKnown((k) => (knew ? [...new Set([...k, id])] : k.filter((x) => x !== id)));
   const thisYear = items[0]?.date.slice(0, 4);
   return (
@@ -47,7 +52,7 @@ export default function StoryList({ items, known, setKnown, reader }: { items: G
             <p className="a-behind"><b>Behind it</b> {i.behind}</p>
             <div className="a-story-acts">
               <label className="a-check"><input type="checkbox" checked={known.includes(i.id)} onChange={(e) => mark(i.id, e.target.checked)} /> I know this</label>
-              {canRead && <button className="a-link" onClick={() => read(i.id, [i])}>{reading === i.id ? "Stop reading" : "Read aloud"}</button>}
+              {has(i) && <button className="a-link" onClick={() => read(i.id, [i])}>{reading === i.id ? "Stop" : "Listen"}</button>}
               <a href={i.source[1]} target="_blank" rel="noopener noreferrer">{i.source[0]}</a>
             </div>
           </div>

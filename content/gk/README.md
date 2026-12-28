@@ -22,3 +22,7 @@ One file per day, named `YYYY-MM-DD.json` for the day students read it in India.
 - The five questions follow CLAT: they use the law and background around the story, with one clearly right option. Each must make sense alone, because the weekly quiz shows it without the passage. Spread the right answers across the four positions.
 
 Then read the finished file once more as a doubtful editor, with the sources open, and fix or cut anything they do not support.
+
+## Recording it
+
+Each story can have a recording at `public/gk-audio/<story id>.mp3`: the title, `what` and `behind`, read by the same Indian English voice every day. Mono, about 64 kbps. The Listen button shows only on stories that have one, and "Listen to all of it" only when the whole day has them. If the words change, record the story again.

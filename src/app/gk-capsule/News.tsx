@@ -19,10 +19,10 @@ function groupByMonth(stories: GkItem[]) {
   return groups;
 }
 
-export default function News({ stories, known, setKnown, practise }: { stories: GkItem[]; known: string[]; setKnown: SetKnown; practise: () => void }) {
+export default function News({ stories, recorded, known, setKnown, practise }: { stories: GkItem[]; recorded: string[]; known: string[]; setKnown: SetKnown; practise: () => void }) {
   const [size, setSize] = useState<Size>("short");
   const [month, setMonth] = useState<string | null>(null);
-  const reader = useReader();
+  const reader = useReader(recorded);
 
   const pool = size === "short" ? stories.filter((i) => i.must) : stories;
   const groups = groupByMonth(pool);
