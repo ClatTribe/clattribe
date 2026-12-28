@@ -1,12 +1,10 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { DATA_CHECKED, MARKS_TO_RANK, type Category, type FormRow, type Seat } from "./data";
+import { dayOf, formStatus, indiaToday } from "./form-dates";
+
+export { dayOf, formStatus, type FormStatus } from "./form-dates";
 
 const DAY = 86_400_000;
-
-/** Calendar day in India as a UTC midnight timestamp, so day arithmetic never depends on the visitor's zone. */
-export const dayOf = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
-const indiaToday = () =>
-  dayOf(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()));
 
 /** The page is prerendered, so start from the date the data was checked and switch to today after load. */
 export function useToday() {
@@ -65,22 +63,6 @@ export function rankFromMarks(marks: number): { rank: number; bound?: "better" |
     }
   }
   return { rank: last[1] };
-}
-
-/** True once a time of day such as "11:00 AM" has passed in India today. */
-function timePassed(time?: string) {
-  const [, hour, minute, half] = time?.match(/^(\d+):(\d+) (AM|PM)$/) ?? [];
-  if (!half) return false;
-  const now = new Date(Date.now() + 5.5 * 3_600_000);
-  return now.getUTCHours() * 60 + now.getUTCMinutes() >= ((+hour % 12) + (half === "PM" ? 12 : 0)) * 60 + +minute;
-}
-
-export type FormStatus = "open" | "soon" | "hold" | "closed";
-export function formStatus(row: FormRow, today: number): FormStatus {
-  if (row.fixed) return row.fixed;
-  if (row.opens && today < dayOf(row.opens)) return "soon";
-  if (row.deadline && (today > dayOf(row.deadline) || (today === dayOf(row.deadline) && timePassed(row.deadlineTime)))) return "closed";
-  return "open";
 }
 
 /** Date that matters next for a row: its deadline while open, otherwise its next event. */
