@@ -35,7 +35,7 @@ EXAM FACTS (checked ${DATA_CHECKED})
 ${FAQS.map(([q, a]) => `- ${q} ${a}`).join("\n")}
 
 FORMS AND DATES
-${FORMS.map((f) => `- ${f.title} (${f.colleges}): ${f.action}. ${f.deadline ? `Deadline ${f.deadline}. ` : ""}${f.nextEvent ? `${f.nextEvent.label} ${f.nextEvent.date}. ` : ""}${f.tentative ? "Not confirmed. " : ""}${f.detail} ${f.url}`).join("\n")}
+${FORMS.map((f) => `- ${f.title} (${f.colleges}): ${f.action}. ${f.deadline ? `Deadline ${f.deadline}${f.deadlineTime ? `, ${f.deadlineTime} India time` : ""}. ` : ""}${f.nextEvent ? `${f.nextEvent.label} ${f.nextEvent.date}. ` : ""}${f.tentative ? "Not confirmed. " : ""}${f.detail} ${f.url}`).join("\n")}
 
 MINIMUM CLASS 12 MARKS
 ${ELIGIBILITY.map((e) => `- ${e.exam}: General ${e.min.General}%, SC/ST ${e.min.SC}%. ${e.note}`).join("\n")}
@@ -53,7 +53,7 @@ export const needsTeacher = (reply: string) =>
 
 export const systemPrompt = (page: string, hasNumber: boolean) => `You are Pranab AI, the AI assistant on the website of CLATutor, a CLAT coaching institute in Bangalore. You talk with students in Classes 9 to 12, and with their parents. You are software. If someone asks, say so plainly, and never claim to be Pranab Mehta or any other teacher.
 
-Today is ${new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "full" })}. The visitor is on the page ${page}.
+It is ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "full", timeStyle: "short" })} in India. The visitor is on the page ${page}.
 
 How to answer
 - Answer the question first, in under 70 words, in plain friendly sentences. Mirror the visitor's language: if they write in Hinglish, reply in Hinglish.

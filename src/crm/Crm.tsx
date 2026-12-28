@@ -9,6 +9,7 @@ import { Brand } from '@/crm/Brand'
 import { AdForms, AutomationView, CallPlan, Duplicates, FollowUpCard, FollowUpDots, GroupEmail, NextStep } from '@/crm/Automation'
 import { stepName } from '@/crm/lib/followups'
 import { buildMessage } from '@/crm/lib/messages'
+import { parseCsv, toCsv } from '@/crm/lib/csv'
 import {
   Lead,
   Settings,
@@ -865,11 +866,11 @@ export default function CRMApp({ sample: isDemo = false }: { sample?: boolean })
     // Date filter
     if (dateFilter === 'custom') {
       if (customDateFrom) {
-        const from = new Date(customDateFrom).getTime()
+        const from = new Date(`${customDateFrom}T00:00`).getTime()
         filtered = filtered.filter(l => l.createdAt >= from)
       }
       if (customDateTo) {
-        const to = new Date(customDateTo).getTime() + 86400000 // end of that day
+        const to = new Date(`${customDateTo}T00:00`).getTime() + 86400000 // end of that day
         filtered = filtered.filter(l => l.createdAt <= to)
       }
     } else if (dateFilter !== 'all') {
@@ -999,27 +1000,27 @@ export default function CRMApp({ sample: isDemo = false }: { sample?: boolean })
     reader.onload = async (e) => {
       try {
         const text = e.target?.result as string
-        const lines = text.split('\n')
-        const headers = lines[0].split(',').map(h => h.trim())
+        const [headers = [], ...rows] = parseCsv(text)
+        const known = [...leads]
         let imported = 0
         let skipped = 0
         let failed = 0
+        let noPhone = 0
 
-        for (let i = 1; i < lines.length; i++) {
-          if (!lines[i].trim()) continue
-          const values = lines[i].split(',')
+        for (const values of rows) {
           const leadData: Partial<Lead> = { id: generateId() }
 
           CSV_FIELDS.forEach(field => {
-            const colIndex = headers.findIndex(h => h.toLowerCase().includes(field.label.replace(' *', '').toLowerCase()))
+            const colIndex = headers.findIndex(h => field.header.test(h.trim()))
             if (colIndex >= 0) {
               (leadData as any)[field.key] = values[colIndex]?.trim() || ''
             }
           })
 
           // Duplicate check
-          const dupes = findDuplicates(leadData, leads)
+          const dupes = findDuplicates(leadData, known)
           if (dupes.length > 0) { skipped++; continue }
+          if (!leadData.phone) { noPhone++; continue }
 
           const lead: Lead = {
             id: leadData.id || generateId(),
@@ -1041,12 +1042,13 @@ export default function CRMApp({ sample: isDemo = false }: { sample?: boolean })
           lead.scoreLabel = scoreResult.label
           lead.scoreReason = scoreResult.reason
 
-          if (await writeLead(lead)) imported++
+          if (await writeLead(lead)) { imported++; known.push(lead) }
           else failed++
         }
 
         await loadLeads()
         addNotification(`Imported ${imported} leads${skipped > 0 ? `, skipped ${skipped} duplicates` : ''}`, 'success')
+        if (noPhone) addNotification(`${noPhone} had no phone number and were left out.`, 'error')
         if (failed) addNotification(`${failed} could not be saved. Import the file again to retry them.`, 'error')
         setShowCSVModal(false)
         setCSVFile(null)
@@ -1063,10 +1065,10 @@ export default function CRMApp({ sample: isDemo = false }: { sample?: boolean })
     const headers = ['Name', 'Phone', 'Email', 'Exam', 'Class', 'City', 'Centre', 'Source', 'Parent', 'Stage', 'Notes', 'Assigned To', 'Created']
     const rows = filteredLeads.map(l => [
       l.name, l.phone, l.email, l.exam, l.class, l.city, l.centre, l.source, l.parent,
-      l.stage, l.notes.replace(/,/g, ';'), l.assignedTo, formatDate(l.createdAt)
+      l.stage, l.notes, l.assignedTo, formatDate(l.createdAt)
     ])
-    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n')
-    const blob = new Blob([csv], { type: 'text/csv' })
+    // The mark at the start tells Excel that the file is UTF-8.
+    const blob = new Blob(['\uFEFF' + toCsv([headers, ...rows])], { type: 'text/csv;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
@@ -1618,6 +1620,7 @@ export default function CRMApp({ sample: isDemo = false }: { sample?: boolean })
               onPick={(key: string) => selectedLead && setGeneratedMessage(buildMessage(key, selectedLead))}
               onSendMessage={handleSendMessage}
               onSendEmail={handleSendEmail}
+              onChangeStudent={() => setSelectedId(null)}
               onMessageChange={setGeneratedMessage}
               tools={tools}
               notify={addNotification}
@@ -1667,7 +1670,7 @@ export default function CRMApp({ sample: isDemo = false }: { sample?: boolean })
           lead={selectedLead}
           settings={settings}
           onClose={() => { setShowAddLeadModal(false); setFormData({}) }}
-          onSave={handleSaveLead}
+          onSave={() => handleSaveLead()}
           onFormChange={setFormData}
           formData={formData}
         />
@@ -2069,8 +2072,8 @@ function LeadsDetailView({
           <input type="text" className="form-input" placeholder="Follow-up note..." value={followUpNote} onChange={e => setFollowUpNote(e.target.value)} style={{ flex: 1, minWidth: '150px' }} />
           <button className="lead-action-btn" onClick={async () => {
             if (!followUpDate) return
-            const dateTimeStr = followUpTime ? `${followUpDate}T${followUpTime}` : followUpDate
-            const timestamp = new Date(dateTimeStr).getTime()
+            // Without a time, the call is due when the day starts at 10 am.
+            const timestamp = new Date(`${followUpDate}T${followUpTime || '10:00'}`).getTime()
             await onUpdateLead({ ...lead, followUpAt: timestamp, followUpNote: followUpNote || lead.followUpNote })
             setFollowUpDate('')
             setFollowUpTime('')
@@ -2084,7 +2087,7 @@ function LeadsDetailView({
                 }, delay)
               }
             }
-            addNotification(`Follow-up scheduled for ${followUpDate}${followUpTime ? ' at ' + followUpTime : ''}`, 'success')
+            addNotification(`Follow-up scheduled for ${followUpDate} at ${followUpTime || '10:00'}`, 'success')
           }}>Schedule</button>
         </div>
         {lead.followUpAt > 0 && <div style={{ fontSize: '12px', color: 'var(--text-tertiary)', marginTop: '4px' }}>Current: {formatDate(lead.followUpAt)} {formatTime(lead.followUpAt)} - {lead.followUpNote}</div>}
@@ -2826,8 +2829,8 @@ const TeamActivityView = memo(function TeamActivityView({ leads, settings, onSel
 // ═══════════════════════════════════════════════════════════
 // COMMS AI VIEW
 // ═══════════════════════════════════════════════════════════
-function MessagesView({ lead, message, onPick, onSendMessage, onSendEmail, onMessageChange, tools, notify }: {
-  lead: Lead | null; message: string; onPick: (key: string) => void; onSendMessage: (channel: string) => void
+function MessagesView({ lead, message, onChangeStudent, onPick, onSendMessage, onSendEmail, onMessageChange, tools, notify }: {
+  lead: Lead | null; message: string; onChangeStudent: () => void; onPick: (key: string) => void; onSendMessage: (channel: string) => void
   onSendEmail: (subject: string) => Promise<void>; onMessageChange: (m: string) => void
   tools: CrmTools; notify: (message: string, type?: string) => void
 }) {
@@ -2862,6 +2865,7 @@ function MessagesView({ lead, message, onPick, onSendMessage, onSendEmail, onMes
         <>
           <div style={{ padding: '10px 12px', background: 'var(--card-bg)', borderRadius: '8px', marginBottom: '16px', fontSize: '13px' }}>
             <strong>{lead.name}</strong> · {lead.exam} {lead.examYear} · {lead.stage}{lead.centre && ` · ${lead.centre}`}
+            <button className="msg-change" onClick={onChangeStudent}>Change student</button>
           </div>
           <div style={{ display: 'flex', gap: '6px', marginBottom: '14px' }}>
             {(['WhatsApp', 'Email'] as const).map(c => (
@@ -3420,13 +3424,7 @@ const SettingsView = memo(function SettingsView({ settings, onSaveSettings, lead
 function AddLeadModal({ lead, settings, onClose, onSave, onFormChange, formData }: {
   lead?: Lead | null; settings: Settings; onClose: () => void; onSave: () => void; onFormChange: (d: Partial<Lead>) => void; formData: Partial<Lead>
 }) {
-  const isEdit = !!lead && !!formData.name
-
-  useEffect(() => {
-    if (lead && !formData.name) {
-      onFormChange({ ...lead })
-    }
-  }, [lead])
+  const isEdit = !!lead
 
   return (
     <div className="modal active">
@@ -3485,6 +3483,8 @@ function AddLeadModal({ lead, settings, onClose, onSave, onFormChange, formData 
                 <option value="">Select</option><option value="10th">10th</option><option value="11th">11th</option><option value="12th">12th</option>
                 <option value="12th Pass">12th Pass</option><option value="Dropper">Dropper</option>
                 <option value="Graduate">Graduate</option>
+                {/* The website's own wording, such as "Class 12" */}
+                {formData.class && !['10th', '11th', '12th', '12th Pass', 'Dropper', 'Graduate'].includes(formData.class) && <option value={formData.class}>{formData.class}</option>}
               </select>
             </div>
             <div className="form-group">
