@@ -1,5 +1,5 @@
 /**
- * The stories the capsule started with, checked against the linked reports on 27 Dec 2026.
+ * The stories the capsule started with, checked against the linked reports on 27 and 28 Dec 2026.
  * New stories do not go here: each day has its own file in content/gk (see the README there).
  */
 export interface GkItem {
@@ -18,6 +18,42 @@ export interface GkItem {
 }
 
 export const FIRST_STORIES: GkItem[] = [
+  {
+    id: "pesa-30", date: "2026-12-24", topic: "Constitution", must: true,
+    title: "The law on tribal self-rule turns thirty",
+    what: "PESA, the 1996 Act that takes panchayats to Scheduled Areas, completed 30 years. Nine of the ten states it covers have made rules under it. Jharkhand did so only in January 2026, and those rules have been challenged in its High Court. The claim is that they weaken the Gram Sabha.",
+    behind: "Scheduled Areas come under Article 244(1) and the Fifth Schedule. Part IX on panchayats does not reach them by itself: Article 243M leaves that to Parliament. Tribal areas in Assam, Meghalaya, Tripura and Mizoram are under the Sixth Schedule.",
+    q: "Which Schedule covers tribal areas in Assam, Meghalaya, Tripura and Mizoram?",
+    a: "The Sixth Schedule. The Fifth covers Scheduled Areas in other states.",
+    source: ["Down To Earth", "https://www.downtoearth.org.in/governance/pesa-at-30-how-far-has-self-rule-reached-the-gram-sabha"],
+  },
+  {
+    id: "model-bit", date: "2026-12-24", topic: "Economy",
+    title: "India softens its model investment treaty",
+    what: "The Union Cabinet has approved a new model, according to reports. A foreign investor may have to spend as little as one year in Indian courts before going to international arbitration, down from five. Tax disputes stay outside the treaty.",
+    behind: "A bilateral investment treaty protects investors from one country in the other. India tightened its model in 2015, after losing the White Industries arbitration in 2011 under its treaty with Australia.",
+    q: "Which arbitration, lost in 2011, led India to rethink its investment treaties?",
+    a: "White Industries v. India, brought under the treaty with Australia.",
+    source: ["Adda247", "https://currentaffairs.adda247.com/model-bilateral-investment-treaty-2026/"],
+  },
+  {
+    id: "karnataka-flag", date: "2026-12-21", topic: "Constitution",
+    title: "Karnataka votes to give its flag legal status",
+    what: "The state legislature passed the State Symbols (Prevention of Improper Use) Bill, 2026 without opposition. It covers the yellow and red flag with the two-headed Gandaberunda, the state emblem and the state song. It still needed the Governor’s assent when we checked.",
+    behind: "The Constitution says nothing about state flags. Under Article 200 a Governor can assent to a bill, withhold assent and return it, or reserve it for the President. Article 51A(a) makes it every citizen’s duty to respect the National Flag.",
+    q: "Which article sets out what a Governor can do with a bill passed by the state legislature?",
+    a: "Article 200: assent, withhold assent and return it, or reserve it for the President.",
+    source: ["Adda247", "https://currentaffairs.adda247.com/karnataka-grants-statutory-recognition-to-state-flag-emblem-and-anthem/"],
+  },
+  {
+    id: "toll-roads", date: "2026-12-18", topic: "Courts", must: true,
+    title: "No full toll on an unfinished highway, says the Supreme Court",
+    what: "The Court upheld an order cutting toll to 20% at two plazas on the Pathankot-Udhampur stretch of NH-44, which is still being widened. Toll can be charged only for a road that is complete and maintained. Until then it must be suspended or reduced.",
+    behind: "Article 19(1)(d) gives citizens the right to move freely throughout India. Article 19(5) allows reasonable restrictions on it, in the interests of the general public or to protect a Scheduled Tribe.",
+    q: "Which clause lets the State put reasonable restrictions on free movement within India?",
+    a: "Article 19(5), in the interests of the general public or to protect a Scheduled Tribe.",
+    source: ["LiveLaw", "https://www.livelaw.in/supreme-court/toll-cannot-be-levied-if-highway-is-incomplete-or-poorly-maintained-supreme-court-563214"],
+  },
   {
     id: "gst-bills", date: "2026-12-24", topic: "Parliament",
     title: "Lok Sabha passes three GST amendment bills",

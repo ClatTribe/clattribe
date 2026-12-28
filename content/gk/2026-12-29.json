@@ -2,40 +2,76 @@
   "date": "2026-12-29",
   "stories": [
     {
-      "id": "hasina-border", "date": "2026-12-28", "topic": "World", "must": true,
+      "id": "hasina-border",
+      "date": "2026-12-28",
+      "topic": "World",
+      "must": true,
       "title": "Sheikh Hasina turns back at the Bangladesh border",
       "what": "The former Prime Minister of Bangladesh, who has lived in India since August 2024, went to the Petrapole crossing in West Bengal but did not cross. She says the gates were locked. Bangladesh says she will be accepted only through extradition. A tribunal there sentenced her to death in her absence in November 2025.",
       "behind": "Extradition is one country handing a person to another for trial or punishment. India’s law is the Extradition Act, 1962, and its treaty with Bangladesh was signed in 2013. A request may be refused for a political offence, but the treaty says murder is not one.",
       "q": "Which Indian law governs extradition?",
       "a": "The Extradition Act, 1962, read with the treaty between the two countries.",
-      "source": ["IntelliNews", "https://www.intellinews.com/bangladesh-dismisses-hasina-border-bid-as-drama-insists-on-extradition/"]
+      "source": [
+        "IntelliNews",
+        "https://www.intellinews.com/bangladesh-dismisses-hasina-border-bid-as-drama-insists-on-extradition/"
+      ]
     },
     {
-      "id": "railways-bill", "date": "2026-12-28", "topic": "Parliament",
+      "id": "bank-npas",
+      "date": "2026-12-28",
+      "topic": "Economy",
+      "must": true,
+      "title": "Bad loans at banks fall to 1.5%, says the RBI",
+      "what": "The Reserve Bank’s yearly report on banking says gross non-performing assets were 1.5% of loans at the end of September 2026, which it calls a multi-decadal low. They were 1.7% in March. Banks’ capital stood at 17.6% of their risk-weighted assets.",
+      "behind": "A loan generally becomes a non-performing asset when a payment is more than 90 days overdue. The SARFAESI Act, 2002 lets banks take over and sell property pledged for a bad loan. The RBI publishes this report under Section 36(2) of the Banking Regulation Act, 1949.",
+      "q": "When does a bank loan generally become a non-performing asset?",
+      "a": "When interest or principal is overdue for more than 90 days. Farm loans follow different rules.",
+      "source": [
+        "The Hans India",
+        "https://www.thehansindia.com/business/banks-gross-npas-declines-to-multi-decadal-low-of-15-pc-at-end-sep-2026-rbi-1156865"
+      ]
+    },
+    {
+      "id": "railways-bill",
+      "date": "2026-12-28",
+      "topic": "Parliament",
       "title": "Rajya Sabha passes a bill for high-speed railways",
       "what": "The Railways (Amendment) Bill, 2026 went through by voice vote. It sets up a legal framework for high-speed trains and other new systems, with penalties for stone-pelting and damage to railway property. The opposition wanted a committee to study it first. We found no report of a Lok Sabha vote when we checked.",
       "behind": "Railways are in the Union List, so only Parliament can make laws on them. An ordinary bill can start in either House. A money bill can start only in the Lok Sabha, under Article 109.",
       "q": "Which kind of bill can be introduced only in the Lok Sabha?",
       "a": "A money bill, under Article 109. Article 110 says what counts as one.",
-      "source": ["DD India", "https://ddindia.co.in/2026/12/rajya-sabha-passes-railways-amendment-bill-2026-vaishnaw-rules-out-bullet-train-privatisation-claims/"]
+      "source": [
+        "DD India",
+        "https://ddindia.co.in/2026/12/rajya-sabha-passes-railways-amendment-bill-2026-vaishnaw-rules-out-bullet-train-privatisation-claims/"
+      ]
     },
     {
-      "id": "pesa-30", "date": "2026-12-24", "topic": "Constitution", "must": true,
-      "title": "The law on tribal self-rule turns thirty",
-      "what": "PESA, the 1996 Act that takes panchayats to Scheduled Areas, completed 30 years. Nine of the ten states it covers have made rules under it. Jharkhand did so only in January 2026, and those rules have been challenged in its High Court. The claim is that they weaken the Gram Sabha.",
-      "behind": "Scheduled Areas come under Article 244(1) and the Fifth Schedule. Part IX on panchayats does not reach them by itself: Article 243M leaves that to Parliament. Tribal areas in Assam, Meghalaya, Tripura and Mizoram are under the Sixth Schedule.",
-      "q": "Which Schedule covers tribal areas in Assam, Meghalaya, Tripura and Mizoram?",
-      "a": "The Sixth Schedule. The Fifth covers Scheduled Areas in other states.",
-      "source": ["Down To Earth", "https://www.downtoearth.org.in/governance/pesa-at-30-how-far-has-self-rule-reached-the-gram-sabha"]
+      "id": "pranav-rapid",
+      "date": "2026-12-28",
+      "topic": "Sport",
+      "title": "Pranav Venkatesh wins the World Rapid chess title",
+      "what": "The 20-year-old from India beat R Praggnanandhaa in the last round in Istanbul to finish first with 10 points from 13 rounds. He is the second Indian to win the open title, after Viswanathan Anand in 2003 and 2017. Lei Tingjie of China won the women’s event.",
+      "behind": "Rapid chess gives each player much less time than a classical game. The world titles are run by FIDE, the International Chess Federation, which was founded in Paris in 1924.",
+      "q": "Who was the first Indian to win the open World Rapid chess title?",
+      "a": "Viswanathan Anand, in 2003. He won it again in 2017.",
+      "source": [
+        "Business Upturn",
+        "https://businessupturn.com/nation/indias-v-pranav-wins-world-rapid-chess-championship-in-istanbul/"
+      ]
     },
     {
-      "id": "cybercrime-treaty", "date": "2026-12-27", "topic": "World",
-      "title": "UN presses countries to ratify the cybercrime treaty",
-      "what": "The General Assembly adopted the Convention against Cybercrime on 24 December 2024. It has 99 signatories, India among them since September 2026, but is not yet in force. It is the first global treaty to treat sharing intimate images without consent as an offence.",
-      "behind": "Signing a treaty shows support, and ratifying it makes it binding. This one takes effect 90 days after the 40th ratification. The older Budapest Convention, a Council of Europe treaty of 2001, does not include India.",
-      "q": "How many ratifications does the UN cybercrime treaty need before it takes effect?",
-      "a": "Forty. It then takes effect 90 days later.",
-      "source": ["UN News", "https://news.un.org/en/story/2026/12/1169069"]
+      "id": "water-awards",
+      "date": "2026-12-28",
+      "topic": "Awards",
+      "title": "Uttar Pradesh tops the National Water Awards",
+      "what": "President Droupadi Murmu gave the 7th National Water Awards to 69 winners at Vigyan Bhawan in New Delhi. Uttar Pradesh was named best state, followed by Haryana and Gujarat. The Ministry of Jal Shakti runs the awards.",
+      "behind": "Water is mainly a state subject, under Entry 17 of the State List. Entry 56 of the Union List lets Parliament regulate rivers that cross states. Under Article 262, Parliament can make a law to settle river disputes between states.",
+      "q": "Which article lets Parliament make a law to settle disputes over inter-state rivers?",
+      "a": "Article 262. It can also keep the courts out of such disputes.",
+      "source": [
+        "APAC News Network",
+        "https://apacnewsnetwork.com/2026/12/president-droupadi-murmu-confers-7th-national-water-awards-69-awardees-recognised-for-excellence-in-water-conservation/"
+      ]
     }
   ],
   "passage": {
@@ -46,31 +82,64 @@
       "Extradition begins with a request. One state asks another to hand over a person who is accused or convicted of a crime, and a treaty usually sets the terms. The treaty between India and Bangladesh was signed in 2013 and amended in 2016. It covers conduct that is a crime in both countries and can be punished with at least one year in prison. Lawyers call this dual criminality.",
       "A request can be refused. The treaty allows it where the offence is political in character, although it lists crimes, murder among them, that may not be treated as political. It also allows refusal where the accusation was not made in good faith, in the interests of justice. India’s own Extradition Act, 1962 adds safeguards. The Central Government can discharge a person if the request is not made in good faith, or if handing them over would be unjust. Who the person is, or what office they once held, does not decide the question. What matters is the offence and the request."
     ],
-    "source": ["Outlook India", "https://www.outlookindia.com/national/can-india-refuse-to-extradite-sheikh-hasina-what-india-bangladesh-treaty-says"],
+    "source": [
+      "Outlook India",
+      "https://www.outlookindia.com/national/can-india-refuse-to-extradite-sheikh-hasina-what-india-bangladesh-treaty-says"
+    ],
     "questions": [
       {
         "q": "Country A asks India to hand over a man whom its courts have convicted of fraud. What is this called?",
-        "options": ["Deportation", "Asylum", "Extradition", "Naturalisation"], "answer": 2,
+        "options": [
+          "Deportation",
+          "Asylum",
+          "Extradition",
+          "Naturalisation"
+        ],
+        "answer": 2,
         "why": "Extradition is a surrender at another state’s request, for trial or punishment."
       },
       {
         "q": "What does dual criminality require?",
-        "options": ["The conduct is a crime in both countries", "The person has been convicted twice", "Two people committed the crime together", "The person is a citizen of both countries"], "answer": 0,
+        "options": [
+          "The conduct is a crime in both countries",
+          "The person has been convicted twice",
+          "Two people committed the crime together",
+          "The person is a citizen of both countries"
+        ],
+        "answer": 0,
         "why": "The name of the offence can differ. The conduct must be punishable in both places."
       },
       {
         "q": "Bangladesh asks for a former minister on a charge of murder. Can India refuse under the 2013 treaty by calling it a political offence?",
-        "options": ["Yes, because the person held political office", "Yes, if the person asks for it", "No, because the treaty has no exception for political offences", "No, because the treaty does not treat murder as political"], "answer": 3,
+        "options": [
+          "Yes, because the person held political office",
+          "Yes, if the person asks for it",
+          "No, because the treaty has no exception for political offences",
+          "No, because the treaty does not treat murder as political"
+        ],
+        "answer": 3,
         "why": "The exception exists, but murder is one of the crimes kept out of it."
       },
       {
         "q": "Which of these could justify refusing a request?",
-        "options": ["The person would rather stay", "The accusation was not made in good faith", "The person was once a head of government", "The two countries do not share a border"], "answer": 1,
+        "options": [
+          "The person would rather stay",
+          "The accusation was not made in good faith",
+          "The person was once a head of government",
+          "The two countries do not share a border"
+        ],
+        "answer": 1,
         "why": "Both the treaty and India’s 1962 Act protect a person against requests made in bad faith."
       },
       {
         "q": "How is deportation different from extradition?",
-        "options": ["It can be ordered only by the United Nations", "It applies only to citizens", "A state removes a foreigner by its own decision, without another state’s request", "It always follows a criminal conviction"], "answer": 2,
+        "options": [
+          "It can be ordered only by the United Nations",
+          "It applies only to citizens",
+          "A state removes a foreigner by its own decision, without another state’s request",
+          "It always follows a criminal conviction"
+        ],
+        "answer": 2,
         "why": "Deportation is about who may stay in a country. Extradition is about answering for a crime in another."
       }
     ]

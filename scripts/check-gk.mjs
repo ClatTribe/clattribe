@@ -47,7 +47,7 @@ for (const file of files) {
     if (titles.has(title)) bad(`${name} has the same title as one in ${titles.get(title)}`);
     titles.set(title, file);
     const age = (at - Date.parse(`${s.date}T00:00:00Z`)) / DAY;
-    if (!(age >= 0 && age <= 14)) bad(`${name} is dated ${s.date}, and needs to be from the two weeks before the capsule`);
+    if (!(age >= 0 && age <= 2)) bad(`${name} is dated ${s.date}. A capsule carries only news from its own day or the two days before it`);
     if (!TOPICS.includes(s.topic)) bad(`${name} has the topic "${s.topic}", which is not one of ${TOPICS.join(", ")}`);
     if ("must" in s && s.must !== true) bad(`${name}: "must" is either true or left out`);
     between(`${name} title`, s.title, 4, 14);
@@ -57,6 +57,8 @@ for (const file of files) {
     between(`${name} a`, s.a, 1, 35);
     source(name, s.source);
   }
+
+  if (stories.filter((s) => at - Date.parse(`${s.date}T00:00:00Z`) <= DAY).length < 2) bad("needs at least two stories from its own day or the day before");
 
   const passage = day.passage ?? {};
   if (!stories.some((s) => s.id === passage.story)) bad("the passage must name one of the day's stories");

@@ -30,7 +30,9 @@ export default function Today({ editions, progress, known, setKnown }: { edition
   const { picks, streak, due, studiedToday } = progress;
   // Today, unless the page was built before the newest capsule's own day.
   const today = Math.max(useToday(), dayOf(newest.date));
-  const week = Array.from({ length: 7 }, (_, i) => isoDay(today - (6 - i) * DAY));
+  // The last seven days, or the first seven while the capsule is newer than that.
+  const weekStart = Math.max(today - 6 * DAY, dayOf(editions[editions.length - 1].date));
+  const week = Array.from({ length: 7 }, (_, i) => isoDay(weekStart + i * DAY));
   const late = dayOf(newest.date) < today;
 
   const show = (to: Step) => {
@@ -62,7 +64,7 @@ export default function Today({ editions, progress, known, setKnown }: { edition
                 <li key={date}>
                   <span aria-hidden="true">{weekday(date, "narrow")}</span>
                   <button disabled={!there} aria-pressed={date === edition.date} data-done={done || undefined} onClick={() => open(date)}
-                    aria-label={`${weekday(date, "long")} ${fmtDate(date, false)}${done ? ", done" : there ? "" : ", no capsule"}`}>{+date.slice(8)}</button>
+                    aria-label={`${weekday(date, "long")} ${fmtDate(date, false)}${done ? ", done" : there ? "" : dayOf(date) > today ? ", not out yet" : ", no capsule"}`}>{+date.slice(8)}</button>
                 </li>
               );
             })}
