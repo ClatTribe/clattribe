@@ -1,4 +1,5 @@
 import { DATA_CHECKED, ELIGIBILITY, FAQS, FORMS, SEATS } from "@/app/air1/data";
+import { formStatus, indiaToday } from "@/app/air1/form-dates";
 import { batch, centres, courses, online, site } from "@/site/data";
 import { teachers } from "@/site/teachers";
 
@@ -35,7 +36,7 @@ EXAM FACTS (checked ${DATA_CHECKED})
 ${FAQS.map(([q, a]) => `- ${q} ${a}`).join("\n")}
 
 FORMS AND DATES
-${FORMS.map((f) => `- ${f.title} (${f.colleges}): ${f.action}. ${f.deadline ? `Deadline ${f.deadline}${f.deadlineTime ? `, ${f.deadlineTime} India time` : ""}. ` : ""}${f.nextEvent ? `${f.nextEvent.label} ${f.nextEvent.date}. ` : ""}${f.tentative ? "Not confirmed. " : ""}${f.detail} ${f.url}`).join("\n")}
+${FORMS.map((f) => `- ${f.title} (${f.colleges}): ${formStatus(f, indiaToday()) === "closed" ? "CLOSED now. " : `${f.action}. `}${f.deadline ? `Deadline ${f.deadline}${f.deadlineTime ? `, ${f.deadlineTime} India time` : ""}. ` : ""}${f.nextEvent ? `${f.nextEvent.label} ${f.nextEvent.date}. ` : ""}${f.tentative ? "Not confirmed. " : ""}${f.detail} ${f.url}`).join("\n")}
 
 MINIMUM CLASS 12 MARKS
 ${ELIGIBILITY.map((e) => `- ${e.exam}: General ${e.min.General}%, SC/ST ${e.min.SC}%. ${e.note}`).join("\n")}
