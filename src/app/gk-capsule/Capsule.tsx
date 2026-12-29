@@ -20,7 +20,7 @@ const TABS = [
   ["static", "Static GK"],
 ] as const;
 
-export default function Capsule({ editions: published, stories, recorded, teamPhotos }: { editions: Edition[]; stories: GkItem[]; recorded: Record<string, string>; teamPhotos: boolean }) {
+export default function Capsule({ editions: published, stories, teamPhotos }: { editions: Edition[]; stories: GkItem[]; teamPhotos: boolean }) {
   const state = useTabs(TABS);
   const { tab, go } = state;
   // Story and card ids the student has marked as known, shared by the stories and the flashcards.
@@ -39,8 +39,8 @@ export default function Capsule({ editions: published, stories, recorded, teamPh
   return (
     <Shell product="GK Capsule" state={state} teamPhotos={teamPhotos}
       mentorText="Hi CLATutor, I'm using the GK Capsule and would like to talk about CLAT preparation.">
-      {tab === "today" && <Today editions={editions} recorded={recorded} progress={progress} known={known} setKnown={setKnown} />}
-      {tab === "news" && <News stories={newestFirst} recorded={recorded} known={known} setKnown={setKnown} practise={() => go("flashcards")} />}
+      {tab === "today" && <Today editions={editions} progress={progress} known={known} setKnown={setKnown} />}
+      {tab === "news" && <News stories={newestFirst} known={known} setKnown={setKnown} practise={() => go("flashcards")} />}
       {tab === "flashcards" && <Flashcards stories={newestFirst} known={known} setKnown={setKnown} missed={(card) => progress.keep([card], true)} />}
       {tab === "quiz" && <Quiz editions={editions} stories={newestFirst} readNews={() => go("today")} />}
       {tab === "static" && <StaticGk />}

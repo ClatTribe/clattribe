@@ -19,12 +19,12 @@ const missedCards = ({ date, passage }: Edition, picks: Picks): Card[] =>
 
 type Step = "read" | "passage" | "revise";
 
-export default function Today({ editions, recorded, progress, known, setKnown }: { editions: Edition[]; recorded: Record<string, string>; progress: Progress; known: string[]; setKnown: SetKnown }) {
+export default function Today({ editions, progress, known, setKnown }: { editions: Edition[]; progress: Progress; known: string[]; setKnown: SetKnown }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [step, setStep] = useState<Step>("read");
   const [asking, setAsking] = useState(false);
   const [mailed, setMailed] = useStored("gk-email", false);
-  const reader = useReader(recorded);
+  const reader = useReader();
   const newest = editions[0];
   const edition = editions.find((e) => e.date === picked) ?? newest;
   const { picks, streak, due, studiedToday } = progress;
@@ -36,11 +36,11 @@ export default function Today({ editions, recorded, progress, known, setKnown }:
   const late = dayOf(newest.date) < today;
 
   const show = (to: Step) => {
-    reader.stop();
+    if (reader.reading) reader.read(reader.reading, []);
     setStep(to);
     document.getElementById("gk-steps")?.scrollIntoView({ block: "start" });
   };
-  const open = (date: string) => { reader.stop(); setPicked(date); setStep("read"); };
+  const open = (date: string) => { setPicked(date); setStep("read"); };
 
   const steps: [Step, string, boolean][] = [
     ["read", "Read", edition.stories.every((s) => known.includes(s.id)) || !!picks[edition.date]],
@@ -82,7 +82,7 @@ export default function Today({ editions, recorded, progress, known, setKnown }:
             {steps.map(([id, label, done]) => (
               <button key={id} aria-pressed={step === id} onClick={() => show(id)}>{label}{done && <span className="g-tick"><span className="a-sr">, done</span></span>}</button>
             ))}
-            {step === "read" && edition.stories.every(reader.has) && (
+            {step === "read" && reader.canRead && (
               <button className="a-link g-listen" onClick={() => reader.read("all", edition.stories)}>{reader.reading === "all" ? "Stop listening" : "Listen to all of it"}</button>
             )}
           </div>

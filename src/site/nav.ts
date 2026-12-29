@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { STUDY_PORTAL } from "./routes";
 
-/* The study portal, GK capsule and command centre are built separately in this repository.
+/* The GK capsule and command centre are built separately in this repository.
    Each is linked only once its page exists, so the site never links to a 404. */
 const hasPage = (route: string) =>
   existsSync(path.join(process.cwd(), "src/app", route, "page.tsx"));
@@ -18,7 +19,7 @@ export const mainLinks: NavLink[] = [
 ];
 
 export const toolLinks: NavLink[] = [
-  { href: "/portal", label: "Study portal" },
+  { href: STUDY_PORTAL, label: "Study portal" },
   { href: "/gk-capsule", label: "GK capsule" },
   { href: "/air1", label: "AIR 1 command centre", short: "AIR 1" },
-].filter((l) => hasPage(l.href));
+].filter((l) => l.href === STUDY_PORTAL || hasPage(l.href));

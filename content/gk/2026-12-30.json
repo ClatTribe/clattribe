@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-30",
+  "stories": [
+    {
+      "id": "cuba-council",
+      "date": "2026-12-29",
+      "topic": "World",
+      "must": true,
+      "title": "UN Security Council meets over US strikes on Cuba",
+      "what": "The Council held an emergency meeting a day after the United States bombed a military site at the port of Havana. Secretary-General António Guterres has said the strikes violate international law. The US envoy told the Council they were needed to defend the homeland. India called the events “deeply concerning” and asked for restraint.",
+      "behind": "Article 2(4) of the UN Charter bars states from using force against each other. Article 51 keeps the right of self-defence if an armed attack occurs. The Council has 15 members. The five permanent ones, China, France, Russia, the UK and the US, can each veto a decision.",
+      "q": "Which article of the UN Charter bars states from using force against each other?",
+      "a": "Article 2(4). Article 51 keeps the right of self-defence if an armed attack occurs.",
+      "source": [
+        "Reuters, on Yahoo News",
+        "https://www.yahoo.com/news/articles/un-chief-calls-restraint-security-152649900.html"
+      ]
+    },
+    {
+      "id": "anti-doping-bill",
+      "date": "2026-12-29",
+      "topic": "Parliament",
+      "must": true,
+      "title": "Parliament passes a bill to jail suppliers of banned drugs in sport",
+      "what": "The Lok Sabha passed the National Anti-Doping (Amendment) Bill, 2026 by voice vote. The Rajya Sabha had already passed it. Trafficking or selling banned substances to athletes can bring up to five years in prison, and up to ten if the athlete is under 18. Athletes who fail a test still face sporting bans, not jail. The bill now needs the President’s assent.",
+      "behind": "It changes the National Anti-Doping Act, 2022, which gave the National Anti-Doping Agency (NADA) its legal status. India ratified the UNESCO convention against doping in sport in 2007. The World Anti-Doping Code is written by WADA.",
+      "q": "Which convention against doping in sport did India ratify in 2007?",
+      "a": "The UNESCO International Convention against Doping in Sport. India’s 2022 Act gives effect to it.",
+      "source": [
+        "The Hawk",
+        "https://www.thehawk.in/news/sports/lok-sabha-passes-anti-doping-amendment-bill-criminalises-organised-doping-activities"
+      ]
+    },
+    {
+      "id": "kerala-pocso-courts",
+      "date": "2026-12-29",
+      "topic": "Courts",
+      "title": "Kerala High Court takes up a case on cutting POCSO courts",
+      "what": "Two women’s groups have challenged a plan of the Centre to cut Kerala’s fast track POCSO courts from 55 to 23 from 1 January. A vacation bench made the High Court itself a party and listed the case for 4 January. It has not yet ruled on the plan.",
+      "behind": "The Protection of Children from Sexual Offences Act, 2012 (POCSO) protects everyone below 18, boys and girls alike. Section 28 provides for Special Courts so that trials are quick. A public interest litigation lets a person or group go to court for others who cannot easily do so.",
+      "q": "Who counts as a child under the POCSO Act, 2012?",
+      "a": "Any person below 18 years, whether a boy or a girl.",
+      "source": [
+        "LiveLaw",
+        "https://www.livelaw.in/high-court/kerala-high-court/kerala-high-court-public-interest-litigation-pocso-courts-reduction-564316"
+      ]
+    },
+    {
+      "id": "bombay-27-weeks",
+      "date": "2026-12-28",
+      "topic": "Courts",
+      "title": "Bombay High Court says the choice of abortion is the woman’s own",
+      "what": "A vacation bench let a dentistry student end a pregnancy at 27 weeks. It said a woman does not need anyone else’s permission to make this choice. If the baby is born alive, the hospital must care for it and the state must take responsibility for it.",
+      "behind": "The Medical Termination of Pregnancy Act, 1971 was amended in 2021. One doctor’s opinion is needed up to 20 weeks, and two doctors’ opinions from 20 to 24 weeks for certain groups of women. After 24 weeks the Act allows it only in narrow cases, such as serious foetal abnormality, so others go to a High Court.",
+      "q": "What is the upper limit for certain groups of women under the 2021 amendment to the MTP Act?",
+      "a": "24 weeks, with the opinion of two doctors. It was 20 weeks before the amendment.",
+      "source": [
+        "INVC",
+        "https://www.internationalnewsandviews.com/bombay-high-court-allows-dentistry-student-to-undergo-abortion-at-27-weeks/"
+      ]
+    }
+  ],
+  "passage": {
+    "story": "cuba-council",
+    "title": "When may one state use force against another?",
+    "text": [
+      "On 28 December 2026 the United States bombed a military site at the port of Havana. Its President said Cuba’s drone and missile programme was a direct threat. Cuba denied having offensive weapons. The next day the UN Security Council held an emergency meeting. The argument there turns on a few lines written in 1945.",
+      "The first rule is in Article 2(4) of the UN Charter. Members must not threaten or use force against the territory or political independence of any state. There are two recognised exceptions. The Security Council may itself authorise force to restore peace, under Chapter VII. And under Article 51 a state may defend itself, alone or with others, if an armed attack occurs. It must report what it does to the Council at once. Lawyers disagree about a threat that has not yet become an attack. Some say a state may act first if an attack is truly imminent. Few would accept a danger that is only possible one day.",
+      "Who decides? The Council has the main responsibility for peace. It has fifteen members, and a decision on such a matter needs nine votes with no permanent member voting against. So a permanent member can block a decision about its own conduct. The General Assembly, where every member has one vote and none has a veto, can still debate the matter and make recommendations. They carry weight, but in general they do not bind."
+    ],
+    "source": [
+      "ICJ, Charter of the United Nations",
+      "https://www.icj-cij.org/charter-of-the-united-nations"
+    ],
+    "questions": [
+      {
+        "q": "State A sends troops across the border into State B without warning. State B fires back and tells the Security Council at once. What is the best legal basis for State B’s action?",
+        "options": [
+          "The veto",
+          "Self-defence under Article 51",
+          "A recommendation of the General Assembly",
+          "The rule against interference in domestic matters"
+        ],
+        "answer": 1,
+        "why": "An armed attack has occurred, and State B has reported its response as Article 51 requires."
+      },
+      {
+        "q": "Ten members of the Security Council vote for a resolution to order sanctions, and one permanent member votes against. What happens?",
+        "options": [
+          "It passes, because ten is more than nine",
+          "It passes, but only for the ten who voted for it",
+          "It goes to the International Court of Justice",
+          "It fails, because a permanent member voted against"
+        ],
+        "answer": 3,
+        "why": "Nine votes are needed, but a no from any permanent member defeats a decision that is not procedural."
+      },
+      {
+        "q": "State A bombs a factory in State B because it might make weapons some years from now. Which is the strongest objection under the UN Charter?",
+        "options": [
+          "No armed attack has occurred, and none is imminent",
+          "State A did not ask the General Assembly for a vote",
+          "Factories can never be military targets",
+          "Only permanent members may use force"
+        ],
+        "answer": 0,
+        "why": "Article 51 speaks of an armed attack. Even the wider view needs an attack that is imminent."
+      },
+      {
+        "q": "Which statement about the UN General Assembly is correct?",
+        "options": [
+          "Its permanent members have a veto",
+          "It has fifteen members",
+          "Each member has one vote, and its recommendations are generally not binding",
+          "It alone can authorise the use of force"
+        ],
+        "answer": 2,
+        "why": "Every member state sits in the Assembly with one vote. Fifteen members and the veto belong to the Security Council."
+      },
+      {
+        "q": "Which of these is a recognised exception to the Charter’s ban on the use of force?",
+        "options": [
+          "Punishing a state for an unpaid debt",
+          "Force authorised by the Security Council under Chapter VII",
+          "Changing another state’s government",
+          "Replying to an insult to a head of state"
+        ],
+        "answer": 1,
+        "why": "The two recognised exceptions are force authorised by the Council and self-defence."
+      }
+    ]
+  }
+}

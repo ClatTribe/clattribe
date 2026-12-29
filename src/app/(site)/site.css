@@ -358,6 +358,7 @@
 /* Footer and WhatsApp */
 .ct-footer { padding-block: 5rem 2.5rem; }
 .ct-footer-grid { display: grid; grid-template-columns: 5fr 3fr 3fr 3fr; gap: 2.5rem; }
+.ct-footer-logo { display: inline-block; }
 .ct-footer-grid p { margin-top: 1rem; max-width: 30ch; color: var(--muted); }
 .ct .ct-footer h2 { font-family: inherit; font-weight: 600; font-size: 1.0625rem; line-height: 1.4; letter-spacing: 0; margin-bottom: 0.75rem; }
 .ct-footer li a { display: inline-block; padding-block: 0.3rem; color: var(--muted); transition: color 0.2s, transform 0.3s var(--out); }
@@ -461,3 +462,12 @@
   .ct *, .ct *::before, .ct *::after { transition: none !important; animation: none !important; }
   .ct .ct-reveal { opacity: 1 !important; transform: none !important; }
 }
+
+/* Privacy policy */
+.ct-policy { max-width: 46rem; margin-inline: auto; }
+.ct-policy h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+.ct-policy h2:not(:first-child) { margin-top: 3rem; }
+.ct-policy p, .ct-policy ul { margin-top: 1rem; }
+.ct-policy ul { padding-left: 1.25rem; list-style: disc; }
+.ct-policy li + li { margin-top: .75rem; }
+.ct-policy a { text-decoration: underline; text-underline-offset: .2em; }

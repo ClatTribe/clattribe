@@ -1,0 +1,646 @@
+
+import { supabase } from "@/utils/supabaseClient";
+import {
+  Button, CircularProgress, PopoverTrigger, Popover, PopoverContent,
+  Dropdown, DropdownTrigger, DropdownMenu, DropdownItem,
+  Input, Select, SelectItem, Switch,
+} from "@heroui/react";
+import { ChevronRight, EditIcon, MoreVertical, Plus, Trash2, RotateCcw } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/router";
+import { toast } from "react-hot-toast";
+import { useNMNContext } from "@/components/NMNContext";
+import ImageUploader from "./ImageUploader";
+import PageHeader from "@/components/PageHeader";
+import { sectionKey } from "@/lib/exam";
+
+export default function ConceptGroups({ type, children, role, title }) {
+  const [selectedGroup, setSelectedGroup] = useState();
+  function clearSelection() { setSelectedGroup(); }
+
+  return selectedGroup
+    ? children({ group: selectedGroup, clearSelection })
+    : <Selector title={title} role={role} type={type} onSelect={(e) => setSelectedGroup(e)} />;
+}
+
+// ── Detect section type from group title for color coding ──
+function detectSectionType(group) {
+  const key = sectionKey(group?.title);
+  if (key) return key;
+  const t = (group?.title || "").toLowerCase();
+  if (t.includes("pyq") || t.includes("previous") || t.includes("year")) return "py";
+  return "default";
+}
+
+function sectionAbbrev(group) {
+  const key = sectionKey(group?.title);
+  if (key) return key;
+  const t = (group?.title || "??").trim();
+  // Use first letters of words, up to 2 chars
+  const words = t.split(/\s+/).filter(Boolean);
+  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+  return t.slice(0, 2).toUpperCase();
+}
+
+// Consistency sweep (preview section 1): icon tiles use tinted
+// backgrounds + colored initials, same grammar as the D2 dashboard.
+// Gold and blue have portal vars; violet has none, so we reuse the
+// D2-approved rgba (reads on light + dark).
+const sectionTints = {
+  LG: { bg: "var(--c-brand-gold-tint)", fg: "var(--c-brand-gold)" },
+  EN: { bg: "var(--c-info-soft)", fg: "var(--c-info)" },
+  LR: {
+    bg: "rgba(151,113,224,0.14)" /* violet tint, no portal var; reads on light + dark */,
+    fg: "rgba(151,113,224,1)" /* violet, approved-preview accent, no portal var */,
+  },
+  GK: { bg: "var(--c-success-soft)", fg: "var(--c-success)" },
+  QT: { bg: "var(--c-warning-soft)", fg: "var(--c-warning)" },
+  py: { bg: "var(--c-surface-sunken)", fg: "var(--c-text-secondary)" },
+  default: { bg: "var(--c-brand-gold-tint)", fg: "var(--c-brand-gold)" },
+};
+
+// ── Human-readable "X ago" ──
+function timeAgo(dateString) {
+  if (!dateString) return null;
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now - date;
+  const diffMin = Math.floor(diffMs / 60000);
+  const diffHr = Math.floor(diffMs / 3600000);
+  const diffDay = Math.floor(diffMs / 86400000);
+  if (diffMin < 1) return "Just now";
+  if (diffMin < 60) return `${diffMin} min ago`;
+  if (diffHr < 24) return `${diffHr} ${diffHr === 1 ? "hour" : "hours"} ago`;
+  if (diffDay < 7) return `${diffDay} ${diffDay === 1 ? "day" : "days"} ago`;
+  if (diffDay < 30) return `${Math.floor(diffDay / 7)} ${Math.floor(diffDay / 7) === 1 ? "week" : "weeks"} ago`;
+  return `${Math.floor(diffDay / 30)} ${Math.floor(diffDay / 30) === 1 ? "month" : "months"} ago`;
+}
+
+const Selector = ({ type, onSelect, role, title }) => {
+  const [groups, setGroups] = useState();
+  const [groupStats, setGroupStats] = useState({}); // { groupId: { topicCount, totalTests, masteredTests, progressPct, lastPracticedAt, questionCount } }
+  const [overallStats, setOverallStats] = useState({ topicsStarted: 0, masteredTopics: 0, weakTopics: 0, streak: 0 });
+  const [continueCard, setContinueCard] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [groupData, setGroupData] = useState();
+  const [courses, setCourses] = useState();
+  const [editGroupdata, setEditGroupData] = useState();
+
+  const { userDetails } = useNMNContext();
+  const router = useRouter();
+
+  async function loadEverything() {
+    const playsPromise = userDetails?.email
+      ? supabase.from("plays")
+          .select("test_uuid, score, isPassed, created_at, user")
+          .eq("user", userDetails.email)
+          .order("created_at", { ascending: false })
+      : Promise.resolve({ data: [] });
+
+    // Perf round 2: one RPC round trip returns the whole tree
+    // (groups + categories + m_categories + levels) instead of
+    // 4 chained queries each paying full client→DB latency.
+    const [treeRes, playsRes] = await Promise.all([
+      supabase.rpc("get_concept_tree", { p_type: type }),
+      playsPromise,
+    ]);
+    const tree = treeRes.data || {};
+    const groupsData = Array.isArray(tree.groups) ? tree.groups : null;
+    let plays = playsRes.data || [];
+
+    if (!groupsData) {
+      setLoading(false);
+      return;
+    }
+    setGroups(groupsData);
+    if (groupsData.length === 0) {
+      setLoading(false);
+      return;
+    }
+
+    const categories = Array.isArray(tree.categories) ? tree.categories : [];
+    const mCategories = Array.isArray(tree.m_categories) ? tree.m_categories : [];
+    const levels = Array.isArray(tree.levels) ? tree.levels : [];
+
+    // Diagnostic, helps debug if level lookups fail
+    if (typeof window !== "undefined" && plays.length > 0) {
+      const allLevelUuids = new Set(levels.map(l => l.uuid).filter(Boolean));
+      const matched = plays.filter(p => allLevelUuids.has(p.test_uuid)).length;
+      console.log(`[Concept Tests] ${plays.length} plays, ${levels.length} levels, ${matched} plays matched levels`);
+      if (matched === 0 && plays.length > 0 && levels.length > 0) {
+        console.warn("[Concept Tests] No plays matched any levels, possible uuid mismatch", {
+          samplePlayUuid: plays[0]?.test_uuid,
+          sampleLevelUuid: levels[0]?.uuid,
+        });
+      }
+    }
+
+    // Build lookup: levelUuid -> { level, mCat, cat, group }
+    const levelByUuid = {};
+    levels.forEach(l => {
+      if (!l.uuid) return;
+      const mCat = mCategories.find(m => m.id === l.parent);
+      const cat = mCat ? categories.find(c => c.id === mCat.parent) : null;
+      const grp = cat ? groupsData.find(g => g.id === cat.parent) : null;
+      levelByUuid[l.uuid] = { level: l, mCat, cat, group: grp };
+    });
+
+    // Compute per-group stats (hybrid: coverage + pass rate)
+    const stats = {};
+    groupsData.forEach(g => {
+      const groupCats = categories.filter(c => c.parent === g.id);
+      const groupCatIds = groupCats.map(c => c.id);
+      const groupMCats = mCategories.filter(m => groupCatIds.includes(m.parent));
+      const groupMCatIds = groupMCats.map(m => m.id);
+      const groupLevels = levels.filter(l => groupMCatIds.includes(l.parent));
+
+      const topicCount = groupCats.length;
+      const totalTests = groupLevels.length;
+      const questionCount = 0; // Dropped, not worth the join cost; if needed, fetch lazily
+      const groupLevelUuids = groupLevels.map(l => l.uuid).filter(Boolean);
+      const groupPlays = plays.filter(p => groupLevelUuids.includes(p.test_uuid));
+      const attemptedUuids = new Set(groupPlays.map(p => p.test_uuid));
+      const attemptedTests = attemptedUuids.size;
+      const passedPlays = groupPlays.filter(p => p.isPassed).length;
+      const coverage = totalTests > 0 ? Math.round((attemptedTests / totalTests) * 100) : 0;
+      const passRate = groupPlays.length > 0 ? Math.round((passedPlays / groupPlays.length) * 100) : 0;
+      const lastPlay = groupPlays[0]; // sorted desc
+
+      stats[g.id] = {
+        topicCount,
+        totalTests,
+        questionCount,
+        attemptedTests,
+        totalAttempts: groupPlays.length,
+        passedPlays,
+        coverage,    // % of tests you've touched at least once
+        passRate,    // % of your attempts that passed
+        progressPct: coverage, // primary number shown in bar = coverage
+        lastPracticedAt: lastPlay?.created_at || null,
+      };
+    });
+    setGroupStats(stats);
+
+    // Compute overall stats
+    // Topics started: distinct categories with at least one play
+    const startedCatIds = new Set();
+    const passedCatIds = new Set();
+    const playsPerCat = {}; 
+    const orphanUuids = new Set();
+    plays.forEach(p => {
+      const info = levelByUuid[p.test_uuid];
+      if (info?.cat) {
+        startedCatIds.add(info.cat.id);
+        if (p.isPassed) passedCatIds.add(info.cat.id);
+        if (!playsPerCat[info.cat.id]) playsPerCat[info.cat.id] = [];
+        playsPerCat[info.cat.id].push(p);
+      } else if (p.test_uuid) {
+        orphanUuids.add(p.test_uuid);
+      }
+    });
+    // If lookup failed for everything, fall back to counting unique test_uuids
+    const startedCount = startedCatIds.size > 0 ? startedCatIds.size : orphanUuids.size;
+    // Weak: cats with ≥2 plays and pass rate < 50%
+    let weakCount = 0;
+    Object.entries(playsPerCat).forEach(([catId, catPlays]) => {
+      if (catPlays.length >= 2) {
+        const passed = catPlays.filter(p => p.isPassed).length;
+        const rate = passed / catPlays.length;
+        if (rate < 0.5) weakCount++;
+      }
+    });
+    // Streak: count consecutive days with at least one play (going back from today)
+    const dateSet = new Set(plays.map(p => new Date(p.created_at).toDateString()));
+    let streak = 0;
+    const day = new Date();
+    while (dateSet.has(day.toDateString())) {
+      streak++;
+      day.setDate(day.getDate() - 1);
+    }
+
+    setOverallStats({
+      topicsStarted: startedCount,
+      masteredTopics: passedCatIds.size,
+      weakTopics: weakCount,
+      streak,
+    });
+
+    // Continue card from most recent play
+    if (plays.length > 0) {
+      const mostRecent = plays[0];
+      const info = levelByUuid[mostRecent.test_uuid];
+      if (info) {
+        setContinueCard({
+          levelTitle: info.level.title || "Concept test",
+          levelUuid: info.level.uuid,
+          categoryTitle: info.cat?.title,
+          groupTitle: info.group?.title,
+          groupId: info.group?.id,
+          score: mostRecent.score,
+          isPassed: mostRecent.isPassed,
+          practicedAt: mostRecent.created_at,
+        });
+      } else if (mostRecent.test_uuid) {
+        // Fallback: we have a play but can't resolve the level metadata.
+        // Still show the Continue card so the student can resume.
+        setContinueCard({
+          levelTitle: "Your last test",
+          levelUuid: mostRecent.test_uuid,
+          score: mostRecent.score,
+          isPassed: mostRecent.isPassed,
+          practicedAt: mostRecent.created_at,
+        });
+      }
+    }
+
+    setLoading(false);
+  }
+
+  async function deleteGroupbyId(a) {
+    const { data, error } = await supabase.from("test_groups").delete().eq("id", a).select();
+    if (data) { toast.success("Deleted Successfully"); loadEverything(); }
+    if (error) toast.error("Unable to Delete");
+  }
+  async function addGroup(a) {
+    if (a == undefined) { toast.error("Data Empty"); return; }
+    if (a?.title == undefined || a?.description == undefined || a?.image == undefined) {
+      toast.error("Please fill all the fields"); return;
+    }
+    const { data, error } = await supabase.from("test_groups").insert({ ...a, type: type }).select();
+    if (data) loadEverything();
+    if (error) toast.error("Unable to Add");
+  }
+  async function getCourses() {
+    const { data } = await supabase.from("courses").select("*");
+    if (data) setCourses(data);
+  }
+  async function toggleDemo(a, b) {
+    const { data, error } = await supabase.from("test_groups").update({ demo: a }).eq("id", b).select();
+    if (data) { loadEverything(); toast.success("Updated"); }
+    if (error) toast.error("Unable to Update");
+  }
+  async function updateGroup(a) {
+    const { data, error } = await supabase.from("test_groups").update(a).eq("id", a?.id).select();
+    if (data) { loadEverything(); toast.success("Updated"); }
+    if (error) toast.error("Unable to Update");
+  }
+
+  useEffect(() => { loadEverything(); }, [type, userDetails]);
+
+  if (loading) {
+    return (
+      <div className="w-full h-full flex flex-col items-center justify-center" style={{ minHeight: 360 }}>
+        <CircularProgress size="sm" />
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ width: "100%", padding: "12px 4px 60px", textAlign: "left" }}>
+
+      {/* ── Header, D1 quiet chrome ── */}
+      <PageHeader
+        kicker="Concept tests"
+        title="Master each topic, one test at a"
+        accent="time."
+        subtitle={continueCard
+          ? "You've been practicing. Pick up where you left off, or explore a new section."
+          : "Easy, Moderate and Difficult for every chapter. Start at your level."}
+      />
+
+      {/* ── Continue card ── */}
+      {continueCard && (
+        <div
+          onClick={() => continueCard.levelUuid && router.push(`/test/${continueCard.levelUuid}`)}
+          style={{
+            marginBottom: 24,
+            background: "linear-gradient(135deg, var(--c-brand-primary-tint) 0%, var(--c-surface) 70%)",
+            border: "1px solid var(--c-brand-primary-soft)",
+            borderRadius: 22,
+            padding: "24px 28px",
+            display: "flex", alignItems: "center", gap: 22,
+            position: "relative", overflow: "hidden",
+            cursor: "pointer", transition: "all 0.18s",
+          }}
+          onMouseOver={(e) => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "var(--c-shadow-md)"; }}
+          onMouseOut={(e) => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "none"; }}
+        >
+          <div style={{
+            position: "absolute", right: -30, top: -30,
+            width: 200, height: 200, borderRadius: "50%",
+            background: "radial-gradient(circle, var(--c-brand-primary-tint) 0%, transparent 70%)",
+            opacity: 0.7, pointerEvents: "none",
+          }} />
+          <div style={{
+            flexShrink: 0, width: 56, height: 56, borderRadius: 16,
+            background: "var(--c-brand-primary)", color: "var(--c-text-on-brand)",
+            display: "grid", placeItems: "center",
+            position: "relative", zIndex: 1,
+          }}>
+            <RotateCcw size={22} />
+          </div>
+          <div style={{ flex: 1, position: "relative", zIndex: 1 }}>
+            <div style={{
+              fontSize: 11, fontWeight: 500, letterSpacing: "0.12em",
+              textTransform: "uppercase", color: "var(--c-brand-gold)",
+              marginBottom: 4,
+            }}>
+              Pick up where you left off
+            </div>
+            <div style={{ fontSize: 18, fontWeight: 600, color: "var(--c-text-primary)", marginBottom: 2, letterSpacing: "-0.015em" }}>
+              {continueCard.levelTitle}
+            </div>
+            <div style={{ fontSize: 12.5, color: "var(--c-text-secondary)" }}>
+              {continueCard.groupTitle && `${continueCard.groupTitle} · `}
+              {timeAgo(continueCard.practicedAt)}
+              {typeof continueCard.score === "number" && ` · You scored ${continueCard.score}`}
+            </div>
+          </div>
+          <button
+            onClick={(e) => { e.stopPropagation(); continueCard.levelUuid && router.push(`/test/${continueCard.levelUuid}`); }}
+            style={{
+              flexShrink: 0, position: "relative", zIndex: 1,
+              height: 42, padding: "0 20px", borderRadius: 999,
+              background: "var(--c-brand-primary)", color: "var(--c-text-on-brand)",
+              border: "none", fontFamily: "inherit",
+              fontSize: 13.5, fontWeight: 500, cursor: "pointer",
+              display: "inline-flex", alignItems: "center", gap: 6,
+              whiteSpace: "nowrap",
+            }}
+          >
+            Continue <ChevronRight size={14} />
+          </button>
+        </div>
+      )}
+
+      {/* ── Stats row ── */}
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+        gap: 12,
+        marginBottom: 32,
+      }}>
+        <KpiCard
+          label="Topics started"
+          value={overallStats.topicsStarted}
+          unit={`of ${Object.values(groupStats).reduce((s, g) => s + g.topicCount, 0)}`}
+          sub={(() => {
+            const total = Object.values(groupStats).reduce((s, g) => s + g.topicCount, 0);
+            const pct = total > 0 ? Math.round((overallStats.topicsStarted / total) * 100) : 0;
+            return `${pct}% of syllabus`;
+          })()}
+        />
+        <KpiCard
+          label="Mastered"
+          value={overallStats.masteredTopics}
+          unit="topics"
+          sub="Passed at least once"
+          color="var(--c-success)"
+        />
+        <KpiCard
+          label="Weak areas"
+          value={overallStats.weakTopics}
+          unit="topics"
+          sub="< 50% pass rate"
+          color={overallStats.weakTopics > 0 ? "var(--c-warning)" : undefined}
+        />
+        <KpiCard
+          label="Current streak"
+          value={overallStats.streak}
+          unit={overallStats.streak === 1 ? "day" : "days"}
+          sub={overallStats.streak > 0 ? "Keep it going 🔥" : "Start today"}
+          color={overallStats.streak > 0 ? "var(--c-brand-gold)" : undefined}
+        />
+      </div>
+
+      {/* ── Empty groups state ── */}
+      {(groups == undefined || groups?.length == 0) && (
+        <div style={{
+          width: "100%", padding: "32px 28px", borderRadius: 16,
+          background: "var(--c-surface-muted, var(--c-bg))",
+          border: "1px dashed var(--c-border-soft)",
+          color: "var(--c-text-tertiary)", fontSize: 14,
+          textAlign: "center",
+        }}>
+          No collections available yet. Please check back later.
+        </div>
+      )}
+
+      {/* ── Section list ── */}
+      {groups && groups.length > 0 && (
+        <>
+          <h2 style={{
+            fontSize: 20, fontWeight: 600, letterSpacing: "-0.018em",
+            margin: "32px 0 16px",
+            color: "var(--c-text-primary)",
+          }}>All collections</h2>
+
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
+            gap: 14,
+          }}>
+            {groups.map((g) => {
+              const stats = groupStats[g.id] || { topicCount: 0, questionCount: 0, progressPct: 0, lastPracticedAt: null };
+              const sectionType = detectSectionType(g);
+              return (
+                <SectionRow
+                  key={g.id}
+                  group={g}
+                  stats={stats}
+                  sectionType={sectionType}
+                  role={role}
+                  onSelect={() => onSelect(g.id)}
+                  onDelete={() => deleteGroupbyId(g.id)}
+                  onToggleDemo={(v) => toggleDemo(v, g.id)}
+                  courses={courses}
+                  getCourses={getCourses}
+                  editGroupdata={editGroupdata}
+                  setEditGroupData={setEditGroupData}
+                  updateGroup={updateGroup}
+                />
+              );
+            })}
+          </div>
+
+          {role == "admin" && (
+            <div style={{ marginTop: 16 }}>
+              <Popover onOpenChange={(e) => e == true ? getCourses() : ""}>
+                <PopoverTrigger>
+                  <Button startContent={<Plus size={14} />} variant="bordered" size="sm">
+                    Add new collection
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-[400px]">
+                  <ImageUploader
+                    data={{ image: groupData?.image }}
+                    onUploadComplete={(e) => setGroupData((res) => ({ ...res, image: e }))}
+                  />
+                  <Input className="my-2" value={groupData?.title} size="sm" label="Title"
+                    onChange={(e) => setGroupData((res) => ({ ...res, title: e.target.value }))} />
+                  <Input className="my-2" value={groupData?.description} size="sm" label="Description"
+                    onChange={(e) => setGroupData((res) => ({ ...res, description: e.target.value }))} />
+                  <Select label="Course" onSelectionChange={(e) => setGroupData((res) => ({ ...res, course_id: e.anchorKey }))}>
+                    {courses && courses.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>{c.title}</SelectItem>
+                    ))}
+                  </Select>
+                  <Button size="sm" color="primary" className="mr-auto" onPress={() => addGroup(groupData)}>
+                    Add Collection
+                  </Button>
+                </PopoverContent>
+              </Popover>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+
+// ── KPI card ──
+function KpiCard({ label, value, unit, sub, color }) {
+  return (
+    <div style={{
+      background: "var(--c-surface)",
+      border: "1px solid var(--c-border-faint)",
+      borderRadius: 16,
+      padding: "18px 20px",
+    }}>
+      <div style={{
+        fontSize: 11, fontWeight: 500, letterSpacing: "0.1em",
+        textTransform: "uppercase", color: "var(--c-text-tertiary)",
+        marginBottom: 8,
+      }}>
+        {label}
+      </div>
+      <div style={{
+        fontSize: 26, fontWeight: 600, letterSpacing: "-0.02em",
+        color: color || "var(--c-text-primary)", lineHeight: 1,
+        fontVariantNumeric: "tabular-nums",
+      }}>
+        {value}
+        {unit && <span style={{ fontSize: 13, color: "var(--c-text-tertiary)", marginLeft: 3, fontWeight: 500 }}>{unit}</span>}
+      </div>
+      <div style={{ fontSize: 12, color: "var(--c-text-tertiary)", marginTop: 5 }}>
+        {sub}
+      </div>
+    </div>
+  );
+}
+
+// ── Section card (preview section 1: icon tile + title + meta + gradient bar) ──
+function SectionRow({ group, stats, sectionType, role, onSelect, onDelete, onToggleDemo, courses, getCourses, editGroupdata, setEditGroupData, updateGroup }) {
+  const isStarted = stats.progressPct > 0 || stats.lastPracticedAt;
+  const ctaLabel = stats.progressPct === 0 ? "Start →" : "Continue →";
+  const tint = sectionTints[sectionType] || sectionTints.default;
+
+  return (
+    <div
+      className="concept-row td-lift"
+      onClick={onSelect}
+      style={{
+        background: "var(--c-surface)",
+        border: "1px solid var(--c-border-faint)",
+        borderRadius: 16,
+        boxShadow: "var(--c-shadow-xs)",
+        padding: "16px 18px",
+        display: "flex", flexDirection: "column",
+        cursor: "pointer",
+      }}
+    >
+      {/* Icon tile + topic count */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+        <div style={{
+          width: 38, height: 38, borderRadius: 11,
+          background: tint.bg, color: tint.fg,
+          display: "grid", placeItems: "center",
+          fontWeight: 600, fontSize: 13,
+          letterSpacing: "-0.01em", flexShrink: 0,
+        }}>
+          {sectionAbbrev(group)}
+        </div>
+        <span className="ds-stat-value" style={{ fontSize: 18, fontVariantNumeric: "tabular-nums" }}>
+          {stats.topicCount}
+        </span>
+      </div>
+
+      {/* Title + meta */}
+      <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--c-text-primary)", letterSpacing: "-0.005em" }}>
+        {group.title}
+      </div>
+      <div style={{ fontSize: 11, color: "var(--c-text-tertiary)", marginTop: 1, fontVariantNumeric: "tabular-nums" }}>
+        {stats.topicCount} {stats.topicCount === 1 ? "topic" : "topics"}
+        {stats.totalTests > 0 && ` · ${stats.totalTests} ${stats.totalTests === 1 ? "test" : "tests"}`}
+        {` · ${stats.attemptedTests || 0} started`}
+      </div>
+
+      {/* Thin gradient progress bar, coverage */}
+      <div style={{
+        height: 4, borderRadius: 2, marginTop: 10,
+        background: "var(--c-surface-sunken, var(--c-surface-muted))",
+        overflow: "hidden",
+      }}>
+        <div style={{
+          height: "100%", borderRadius: 2,
+          width: `${Math.max(isStarted ? 2 : 0, stats.coverage || 0)}%`,
+          background: "var(--c-accent-grad)",
+          transition: "width 0.4s ease",
+        }} />
+      </div>
+
+      {/* Foot: pass rate / last practiced + CTA + admin */}
+      <div style={{
+        display: "flex", alignItems: "center", justifyContent: "space-between",
+        marginTop: 10, gap: 8,
+      }}>
+        <span style={{ fontSize: 11, color: "var(--c-text-tertiary)", fontVariantNumeric: "tabular-nums" }}>
+          {isStarted
+            ? `${stats.coverage}% covered · ${stats.passRate}% pass rate`
+            : "Not started yet"}
+        </span>
+        <span style={{
+          fontSize: 12, fontWeight: 600,
+          color: "var(--c-brand-gold)",
+          whiteSpace: "nowrap", marginLeft: "auto",
+        }}>
+          {ctaLabel}
+        </span>
+        {role == "admin" && (
+          <div style={{ display: "flex", gap: 4 }} onClick={(e) => e.stopPropagation()}>
+            <Popover placement="bottom-end"
+              onOpenChange={(e) => { e == true ? (setEditGroupData(group), getCourses()) : setEditGroupData(); }}>
+              <PopoverTrigger>
+                <Button size="sm" isIconOnly variant="light"><EditIcon size={14} /></Button>
+              </PopoverTrigger>
+              <PopoverContent>
+                <ImageUploader data={{ image: editGroupdata?.image }} onUploadComplete={(e) => setEditGroupData((res) => ({ ...res, image: e }))} />
+                <Input className="my-2" value={editGroupdata?.title} size="sm" label="Title"
+                  onChange={(e) => setEditGroupData((res) => ({ ...res, title: e.target.value }))} />
+                <Input className="my-2" value={editGroupdata?.description} size="sm" label="Description"
+                  onChange={(e) => setEditGroupData((res) => ({ ...res, description: e.target.value }))} />
+                <Select label="Course" selectedKeys={[editGroupdata?.course_id?.toString()]}
+                  onSelectionChange={(e) => setEditGroupData((res) => ({ ...res, course_id: e.anchorKey }))}>
+                  {courses && courses.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.title}</SelectItem>
+                  ))}
+                </Select>
+                <Button size="sm" color="primary" onPress={() => updateGroup(editGroupdata)}>Save</Button>
+              </PopoverContent>
+            </Popover>
+            <Dropdown size="sm" placement="bottom-end">
+              <DropdownTrigger>
+                <Button size="sm" isIconOnly variant="light"><MoreVertical size={14} /></Button>
+              </DropdownTrigger>
+              <DropdownMenu>
+                <DropdownItem startContent={<Trash2 size={14} />} color="danger" onPress={onDelete}>
+                  Delete
+                </DropdownItem>
+              </DropdownMenu>
+            </Dropdown>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

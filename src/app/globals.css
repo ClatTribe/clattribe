@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The study portal is a separate app with its own styles. */
+@source not "../../study-portal";
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {

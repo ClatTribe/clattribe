@@ -38,11 +38,24 @@ const nextConfig: NextConfig = {
       '/kickstart-thankyou': '/counselling',
       '/the-ultimate-gk-workshop-2025': '/courses',
     };
-    return Object.entries(moved).map(([source, destination]) => ({
-      source,
-      destination,
-      permanent: false,
-    }));
+    return [
+      ...Object.entries(moved).map(([source, destination]) => ({ source, destination, permanent: false })),
+      // The first sample portal now leads to the real one. Its files (with a dot in the name) still load.
+      { source: '/portal', destination: '/study-portal', permanent: false },
+      { source: '/portal/:path([^.]+)', destination: '/study-portal', permanent: false },
+    ];
+  },
+
+  // The student portal (study-portal/) is its own Vercel project, built with
+  // basePath /study-portal. Visitors stay on this site's address.
+  async rewrites() {
+    const portal = 'https://clatutor-portal.vercel.app';
+    return [
+      // January posting calendar for CLATutor to review: a plain page in public/.
+      { source: '/content-calendar', destination: '/content-calendar/index.html' },
+      { source: '/study-portal', destination: `${portal}/study-portal` },
+      { source: '/study-portal/:path*', destination: `${portal}/study-portal/:path*` },
+    ];
   },
 
   // Add empty turbopack config to silence the warning
