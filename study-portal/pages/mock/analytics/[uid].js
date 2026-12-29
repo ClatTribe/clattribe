@@ -317,8 +317,8 @@ export default function MockAnalytics({ result }) {
       return { title, best: best.score, from: best.isCurrent ? null : best.mock, today, newBest: best.isCurrent && today >= best.score };
     });
     if (cols.some((c) => c.best == null)) return null;
-    const stitched = cols.reduce((a, c) => a + Math.max(0, c.best), 0);
-    const todayTotal = Math.max(0, scored.total.score);
+    const stitched = cols.reduce((a, c) => a + c.best, 0);
+    const todayTotal = scored.total.score;
     if (stitched <= todayTotal) return null; // today IS the best self, the new-best flags tell that story
     return { cols, stitched, gap: stitched - todayTotal };
   }, [scored, fullMocks, result]);
@@ -621,7 +621,7 @@ export default function MockAnalytics({ result }) {
               {result?.test_id?.title} <em className="ds-grad-text" style={{ fontStyle: "italic", fontWeight: 500 }}>· decoded</em>
             </h1>
             <div className="ds-display" style={{ fontSize: 52, lineHeight: 1.1, marginTop: 14 }}>
-              <span className="ds-grad-text">{Math.max(0, total.score)}</span>
+              <span className="ds-grad-text">{total.score}</span>
               <span style={{ fontSize: 21, color: "var(--c-text-tertiary)" }}> /{total.maxMarks}</span>
             </div>
             <div style={{ display: "flex", gap: 26, marginTop: 16, flexWrap: "wrap" }}>
@@ -771,9 +771,9 @@ export default function MockAnalytics({ result }) {
                   {bestSelf.cols.map((c) => (
                     <div key={c.title} style={{ paddingRight: 22, marginRight: 22, marginBottom: 10, borderRight: "1px solid var(--c-border-faint)" }}>
                       <div style={{ fontSize: 9.5, letterSpacing: "0.09em", textTransform: "uppercase", fontWeight: 700, color: "var(--c-text-tertiary)" }}>{c.title}</div>
-                      <div className="ds-display" style={{ fontSize: 24, marginTop: 2 }}>{Math.max(0, c.best)}</div>
+                      <div className="ds-display" style={{ fontSize: 24, marginTop: 2 }}>{c.best}</div>
                       <div style={{ fontSize: 10.5, color: c.newBest ? "var(--c-success)" : "var(--c-text-tertiary)", fontWeight: c.newBest ? 700 : 400 }}>
-                        {c.newBest ? "new best ✓" : `today ${Math.max(0, c.today)}${c.from ? ` · ${c.from}` : ""}`}
+                        {c.newBest ? "new best ✓" : `today ${c.today}${c.from ? ` · ${c.from}` : ""}`}
                       </div>
                     </div>
                   ))}
@@ -811,7 +811,7 @@ export default function MockAnalytics({ result }) {
                   return (
                     <tr key={p.sec.id}>
                       <td style={tdCell}><b>{shortSectionName(p.title)}</b></td>
-                      <td style={tdCell}><b>{Math.max(0, p.score)}</b> <span style={{ color: "var(--c-text-tertiary)" }}>/{p.max}</span></td>
+                      <td style={tdCell}><b>{p.score}</b> <span style={{ color: "var(--c-text-tertiary)" }}>/{p.max}</span></td>
                       <td style={tdCell}>
                         <span style={{ display: "inline-flex", height: 6, width: 96, borderRadius: 999, overflow: "hidden", background: "var(--c-surface-muted, var(--c-bg))", verticalAlign: "middle" }}>
                           <span style={{ width: `${(p.correct / Math.max(1, p.total)) * 100}%`, background: "var(--c-success)" }} />
@@ -1090,7 +1090,7 @@ function JourneyCard({ mocks }) {
                 fontSize={i === n - 1 ? 12 : 11} fontWeight="600"
                 fill="var(--c-text-primary)" fontFamily="inherit"
               >
-                {Math.max(0, m.score)}
+                {m.score}
               </text>
             </g>
           ))}
@@ -1145,8 +1145,8 @@ function SparkRow({ row, danger }) {
         {lastPt && <circle cx={xOf(lastPt.i)} cy={yOf(lastPt.v)} r="3" fill={stroke} />}
       </svg>
       <span style={{ fontSize: 11.5, width: 96, textAlign: "right", flexShrink: 0, color: "var(--c-text-tertiary)" }}>
-        <b className="ds-display" style={{ fontSize: 14, color: "var(--c-text-primary)", fontWeight: 600 }}>{row.current != null ? Math.max(0, row.current) : "-"}</b>
-        {row.avg != null ? <> · avg {Math.max(0, row.avg)}</> : null}
+        <b className="ds-display" style={{ fontSize: 14, color: "var(--c-text-primary)", fontWeight: 600 }}>{row.current != null ? row.current : "-"}</b>
+        {row.avg != null ? <> · avg {row.avg}</> : null}
       </span>
     </div>
   );

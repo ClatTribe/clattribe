@@ -72,7 +72,7 @@ const ConceptAnalytics = ({ result }) => {
       const t = data?.top?.[0];
       if (t) {
         setTopper({
-          score: Math.max(0, t.scoreMarks),
+          score: t.scoreMarks,
           maxMarks: t.maxMarks,
           attempted: t.attempted,
           correct: t.correct,
@@ -233,7 +233,7 @@ const ConceptAnalytics = ({ result }) => {
             {testTitle}
           </h1>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 0, background: "var(--c-surface)", border: "1px solid var(--c-border-faint)", borderRadius: 16, overflow: "hidden" }}>
-            <Stat k="Score" v={Math.max(0, stats.totalScore)} u={`/ ${stats.maxScore}`} />
+            <Stat k="Score" v={stats.totalScore} u={`/ ${stats.maxScore}`} />
             <Stat k="Accuracy" v={stats.accuracy} u="%" />
             <Stat k="Rank" v={ats.atsRank != null && ats.atsRank !== "-" ? `#${ats.atsRank}` : "-"} u="" gold={ats.atsRank === 1} />
             <Stat k="Time taken" v={totalTimeMin || "-"} u={totalTimeMin ? "min" : ""} />
@@ -292,7 +292,7 @@ const ConceptAnalytics = ({ result }) => {
           <Card title="Your test vs. the topper" meta="Highest scorer on this exact concept test">
             <div style={{ border: "1px solid var(--c-border-faint)", borderRadius: 12, overflow: "hidden", fontSize: 13 }}>
               <CompareRow header />
-              <CompareRow name="You" you score={Math.max(0, stats.totalScore)} attempted={`${stats.attempted} / ${stats.totalQ}`} correct={stats.correctCount} time={totalTimeMin ? `${totalTimeMin} min` : "-"} />
+              <CompareRow name="You" you score={stats.totalScore} attempted={`${stats.attempted} / ${stats.totalQ}`} correct={stats.correctCount} time={totalTimeMin ? `${totalTimeMin} min` : "-"} />
               {topper && (
                 <CompareRow
                   name={topper.name ? `Topper · ${topper.name}` : "Topper"}
@@ -340,7 +340,7 @@ const ConceptAnalytics = ({ result }) => {
                 <td style={{ ...tdNum, color: "var(--c-success)" }}>{stats.correctCount}</td>
                 <td style={{ ...tdNum, color: "var(--c-danger)" }}>{stats.wrongCount}</td>
                 <td style={{ ...tdNum, color: "var(--c-text-tertiary)" }}>{stats.skippedCount}</td>
-                <td style={tdNum}>{Math.max(0, stats.totalScore)}</td>
+                <td style={tdNum}>{stats.totalScore}</td>
                 <td style={{ ...tdNum, color: "var(--c-danger)" }}>{stats.negativeScore > 0 ? `−${stats.negativeScore}` : 0}</td>
                 <td style={{ ...tdNum, color: "var(--c-text-tertiary)" }}>{stats.maxScore}</td>
               </tr>

@@ -431,7 +431,7 @@ const ResultPage = ({ result, questions: ssrQuestions }) => {
           <h1 style={{ fontSize: 42, fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1.05, margin: 0, color: "var(--c-text-primary)" }}>
             You scored{" "}
             <span className="ds-stat-value" style={{ fontFamily: "var(--font-accent)", fontStyle: "italic", fontWeight: 500, fontSize: 44 }}>
-              {Math.max(0, score)}
+              {score}
             </span>
           </h1>
           <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 12, fontSize: 13.5, color: "var(--c-text-secondary)", flexWrap: "wrap" }}>
@@ -449,7 +449,7 @@ const ResultPage = ({ result, questions: ssrQuestions }) => {
         <div style={{ display: "flex", gap: 14, marginBottom: 14, flexWrap: "wrap" }}>
           <StatCard
             label="Total score"
-            value={Math.max(0, score)}
+            value={score}
             suffix={`/ ${maxScore}`}
             sub={decrement > 0 ? `+${increment} correct · −${decrement} wrong` : `+${increment} correct · no negative marking`}
           />
