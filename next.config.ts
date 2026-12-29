@@ -50,6 +50,8 @@ const nextConfig: NextConfig = {
   async rewrites() {
     const portal = 'https://clatutor-portal.vercel.app';
     return [
+      // January posting calendar for CLATutor to review: a plain page in public/.
+      { source: '/content-calendar', destination: '/content-calendar/index.html' },
       { source: '/study-portal', destination: `${portal}/study-portal` },
       { source: '/study-portal/:path*', destination: `${portal}/study-portal/:path*` },
     ];
