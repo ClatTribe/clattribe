@@ -328,7 +328,7 @@ export default function Dashboard({ userData }) {
     if (!userData?.email) return;
     supabase
       .from("mock_plays")
-      .select("created_at, score")
+      .select("created_at, score, attempted, correct")
       .eq("user", userData.email)
       .then(({ data }) => setPlays(data || []));
     supabase
@@ -530,17 +530,19 @@ export default function Dashboard({ userData }) {
     )));
 
     // accuracy, last 5 completed tests with a report, trend vs previous 5
-    const withReport = [...(results || []), ...(conceptPlays || [])]
-      .filter((r) => Array.isArray(r.report) && r.report.length)
+    const withReport = [...(results || []), ...(conceptPlays || []), ...(plays || [])]
+      .filter((r) => (Array.isArray(r.report) && r.report.length) || Number(r.attempted) > 0)
       .sort((x, y) => new Date(y.created_at) - new Date(x.created_at));
     const acc = (rs) => {
       let c = 0, att = 0;
-      rs.forEach((r) =>
+      rs.forEach((r) => {
+        // mocks carry their own counts, concept tests carry one entry per question
+        if (!Array.isArray(r.report)) { c += Number(r.correct) || 0; att += Number(r.attempted) || 0; return; }
         r.report.forEach((it) => {
           if (it?.isCorrect === true) { c++; att++; }
           else if (it?.isCorrect === false) { att++; }
-        }),
-      );
+        });
+      });
       return att > 0 ? Math.round((c / att) * 100) : null;
     };
     const accNow = acc(withReport.slice(0, 5));
@@ -870,13 +872,13 @@ export default function Dashboard({ userData }) {
             {statusLine}
           </p>
         </div>
-        <div className="hidden sm:block text-right" style={{ flexShrink: 0 }}>
+        <div className="hidden sm:block text-left xl:text-right" style={{ flexShrink: 0 }}>
           <div className="ds-display" style={{ fontSize: 15, fontWeight: 500 }}>
             {dateLine}
           </div>
           {(dayN != null || examDays > 0) && (
             <div
-              className="flex items-center justify-end gap-2"
+              className="flex items-center justify-start xl:justify-end gap-2"
               style={{ fontSize: 11.5, color: "var(--c-text-tertiary)", marginTop: 6 }}
             >
               {dayN != null && (
@@ -1292,7 +1294,7 @@ export default function Dashboard({ userData }) {
       </div>
 
       {/* ── Continue tiles ───────────────────────────────────── */}
-      <div className="td-r4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6">
+      <div className={`td-r4 grid grid-cols-1 sm:grid-cols-2 ${cardBits?.resume ? "lg:grid-cols-4" : "lg:grid-cols-3"} gap-3.5 mb-6`}>
         <Tile
           tint="var(--c-brand-gold-tint)"
           color="var(--c-brand-gold)"

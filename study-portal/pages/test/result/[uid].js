@@ -1,4 +1,8 @@
 import { BASE } from "@/lib/brand";
+import HomeLogo from "@/components/HomeLogo";
+import NoWay from "@/components/NoWay";
+import { useOwnReport } from "@/lib/useOwnReport";
+import { useNMNContext } from "@/components/NMNContext";
 
 import React, { useState, useMemo, useEffect } from "react";
 import { tidyQuestion } from "@/lib/tidyQuestion";
@@ -45,6 +49,8 @@ const ResultPage = ({ result, questions: ssrQuestions }) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const { userDetails } = useNMNContext();
+  const mine = useOwnReport(result?.user, userDetails);
   const [activeExplanation, setActiveExplanation] = useState(undefined);
   const [activeVideo, setActiveVideo] = useState();
   const [activeFilter, setActiveFilter] = useState("all");
@@ -316,6 +322,9 @@ const ResultPage = ({ result, questions: ssrQuestions }) => {
   }, [result?.uid]);
 
   // All hooks above this line, safe to bail out now.
+  if (userDetails === null) return <NoWay title="Please sign in first" text="Your report opens as soon as you sign in." signedOut from={router.asPath} />;
+  if (mine === "no") return <NoWay title="This report belongs to another student" text="Reports are private to the student who took the test and the CLATutor team." />;
+  if (mine === "wait") return <div style={{ background: "var(--c-bg)", color: "var(--c-text-tertiary)", minHeight: "100vh", display: "flex", justifyContent: "center", alignItems: "center" }}>Loading...</div>;
   if (!result || !questions) {
     return (
       <div style={{ background: "var(--c-bg)", color: "var(--c-text-primary)", height: "100vh", display: "flex", justifyContent: "center", alignItems: "center", flexDirection: "column" }}>
@@ -404,7 +413,7 @@ const ResultPage = ({ result, questions: ssrQuestions }) => {
         {/* === TOP ACTION BAR === */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 32, flexWrap: "wrap", gap: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, fontWeight: 600, fontSize: 14 }}>
-            <img src={BASE + "/logo.png"} style={{ height: 32, width: "auto" }} />
+            <HomeLogo><img src={BASE + "/logo.png"} alt="CLATutor" style={{ height: 32, width: "auto" }} /></HomeLogo>
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
             <ThemeToggle inline />

@@ -90,6 +90,7 @@ function uuidSectionMap(tree) {
 function poolAccuracy(seqPlays) {
   let c = 0, t = 0;
   (seqPlays || []).forEach((p) => {
+    if (p?._mock) { t += Number(p.attempted) || 0; c += Number(p.correct) || 0; return; } // a mock carries its own counts
     (Array.isArray(p?.report) ? p.report : []).forEach((e) => {
       if (e && typeof e.isCorrect === "boolean") {
         t += 1;
@@ -206,14 +207,17 @@ export default function PerformanceUser() {
     .map((p) => ({ ...p, _acc: accuracyOfReport(p?.report) }))
     .filter((p) => p._acc != null)
     .sort((a, b) => String(a.created_at || "").localeCompare(String(b.created_at || "")));
-  const acc5 = poolAccuracy(allScored.slice(-5));
-  const accPrev5 = allScored.length >= 10 ? poolAccuracy(allScored.slice(-10, -5)) : null;
+  // the headline numbers count mocks too; the chapter numbers below come from concept tests
+  const mocksDone = (Array.isArray(mocks) ? mocks : []).filter((m) => Number(m?.attempted) > 0).map((m) => ({ ...m, _mock: true }));
+  const everyTest = [...allScored, ...mocksDone].sort((a, b) => String(a.created_at || "").localeCompare(String(b.created_at || "")));
+  const acc5 = poolAccuracy(everyTest.slice(-5));
+  const accPrev5 = everyTest.length >= 10 ? poolAccuracy(everyTest.slice(-10, -5)) : null;
   const acc5Diff = acc5 != null && accPrev5 != null ? acc5 - accPrev5 : null;
 
   const totalQ = (Array.isArray(plays) ? plays : []).reduce(
     (s, p) => s + (Array.isArray(p?.report) ? p.report.length : 0),
     0
-  );
+  ) + mocksDone.reduce((s, m) => s + Number(m.attempted), 0);
 
   const rows = chapterRows(chapterStats);
   const trusted = rows.filter((c) => Number(c.attempted || 0) >= 8 && c.acc != null);
@@ -368,19 +372,19 @@ export default function PerformanceUser() {
     {
       label: "Questions solved",
       value: totalQ ? String(totalQ) : "-",
-      cap: totalQ ? `across ${allScored.length} tests · ${mockSeq.length} mocks` : "take tests to unlock",
+      cap: totalQ ? `${allScored.length} concept ${allScored.length === 1 ? "test" : "tests"} · ${mockSeq.length} ${mockSeq.length === 1 ? "mock" : "mocks"}` : "take tests to unlock",
       capColor: "var(--c-text-tertiary)",
     },
     {
       label: "Strongest right now",
       value: best ? shortName(best.chapter) : "-",
-      cap: best ? `${best.acc}% · keep touching weekly` : "take tests to unlock",
+      cap: best ? `${best.acc}% · keep touching weekly` : "take concept tests to unlock",
       capColor: best ? "var(--c-success)" : "var(--c-text-tertiary)",
     },
     {
       label: "Bleeding marks in",
       value: worst ? shortName(worst.chapter) : "-",
-      cap: worst ? `${worst.acc}% · ${worst.tests} ${Number(worst.tests) === 1 ? "test" : "tests"} · fix this first` : "take tests to unlock",
+      cap: worst ? `${worst.acc}% · ${worst.tests} ${Number(worst.tests) === 1 ? "test" : "tests"} · fix this first` : "take concept tests to unlock",
       capColor: worst ? "var(--c-danger)" : "var(--c-text-tertiary)",
     },
   ];
@@ -413,16 +417,16 @@ export default function PerformanceUser() {
         {/* 3a · accuracy trend */}
         <div style={card}>
           <div className="ds-display" style={cardTitle}>Accuracy trend</div>
-          <div style={cardSub}>your last {Math.max(seq.length, 1)} concept tests, oldest to latest</div>
+          <div style={cardSub}>your {seq.length > 1 ? `last ${seq.length} ` : ""}concept tests, oldest to latest</div>
           {seq.length < 3 ? (
             <div style={emptyTxt}>
-              {plays === null ? "Reading your test history…" : "Three scored tests and your trend line appears here, the single most honest graph on this page."}
+              {plays === null ? "Reading your test history…" : "Three concept tests and your trend line appears here, the single most honest graph on this page."}
             </div>
           ) : (
             <>
               <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block", marginTop: 10 }} xmlns="http://www.w3.org/2000/svg">
                 {avg != null && (
-                  <line x1={padL} y1={py(avg)} x2={W - padR} y2={py(avg)} stroke="rgba(255,255,255,0.15)" strokeWidth="1.5" strokeDasharray="5 5" />
+                  <line x1={padL} y1={py(avg)} x2={W - padR} y2={py(avg)} stroke="var(--c-border-soft)" strokeWidth="1.5" strokeDasharray="5 5" />
                 )}
                 <polyline points={linePts} fill="none" stroke="var(--c-brand-gold)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
                 {seq.map((p, i) => (

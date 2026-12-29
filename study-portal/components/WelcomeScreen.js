@@ -1,4 +1,5 @@
 import { BASE } from "@/lib/brand";
+import HomeLogo from "@/components/HomeLogo";
 
 import Head from "next/head";
 import Link from "next/link";
@@ -102,6 +103,7 @@ export default function WelcomeScreen() {
           }}
         >
           {/* Logo */}
+          <HomeLogo style={{ display: "block", width: "fit-content", margin: "0 auto 30px" }}>
           <img
             src={BASE + "/logo.png"}
             alt="CLATutor"
@@ -110,9 +112,10 @@ export default function WelcomeScreen() {
               height: 72,
               width: "auto",
               display: "block",
-              margin: "0 auto 30px",
+              margin: 0,
             }}
           />
+          </HomeLogo>
 
           {/* Signed-in pill */}
           <span

@@ -1,4 +1,5 @@
 import { BASE } from "@/lib/brand";
+import HomeLogo from "@/components/HomeLogo";
 import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
 import styles from './Navbar.module.css';
@@ -212,7 +213,7 @@ const Navbar = ({ type, changePage, accordian, currentSlug }) => {
             >
               <path d="M15.707 4.293a1 1 0 0 1 0 1.414L9.414 12l6.293 6.293a1 1 0 0 1-1.414 1.414l-7-7a1 1 0 0 1 0-1.414l7-7a1 1 0 0 1 1.414 0Z" fill="currentColor"/>
             </svg>
-            <img src={BASE + "/logo.png"} width={150} className="flex object-cover" alt="CLATutor" />
+            <HomeLogo><img src={BASE + "/logo.png"} width={150} className="flex object-cover" alt="CLATutor" /></HomeLogo>
           </div>
 
           <Divider className="my-4" />

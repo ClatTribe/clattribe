@@ -1,4 +1,5 @@
 import { TAGLINE, BASE } from "@/lib/brand";
+import HomeLogo from "@/components/HomeLogo";
 
 import Head from "next/head";
 import Notifications from "@/components/Notification";
@@ -236,9 +237,9 @@ function Login() {
         </Modal>
 
         <div className={styles.brandSide}>
-          <a className={styles.brandLogo} href="https://clatutor.com/">
+          <HomeLogo className={styles.brandLogo}>
             <img src={BASE + "/logo-light.png"} alt="CLATutor" />
-          </a>
+          </HomeLogo>
           <div className={styles.brandCopy}>
             <div className={styles.brandEyebrow}>CLATutor Study Panel</div>
             <h2 className={styles.brandH}>
@@ -261,7 +262,7 @@ function Login() {
 
         <div className={styles.wrap}>
           <div className={`${styles.card} ${!isSignUp ? styles.cardCompact : ""}`}>
-            <img className={styles.logo} src={BASE + "/logo-light.png"} alt="CLATutor" />
+            <HomeLogo className="block w-fit mx-auto"><img className={styles.logo} src={BASE + "/logo-light.png"} alt="CLATutor" /></HomeLogo>
 
             <div className={styles.formArea + " " + (isChanging ? styles.formHidden : "")}>
               <div className={styles.eyebrow}>{isSignUp ? "Get started" : "Sign in"}</div>

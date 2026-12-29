@@ -1,3 +1,5 @@
+import { BASE } from "@/lib/brand";
+import NoWay from "@/components/NoWay";
 import { useNMNContext } from "@/components/NMNContext";
 import { CtoLocal } from "@/utils/DateUtil";
 import { serversupabase, supabase } from "@/utils/supabaseClient"
@@ -84,29 +86,10 @@ if(isLive == true && userDetails != undefined){
 
 
 
-if(userDetails == undefined){
-
-<Head>
-    <title>Please Login/Signup</title>
-    <meta name="description" content="Please login before you can access classes"/>
-
-</Head>
-    return <div className="w-full font-sans h-screen bg-gray-50 flex flex-col text-center items-center justify-center">
-
-<h2>Please login to access this class.</h2>
-<Spacer y={4}></Spacer>
-         <Button color="primary" size="sm" as={Link} href={'/login'}>Login / SignUp</Button>
-    </div>
-}
-
-    if(notFound == true){
-
-        return <div className="w-full h-screen flex flex-col bg-gray-50 justify-center items-center">
-
-<div>
-            <Button color="primary" size="sm">Go Back to Dashboard</Button></div>
-        </div>
-    }
+if (userDetails === undefined) return <div className="w-full h-screen flex items-center justify-center bg-gray-50">Loading...</div>
+if (!userDetails) return <NoWay title="Please sign in first" text="Your class opens as soon as you sign in." signedOut from={router.asPath} />
+if (notFound == true) return <NoWay title="We could not find this class" text="The class link may be old. Your current classes are in the study portal." />
+if (!isLive) return <NoWay title="This class is not open right now" text="A class opens at its start time. Your timetable and recordings are in the study portal, under Classes." />
 
     return <div className="w-full flex flex-col h-screen justify-center items-center bg-gray-50">
 <Head>
@@ -118,7 +101,7 @@ if(userDetails == undefined){
 <div className='flex flex-col w-full h-screen fixed left-0 top-0 justify-start  md:justify-center items-center p-0 md:p-8 bg-gray-50'>
 <div className='w-full max-w-[800px] mx-auto'>
     {isLive == false ? <>
-<div className='w-full h-auto overflow-hidden rounded-none md:rounded-xl shadow-md border-1 border-gray-300'><img className='w-full h-full object-cover' src={data?.batch_id?.image??'/defaultbatch.svg'}/></div>
+<div className='w-full h-auto overflow-hidden rounded-none md:rounded-xl shadow-md border-1 border-gray-300'><img className='w-full h-full object-cover' src={data?.batch_id?.image??(BASE + "/defaultbatch.svg")}/></div>
 <div className='w-full bg-white shadow-md rounded-xl p-2 my-2 text-center '>
 {/* <h3 className='text-xl font-semibold text-ds-gold'>Test Date :  {CtoLocal(data.start_time).date} {CtoLocal(data.start_time).monthName} {CtoLocal(data.start_time).year} </h3>
 <h3 className='text-xl font-semibold text-secondary'>Test Time : {CtoLocal(data.start_time).time} {CtoLocal(data.start_time).amPm} Onwards</h3> */}
