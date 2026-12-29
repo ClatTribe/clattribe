@@ -677,7 +677,7 @@ export default function MockResult({ result, loadError }) {
                     )}
                   </td>
                   <td style={stTd}>
-                    <span className="ds-display" style={{ fontSize: 15, color: "var(--c-text-primary)" }}>
+                    <span className="ds-display" style={{ fontSize: 15, color: "var(--c-text-primary)", whiteSpace: "nowrap" }}>
                       {p.score} <span style={{ fontSize: 11, color: "var(--c-text-tertiary)" }}>/ {p.max}</span>
                     </span>
                   </td>
@@ -692,7 +692,7 @@ export default function MockResult({ result, loadError }) {
               <tr>
                 <td style={{ ...stTf, textAlign: "left" }}>Total</td>
                 <td style={stTf}>
-                  <span className="ds-display" style={{ fontSize: 16 }}>
+                  <span className="ds-display" style={{ fontSize: 16, whiteSpace: "nowrap" }}>
                     {stats.totalScore} <span style={{ fontSize: 11, color: "var(--c-text-tertiary)" }}>/ {stats.maxScore}</span>
                   </span>
                 </td>
@@ -1201,7 +1201,7 @@ const pillGhost = {
 const pillPrimary = {
   ...pillGhost,
   background: "var(--c-brand-primary)",
-  color: "#fff",
+  color: "var(--c-text-on-brand)",
   border: "1px solid transparent",
 };
 

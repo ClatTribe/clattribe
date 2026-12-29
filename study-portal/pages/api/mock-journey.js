@@ -139,8 +139,8 @@ export default async function handler(req, res) {
       const scoresArr = rows.map((r) => r.s.total.score);
       const topperScore = scoresArr[0];
       const batchAvg = Math.round(
-        scoresArr.reduce((a, b) => a + b, 0) / scoresArr.length
-      );
+        (scoresArr.reduce((a, b) => a + b, 0) / scoresArr.length) * 10
+      ) / 10;
 
       const distMax = Math.max(1, myRow.s.total.maxMarks);
       const BUCKETS = 10;

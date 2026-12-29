@@ -638,7 +638,7 @@ export default function MockAnalytics({ result }) {
                     : null
                 }
               />
-              <HeroStat k="Batch avg" v={currentEntry?.batchAvg != null ? currentEntry.batchAvg : "-"} note={currentEntry?.batchAvg != null ? { text: total.score >= currentEntry.batchAvg ? `you're ${total.score - currentEntry.batchAvg} above` : `you're ${currentEntry.batchAvg - total.score} below`, tone: total.score >= currentEntry.batchAvg ? "up" : "dn" } : null} />
+              <HeroStat k="Batch avg" v={currentEntry?.batchAvg != null ? currentEntry.batchAvg : "-"} note={currentEntry?.batchAvg != null ? r1(total.score - currentEntry.batchAvg) === 0 ? { text: "same as average", tone: "up" } : { text: total.score >= currentEntry.batchAvg ? `you're ${r1(total.score - currentEntry.batchAvg)} above` : `you're ${r1(currentEntry.batchAvg - total.score)} below`, tone: total.score >= currentEntry.batchAvg ? "up" : "dn" } : null} />
               <HeroStat
                 k="Accuracy"
                 v={`${accuracy}%`}
@@ -726,7 +726,7 @@ export default function MockAnalytics({ result }) {
           <div style={{ marginTop: 30 }}>
             <div style={seclabel}>The marks ledger · every mark accounted for</div>
             <div style={{ display: "flex", height: 34, borderRadius: 10, overflow: "hidden", border: "1px solid var(--c-border-faint)" }}>
-              <LedgerSeg w={(ledger.banked / ledger.max) * 100} bg="var(--c-stat-grad)" fg="#0A0A0A" label={`${ledger.banked} banked`} />
+              <LedgerSeg w={(ledger.banked / ledger.max) * 100} bg="var(--c-stat-grad)" fg="var(--c-stat-ink)" label={`${ledger.banked} banked`} />
               <LedgerSeg w={(ledger.neg / ledger.max) * 100} bg="var(--c-danger)" fg="#fff" label={ledger.neg > 0 ? `−${ledger.neg}` : ""} />
               <LedgerSeg w={(ledger.wrongLeft / ledger.max) * 100} bg="var(--c-danger-soft, rgba(197,48,48,.25))" fg="var(--c-danger)" label={ledger.wrongLeft >= ledger.max * 0.06 ? `${ledger.wrongLeft} on wrongs` : ""} />
               <LedgerSeg w={(ledger.unopened / ledger.max) * 100} bg="var(--c-surface-muted, var(--c-bg))" fg="var(--c-text-tertiary)" label={ledger.unopened >= ledger.max * 0.08 ? `${ledger.unopened} unopened` : ""} />
@@ -811,7 +811,7 @@ export default function MockAnalytics({ result }) {
                   return (
                     <tr key={p.sec.id}>
                       <td style={tdCell}><b>{shortSectionName(p.title)}</b></td>
-                      <td style={tdCell}><b>{p.score}</b> <span style={{ color: "var(--c-text-tertiary)" }}>/{p.max}</span></td>
+                      <td style={{ ...tdCell, whiteSpace: "nowrap" }}><b>{p.score}</b> <span style={{ color: "var(--c-text-tertiary)" }}>/{p.max}</span></td>
                       <td style={tdCell}>
                         <span style={{ display: "inline-flex", height: 6, width: 96, borderRadius: 999, overflow: "hidden", background: "var(--c-surface-muted, var(--c-bg))", verticalAlign: "middle" }}>
                           <span style={{ width: `${(p.correct / Math.max(1, p.total)) * 100}%`, background: "var(--c-success)" }} />
@@ -1052,7 +1052,7 @@ function JourneyCard({ mocks }) {
 
   const gapNow = showTopper ? last.topperScore - last.score : null;
   const gapPrev = showTopper && prev ? prev.topperScore - prev.score : null;
-  const batchDiff = showBatch ? last.score - last.batchAvg : null;
+  const batchDiff = showBatch ? r1(last.score - last.batchAvg) : null;
 
   return (
     <div style={{ ...card, padding: "22px 26px", marginBottom: 14, position: "relative", overflow: "hidden" }}>
@@ -1240,6 +1240,7 @@ const card = {
 const capStyle = { fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "var(--c-brand-gold)", fontWeight: 600, marginBottom: 4 };
 const seclabel = { fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "var(--c-text-tertiary)", fontWeight: 600, margin: "0 2px 10px" };
 const tnote = { padding: "11px 18px", borderTop: "1px solid var(--c-border-faint)", background: "var(--c-surface-muted, var(--c-bg))", fontSize: 11.5, color: "var(--c-text-tertiary)", marginTop: "auto" };
+const r1 = (n) => Math.round(n * 10) / 10; // one decimal
 const tdCell = { padding: "10px 14px 10px 0", borderTop: "1px solid var(--c-border-faint)", verticalAlign: "middle" };
 const pillGhost = { height: 36, padding: "0 14px", borderRadius: 999, background: "transparent", color: "var(--c-text-secondary)", border: "1px solid var(--c-border-soft)", fontSize: 13, fontWeight: 500, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "inherit", whiteSpace: "nowrap", transition: "all 0.18s ease" };
 const pillPrimary = { ...pillGhost, background: "var(--c-brand-primary)", color: "var(--c-text-on-brand)", border: "1px solid transparent" };
