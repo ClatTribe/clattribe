@@ -10,6 +10,9 @@ module.exports = {
   // This folder is an app of its own inside the website's repository.
   turbopack: { root: __dirname },
   outputFileTracingRoot: __dirname,
+  // Pack the libraries into the build. Loaded as separate files on Vercel, HeroUI's
+  // date library fails to open and every server-built page answers 500.
+  bundlePagesRouterDependencies: true,
   basePath: basePath || undefined, // "/study-portal" on the website, empty on the portal's own address
   images: { unoptimized: true },
   poweredByHeader: false,
