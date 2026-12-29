@@ -1,0 +1,97 @@
+.main{
+    width: 100%;
+    height: 100%;
+    min-height: 100vh;
+    max-height: 100vh;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;justify-content: space-between;align-content: center;
+}
+
+.left{
+            flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    align-items: center;justify-content: center;align-content: center;
+}
+.bottom{
+    bottom: 5px;
+    font-size: 12px;
+}
+.logo{
+    position: absolute;
+    top: 20px;
+    left: 0;
+    width: 100%;
+
+    height: 80px;
+}
+.right{
+    flex: 1;
+        min-width: 0;
+    text-align: center;
+}
+
+/* .gamecontainer {
+    background: rgb(238, 237, 235);
+    
+}
+ */
+@media only screen and (max-width:968px) {
+    .left{
+        position: fixed;
+        left: 0;
+        bottom: 0;
+        flex-direction: row;
+        width: 100%;
+        z-index: 49;
+    }
+
+    .logo{
+        display: none;
+    }
+    
+}
+
+/* Dec 22 2026: long pages (DSB trainers) used to scroll the whole body past
+   the one-screen frame, so the cream background and the side menu ended after
+   one screen. Background now covers every scroll position; on laptops only the
+   content column scrolls and the side menu stays. */
+.main::before{
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: var(--c-bg);
+    z-index: -1;
+}
+@media only screen and (min-width:969px) {
+    .right{
+        height: 100vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+}
+
+/* Dec 23 2026: on phones and tablets the floating buttons (language, dark mode,
+   bell) used to sit on top of the text while scrolling. A solid strip now sits
+   behind them on every page and the content starts just below it. */
+.topbar{
+    display: none;
+}
+@media only screen and (max-width:968px) {
+    .topbar{
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 58px;
+        background: var(--c-bg);
+        border-bottom: 1px solid var(--c-border-faint);
+        z-index: 29;
+    }
+    .main .right{
+        padding-top: 24px;
+    }
+}
