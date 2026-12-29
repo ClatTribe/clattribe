@@ -22,6 +22,9 @@ const inp = {
 };
 const label = { fontSize: 12, fontWeight: 600, color: "var(--c-text-secondary)", marginBottom: 4, display: "block" };
 
+// Picture upload needs Cloudinary. Until it is set up, the photo is not asked for.
+const PHOTO_UPLOAD = !!(process.env.NEXT_PUBLIC_CLOUDINARY_KEY && process.env.NEXT_PUBLIC_CLOUDINARY_IMAGE_PRESET);
+
 export default function ProfileGate() {
   const [state, setState] = useState("checking"); // checking | hidden | open | year
   const [email, setEmail] = useState(null);
@@ -120,7 +123,7 @@ export default function ProfileGate() {
     if (!f.target_exams.length) missing.push("target exam");
     if (!f.category) missing.push("admission category");
     if (!f.dob) missing.push("date of birth");
-    if (!f.photo_url) missing.push("photograph");
+    if (PHOTO_UPLOAD && !f.photo_url) missing.push("photograph");
     if (missing.length) { toast.error("Please fill: " + missing.join(", ")); return; }
     setSaving(true);
     try {
@@ -317,6 +320,7 @@ export default function ProfileGate() {
               ))}
             </div>
           </div>
+          {PHOTO_UPLOAD && (
           <div style={{ gridColumn: "1 / -1" }}>
             <span style={label}>Your photograph (under 1.5 MB)</span>
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
@@ -336,6 +340,7 @@ export default function ProfileGate() {
               </label>
             </div>
           </div>
+          )}
         </div>
 
         <button type="button" onClick={save} disabled={saving || uploading} style={{

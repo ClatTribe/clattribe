@@ -31,8 +31,9 @@ export default function PrivacyPage() {
               question you give us in a form or in the chat. We also note the page you came from.
             </li>
             <li>
-              <strong>When you join the study portal:</strong> your name, email, phone number and city, and what you
-              do there, such as test answers, scores, progress and attendance. Passwords are stored in a
+              <strong>When you join the study portal:</strong> your name, email, phone number, city, date of birth,
+              gender, class, school, admission category, target exams and year, and your parent or guardian&apos;s
+              name and phone number. We also keep what you do there, such as test answers, scores, progress and attendance. Passwords are stored in a
               protected form that we cannot read.
             </li>
             <li>
