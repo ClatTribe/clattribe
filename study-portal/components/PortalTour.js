@@ -141,13 +141,23 @@ export default function PortalTour({
   useEffect(() => {
     if (!run) return undefined;
     setRect(null);
-    goTo(0);
+    // wait for a panel opened by the same press to take its place, then find the first step
+    const first = setTimeout(() => goTo(0), 150);
     const reposition = () => {
       if (elRef.current) setRect(elRef.current.getBoundingClientRect());
     };
     window.addEventListener("resize", reposition);
     window.addEventListener("scroll", reposition, true);
+    // the page can still grow after the step opened (late data, a new card): stay on the right box
+    const follow = setInterval(() => {
+      if (!elRef.current) return;
+      const n = elRef.current.getBoundingClientRect();
+      if (n.top > window.innerHeight - 60 || n.bottom < 60) elRef.current.scrollIntoView({ block: "center" });
+      setRect((r) => (r && (Math.abs(r.top - n.top) > 1 || Math.abs(r.left - n.left) > 1 || Math.abs(r.height - n.height) > 1 || Math.abs(r.width - n.width) > 1) ? n : r));
+    }, 300);
     return () => {
+      clearTimeout(first);
+      clearInterval(follow);
       window.removeEventListener("resize", reposition);
       window.removeEventListener("scroll", reposition, true);
       clearTimeout(timerRef.current);
@@ -186,9 +196,10 @@ export default function PortalTour({
   // ── coach card position ──
   const vw = typeof window !== "undefined" ? window.innerWidth : 1280;
   const vh = typeof window !== "undefined" ? window.innerHeight : 800;
-  const coachLeft =
-    rect.right + CARD_W + 20 < vw ? rect.right + 18 : Math.max(16, rect.left - (CARD_W + 20));
-  const coachTop = Math.min(Math.max(16, rect.top), vh - 280);
+  // beside the highlighted box when there is room, else under it, else over it; never on top of it if avoidable
+  const right = rect.right + CARD_W + 20 < vw, left = rect.left - (CARD_W + 20) >= 16, below = rect.bottom + 240 < vh;
+  const coachLeft = right ? rect.right + 18 : left ? rect.left - (CARD_W + 20) : Math.min(Math.max(16, rect.left), Math.max(16, vw - CARD_W - 16));
+  const coachTop = Math.max(16, Math.min(vh - 250, right || left ? Math.min(Math.max(16, rect.top), vh - 280) : below ? rect.bottom + 16 : rect.top >= 250 ? rect.top - 234 : vh - 250));
 
   return (
     <>

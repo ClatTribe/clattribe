@@ -2868,7 +2868,7 @@ export default function Concept({ role, group, onBack }) {
                                 addNewCategory(categoryData?.cattitle);
                               }}
                               color="primary"
-                              className="text-white"
+                              className=" "
                             >
                               Add Category{" "}
                               {loading == true ? (
@@ -2887,7 +2887,7 @@ export default function Concept({ role, group, onBack }) {
                           addNewGameCategory(categoryData);
                         }}
                         color="primary"
-                        className="text-white"
+                        className=" "
                       >
                         Add Game Category{" "}
                         {loading == true ? (

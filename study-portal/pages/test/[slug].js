@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import NoWay from "@/components/NoWay";
 import Flasher from "@/components/Flasher";
 import {
   Button,
@@ -591,6 +592,7 @@ const Game = () => {
     );
   }
 
+  if (userDetails === null) return <NoWay title="Please sign in first" text="Your test opens as soon as you sign in." signedOut from={router.asPath} />;
   if (userDetails == undefined || questions == undefined || loading) {
     return (
       <div className="flex flex-col justify-center align-middle items-center text-center sf h-[100vh] w-full">

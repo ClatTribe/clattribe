@@ -779,7 +779,7 @@ export default function MistakeVault({ userData }) {
               <span style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 3, background: "var(--c-stat-grad)" }} />
               <div style={{ display: "block", fontSize: 15, fontWeight: 700, marginBottom: 14, color: "var(--c-text-primary)" }}>⚡ How the vault works</div>
               {[
-                ["1", "Galti pakdi gayi.", "Every question you get wrong in any test lands here automatically. Nothing to add, nothing to maintain."],
+                ["1", t("Galti pakdi gayi.", "Your mistake is caught."), "Every question you get wrong in a concept test or a past paper lands here automatically. Nothing to add, nothing to maintain."],
                 ["2", "Beat it 3 times.", "Redo it correctly after 3 days, then 7, then 21. Three clean wins and it leaves the vault for good."],
                 ["3", "No cheating the gap.", "A wrong redo resets the ladder to day 3. Locked questions open only when due. The gap is what makes it stick."],
               ].map(([n, b, rest]) => (

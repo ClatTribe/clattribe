@@ -1,4 +1,7 @@
 import { BASE } from "@/lib/brand";
+import NoWay from "@/components/NoWay";
+import { useOwnReport } from "@/lib/useOwnReport";
+import HomeLogo from "@/components/HomeLogo";
 
 import React, { useEffect, useState, useMemo } from "react";
 import { loadPlayQuestions } from "@/lib/playQuestionsClient";
@@ -27,6 +30,7 @@ const ConceptAnalytics = ({ result }) => {
   const [top10Avg, setTop10Avg] = useState(null);
 
   const { userDetails, isRouting } = useNMNContext();
+  const mine = useOwnReport(result?.user, userDetails);
   const router = useRouter();
 
   useEffect(() => {
@@ -148,14 +152,10 @@ const ConceptAnalytics = ({ result }) => {
 
   function printPage() { window.print(); }
 
-  if (!userDetails) {
-    return (
-      <div style={{ background: "var(--c-bg)", color: "var(--c-text-primary)", minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
-        <p style={{ marginBottom: 16 }}>You cannot access this without logging in</p>
-        <Button as={Link} href={`/login?redirectTo=${router.asPath}`} target="_blank" color="primary">Login</Button>
-      </div>
-    );
-  }
+  if (userDetails === undefined) return <div style={{ background: "var(--c-bg)", color: "var(--c-text-tertiary)", minHeight: "100vh", display: "flex", justifyContent: "center", alignItems: "center" }}>Loading...</div>;
+  if (!userDetails) return <NoWay title="Please sign in first" text="Your report opens as soon as you sign in." signedOut from={router.asPath} />;
+  if (mine === "no") return <NoWay title="This report belongs to another student" text="Reports are private to the student who took the test and the CLATutor team." />;
+  if (mine === "wait") return <div style={{ background: "var(--c-bg)", color: "var(--c-text-tertiary)", minHeight: "100vh", display: "flex", justifyContent: "center", alignItems: "center" }}>Loading...</div>;
   if (!questions || !result || !stats) {
     return (
       <div style={{ background: "var(--c-bg)", color: "var(--c-text-primary)", minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
@@ -209,7 +209,7 @@ const ConceptAnalytics = ({ result }) => {
         {/* TOP BAR */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 28, flexWrap: "wrap", gap: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, fontWeight: 600, fontSize: 14 }}>
-            <img src={BASE + "/logo.png"} style={{ height: 32, width: "auto" }} />
+            <HomeLogo><img src={BASE + "/logo.png"} alt="CLATutor" style={{ height: 32, width: "auto" }} /></HomeLogo>
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
             <ThemeToggle inline />

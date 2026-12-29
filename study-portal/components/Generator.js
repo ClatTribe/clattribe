@@ -722,7 +722,7 @@ if(view == 3){
 
 })}
 <Spacer y={4}></Spacer>
-<Button className="flex flex-row text-white mr-auto" onPress={()=>{updateSchema(currentData)}} color="primary" size="sm" >Update Schema</Button>
+<Button className="flex flex-row mr-auto" onPress={()=>{updateSchema(currentData)}} color="primary" size="sm" >Update Schema</Button>
 <Spacer y={4}></Spacer>
 <Dropdown ><DropdownTrigger><Button color="secondary" size="sm" className="flex flex-row items-center mr-auto justify-center">
      Add New Item</Button>

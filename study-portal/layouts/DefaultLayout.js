@@ -1,4 +1,5 @@
 import { BASE } from "@/lib/brand";
+import HomeLogo from "@/components/HomeLogo";
 import { useEffect } from 'react';
 import Navbar from '@/components/Navbar';
 import styles from './DefaultLayout.module.css'
@@ -48,7 +49,9 @@ function DefaultLayout(props){
 
   return (
     <div className={styles.main} style={{ background: 'var(--c-bg)' }}>
-      <div className={styles.topbar} aria-hidden="true" />
+      <div className={styles.topbar}>
+        <HomeLogo className={styles.toplogo}><img src={BASE + "/logo.png"} alt="CLATutor" /></HomeLogo>
+      </div>
       <ThemeToggle />
       <LanguageToggle />
       <XPChip />
@@ -67,13 +70,13 @@ function DefaultLayout(props){
       <div
         className={
           'w-full max-w-[800px] shadow-lg h-full fixed right-0 top-0 translate-x-full opacity-0 transition-all duration-250 z-50 ' +
-          (sideBar == true ? ' !translate-x-0 !opacity-100' : '')
+          (sideBar == true ? ' !translate-x-0 !opacity-100' : ' invisible pointer-events-none')
         }
         style={{ background: 'var(--c-surface)' }}
       >
         <Button
           className='absolute top-1/2 rounded-r-none -left-8'
-          isIconOnly color="primary" size='sm'
+          isIconOnly color="primary" size='sm' aria-label="Close panel"
           onPress={() => { setSideBar(false); }}
         >
           <svg width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -94,20 +97,18 @@ function DefaultLayout(props){
       >
         {/* Collapse-mode logo (just the mark) vs expanded logo (full wordmark) */}
         {sidebarCollapsed ? (
-          <div
-            className={styles.logo + " flex items-center justify-center"}
-            style={{ width: '100%', height: 80, position: 'absolute', top: 20, left: 0 }}
-          >
+          <HomeLogo className={styles.logo + " flex items-center justify-center"}>
             <img src={BASE + "/mark.png"} width={44} height={44} alt="CLATutor" style={{ objectFit: 'contain' }} />
-          </div>
+          </HomeLogo>
         ) : (
+          <HomeLogo className={styles.logo}>
           <img
-            className={styles.logo + " px-6"}
-            width={300}
+            className="px-6 w-full h-full"
             src={BASE + "/logo.png"}
             alt="CLATutor"
             style={{ filter: 'drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)' }}
           />
+          </HomeLogo>
         )}
 
         {/* Toggle button, hangs off the right edge of the sidebar */}

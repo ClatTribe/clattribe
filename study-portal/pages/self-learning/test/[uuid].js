@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import NoWay from "@/components/NoWay";
 import Flasher from '@/components/Flasher';
 import { Button, ScrollShadow, Spacer } from '@heroui/react';
 import { serversupabase, supabase } from '@/utils/supabaseClient';
@@ -224,18 +225,13 @@ const calculateIntervalDelta = (report, questions, d, i) => {
     return currentInterval - previousInterval;
   }
 };
-if(status == false) 
-{
-return <div className='flex flex-col items-center justify-center text-sm h-screen w-full'>Not Allowed to access in demo mode
-<Button size='sm' className='bg-gradient-purple text-white mt-3' onPress={()=>{router.back()}}>Go Back</Button>
-</div>
-
-}
+if (userDetails && status == false) return <NoWay title="This test is for enrolled students" text="Your account is in demo mode. Enrol in a course to open it." />
 if(unsaved){
 return <div className='flex flex-col items-center justify-center text-sm h-screen w-full'>Could not submit. Your answers are still here. Check your internet and try again.
 <Button size='sm' color='primary' className='mt-3' onPress={()=>{setUnsaved(false); submitScore(report)}}>Submit again</Button>
 </div>
 }
+if (userDetails === null) return <NoWay title="Please sign in first" text="Your test opens as soon as you sign in." signedOut from={router.asPath} />
 if(userDetails == undefined || questions == undefined ){
     return <div className='flex flex-col justify-center align-middle items-center text-center sf h-[100vh] w-full'>Loading...</div>
 }
@@ -630,6 +626,7 @@ export async function getServerSideProps(context){
 
     
 
+    if (error || !data?.length) return { notFound: true };
     return {props:{test_data:data[0]}}
 }
 

@@ -4,6 +4,8 @@
 // Answers are kept in this browser until submission; marking is done on
 // the server (/api/repair), which sends solutions only after that.
 // ============================================================
+import { BASE } from "@/lib/brand";
+import HomeLogo from "@/components/HomeLogo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
@@ -186,7 +188,7 @@ export default function RepairPage() {
       )}
       <div className="rq-in" onClick={onPic}>
         <div className="rq-head">
-          {live ? <b className="ds-display" style={{ fontSize: 17 }}>Repair test</b> : <Link href={back}>Back to report</Link>}
+          {live ? <b className="ds-display" style={{ fontSize: 17 }}>Repair test</b> : <span style={{ display: "inline-flex", alignItems: "center", gap: 16 }}><HomeLogo><img src={BASE + "/logo.png"} alt="CLATutor" style={{ height: 28, width: "auto" }} /></HomeLogo><Link href={back}>Back to report</Link></span>}
           {live ? <span role="timer" className={`rq-time ${left != null && left <= 60 ? "low" : ""}`}>{clock(left || 0)}</span> : <ThemeToggle inline />}
         </div>
         {err && <div role="alert" className="rq-ask" style={{ marginTop: 0, marginBottom: 18, borderColor: "var(--c-danger)", background: "var(--c-danger-soft)" }}>{err}</div>}

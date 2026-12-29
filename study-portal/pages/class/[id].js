@@ -1,4 +1,5 @@
 import { BASE } from "@/lib/brand";
+import HomeLogo from "@/components/HomeLogo";
 import { serversupabase, supabase } from "@/utils/supabaseClient";
 import { Divider, Spinner } from "@heroui/react";
 import { useRouter } from "next/router";
@@ -83,7 +84,7 @@ const renderCount = ({ days,hours, minutes, seconds, completed }) => {
 
         <div className="w-full max-w-[800px] bg-white shadow-sm h-auto mx-auto min-h-[30vh] rounded-md flex flex-col justify-center items-center align-middle">
 
-<img src={BASE + "/logo.png"} width={120} className="mx-auto my-5"/>
+<HomeLogo className="block w-fit mx-auto my-5"><img src={BASE + "/logo.png"} width={120} alt="CLATutor"/></HomeLogo>
 <div className="flex-1 flex flex-col items-center align-middle justify-center">
 
 {data == null || data == undefined || data?.is_expired == false ? 

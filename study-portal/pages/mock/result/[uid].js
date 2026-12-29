@@ -1,4 +1,7 @@
 import { BASE } from "@/lib/brand";
+import NoWay from "@/components/NoWay";
+import { useOwnReport } from "@/lib/useOwnReport";
+import HomeLogo from "@/components/HomeLogo";
 
 import ResultHeld from "@/components/ResultHeld";
 import Loader from "@/components/Loader";
@@ -59,6 +62,7 @@ export default function MockResult({ result, loadError }) {
 
   const router = useRouter();
   const { userDetails, isRouting, setCTXSlug } = useNMNContext();
+  const mine = useOwnReport(result?.user, userDetails);
 
   async function loadViaApi() {
     try {
@@ -534,16 +538,10 @@ export default function MockResult({ result, loadError }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stats, result, questions, prevPlays, playTimes]);
 
-  if (userDetails == undefined) {
-    return (
-      <div className="w-full h-screen flex flex-col justify-center items-center" style={{ background: "var(--c-bg)", color: "var(--c-text-primary)" }}>
-        <p style={{ marginBottom: 16 }}>You cannot access this without logging in</p>
-        <Button as={Link} href={`/login?redirectTo=${router.asPath}`} target="_blank" color="primary">
-          Login
-        </Button>
-      </div>
-    );
-  }
+  if (userDetails === undefined) return <div style={{ background: "var(--c-bg)", color: "var(--c-text-tertiary)", minHeight: "100vh", display: "flex", justifyContent: "center", alignItems: "center" }}>Loading...</div>;
+  if (!userDetails) return <NoWay title="Please sign in first" text="Your report opens as soon as you sign in." signedOut from={router.asPath} />;
+  if (!loadError && mine === "no") return <NoWay title="This report belongs to another student" text="Reports are private to the student who took the test and the CLATutor team." />;
+  if (!loadError && mine === "wait") return <div style={{ background: "var(--c-bg)", color: "var(--c-text-tertiary)", minHeight: "100vh", display: "flex", justifyContent: "center", alignItems: "center" }}>Loading...</div>;
   if (loadError) {
     return (
       <div className="flex flex-col justify-center items-center text-center h-screen w-full" style={{ background: "var(--c-bg)", color: "var(--c-text-primary)", padding: 24 }}>
@@ -593,7 +591,7 @@ export default function MockResult({ result, loadError }) {
         {/* === TOP ACTION BAR === */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 32, flexWrap: "wrap", gap: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, fontWeight: 600, fontSize: 14 }}>
-            <img src={BASE + "/logo.png"} style={{ height: 32, width: "auto" }} />
+            <HomeLogo><img src={BASE + "/logo.png"} alt="CLATutor" style={{ height: 32, width: "auto" }} /></HomeLogo>
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
             <ThemeToggle inline />

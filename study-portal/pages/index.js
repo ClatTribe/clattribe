@@ -1,4 +1,5 @@
 import { BASE } from "@/lib/brand";
+import HomeLogo from "@/components/HomeLogo";
 import Head from "next/head";
 import styles from "@/styles/Home.module.css";
 import DefaultLayout from "@/layouts/DefaultLayout";
@@ -1394,7 +1395,7 @@ export default function Home(props) {
          
         ></div>
         <div className="w-full max-w-[600px] bg-white shadow-md rounded-3xl p-6 z-10  ">
-          <img src={BASE + "/logo.png"} width={250} className="mx-auto my-2" />
+          <HomeLogo className="block w-fit mx-auto my-2"><img src={BASE + "/logo.png"} width={250} alt="CLATutor" /></HomeLogo>
           <h1 className="text-sm p-2 border-1 bg-yellow-100 rounded-md font-bold text-yellow-600 my-3 text-center">
             Please update these important details before you continue using our
             panel.
@@ -1995,7 +1996,7 @@ export default function Home(props) {
                 </DropdownMenu>
               </Dropdown>
 
-              <div className=" sf h-full w-full rounded-xl relative p-2 md:p-5" style={{ background: "var(--c-bg)" }}>
+              <div className="portal-panel sf h-full w-full rounded-xl relative p-2 md:p-5" style={{ background: "var(--c-bg)" }}>
                 {slug == "configurator" && <ConfigManager></ConfigManager>}
                 {slug == "mindmap" || slug == "mindmap2" ? (
                   <div className="h-full w-full overflow-y-auto overflow-x-hidden flex flex-col-reverse md:flex-row">

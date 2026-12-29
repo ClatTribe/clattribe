@@ -10,7 +10,7 @@ module.exports = {
   PHONE: "+" + WHATSAPP,
   WHATSAPP_URL: "https://wa.me/" + WHATSAPP,
   EMAIL: "hello@clatutor.com",
-  HOME_URL: "https://clatutor.com/",
+  HOME_URL: "/", // the website's home page, on the same address, outside this portal
   COURSES_URL: "https://clatutor.com/courses-online.html",
   LOGO: BASE + "/logo.png",
   MARK: BASE + "/mark.png",

@@ -48,10 +48,6 @@ export default function UserManager(props) {
 
   const EMAIL_PAGE_SIZE = 50;
 
-  function onComplete(e) {
-    getCourses();
-    getEnrollments(e?.email, false);
-  }
   const updateStateFromArray = (array, offset = 0) => {
     const updatedState = array.map((value, index) => ({
       id: offset + index,
@@ -96,7 +92,7 @@ export default function UserManager(props) {
     }
     setLoadingEmails(false);
   }
-  const { userCourses, setUserCourses, userDetails, payments } =
+  const { userDetails, payments } =
     useNMNContext();
 
   const userData = userDetails;
@@ -115,12 +111,17 @@ export default function UserManager(props) {
         }
       },
       createCoupon: async (a) => {
-        if (!a.code || a?.code.length < 16) {
-          toast.error("Please enter valid coupon code");
+        if (!a?.code || a.code.length < 16) {
+          toast.error("Please enter a 16 letter coupon code, or press Generate Random Code");
           return null;
         }
         if (!a.course) {
           toast.error("Please select a course");
+          return null;
+        }
+
+        if (type == 0 && !/^\S+@\S+\.\S+$/.test(String(a.email || "").trim())) {
+          toast.error("Please enter the student's email, or choose Any User");
           return null;
         }
 
@@ -135,12 +136,13 @@ export default function UserManager(props) {
             coupon_code: a.code,
 
             course_id: a.course,
-            user: type == 1 ? "" : a.email,
+            user: type == 1 ? "" : a.email.trim().toLowerCase(),
             expiry: a.expiry,
           })
           .select();
 
         if (data) {
+          toast.success("Coupon added");
           couponUtility().getCoupons();
         }
         if (error) {
@@ -160,16 +162,17 @@ export default function UserManager(props) {
         const { error } = await supabase.from("coupons").delete().eq("id", a);
         if (!error) {
           toast.success("Successfully Deleted Coupon Code");
+          couponUtility().getCoupons();
         }
         if (error) {
-          toast.success("Unable to Coupon Code");
+          toast.error("Unable to delete the coupon code");
         }
       },
     };
   }
 
   useEffect(() => {
-    couponUtility().getCoupons(), getEnrollments(), getCourses();
+    couponUtility().getCoupons(), getCourses();
 
     if (userModal) {
       setEmails([]);
@@ -197,8 +200,7 @@ export default function UserManager(props) {
     if (!error) {
       toast.success("Deleted Enrolled Course");
       setDialog(false);
-      setEnrolledCourses();
-      onComplete(enrollmentData);
+      getEnrollments(selectedEmails?.[0]);
     }
     if (error) {
       toast.error("Unable to delete Enrolled Course");
@@ -226,15 +228,20 @@ export default function UserManager(props) {
     const { data, error } = await query;
     if (data && data.length > 0) {
       setEnrolledCourses(data);
-
-      setUserCourses(data);
     } else {
       setEnrolledCourses([]);
-      setUserCourses([]);
     }
   }
 
   async function AddCoursetoUser(a, b) {
+    if (!selectedEmails?.length) {
+      toast.error("Please press Select Users and choose at least one student first");
+      return;
+    }
+    if (!b?.course) {
+      toast.error("Please select a course");
+      return;
+    }
     const selected = selectedEmails.map((i, d) => {
       return {
         addedby: a?.email || "",
@@ -248,14 +255,15 @@ export default function UserManager(props) {
       .insert(selected)
       .select();
     if (data) {
-      onComplete(b);
-      toast.success(`Added Course to Selecter Users`);
+      getCourses();
+      getEnrollments(selectedEmails[0]);
+      toast.success(selected.length === 1 ? "Course added to the student" : `Course added to ${selected.length} students`);
     } else if (error) {
       if (error?.code == 23505) {
         toast.error(
           "This course has already been added to this user's account."
         );
-      }
+      } else toast.error("Could not add the course. Please try again.");
     }
   }
 
@@ -294,6 +302,8 @@ export default function UserManager(props) {
                 value={selectedEmails}
                 onValueChange={(e) => {
                   setSelectedEmails(e);
+                  if (e?.length) getEnrollments(e[0]);
+                  else setEnrolledCourses();
                 }}
               >
                 {emails && (
@@ -469,7 +479,7 @@ export default function UserManager(props) {
             <Divider className="my-4"></Divider>
             <div className="flex flex-col w-full mb-3">
               <h2 className="w-full text-xl font-bold text-left">
-                Courses Enrolled :
+                Courses Enrolled{selectedEmails?.length ? ` for ${selectedEmails[0]}` : ""}:
               </h2>
               {enrolledCourses != undefined &&
                 enrolledCourses.map((i, d) => {
@@ -484,14 +494,14 @@ export default function UserManager(props) {
                         shouldCloseOnInteractOutside={() => {
                           setDialog(false);
                         }}
-                        isOpen={dialog}
+                        isOpen={dialog === i.id}
                       >
                         <PopoverTrigger>
                           <Button
                             size="sm"
                             color="danger"
                             onPress={() => {
-                              setDialog(true);
+                              setDialog(i.id);
                             }}
                           >
                             Delete
@@ -501,7 +511,7 @@ export default function UserManager(props) {
                         <PopoverContent className="max-w-[300px] text-xs p-4">
                           <h2>
                             Are you sure you want to delete this course from{" "}
-                            {enrollmentData?.email || ""}
+                            {selectedEmails?.[0] || "this student"}
                           </h2>
                           <div className="w-full justify-start flex flex-row my-2">
                             <Button
@@ -530,8 +540,8 @@ export default function UserManager(props) {
                     </div>
                   );
                 })}
-              {enrolledCourses == undefined ? (
-                <div>No Courses Enrolled</div>
+              {!enrolledCourses?.length ? (
+                <div>{selectedEmails?.length ? "No courses yet" : "Select a student to see their courses"}</div>
               ) : (
                 ""
               )}
@@ -577,33 +587,23 @@ export default function UserManager(props) {
                   Generate Random Code
                 </Button>
               }
-              value={couponData?.code}
+              value={couponData?.code || ""}
               onChange={(e) => {
                 setCouponData((res) => ({ ...res, code: e.target.value }));
               }}
             ></Input>
             <div className="w-full flex flex-row">
-              {emails != undefined && type == 0 ? (
-                <Select
-                  classNames="my-2"
-                  items={emails || []}
-                  label="Select User Email"
-                  fullWidth
-                  placeholder="....Select Email"
+              {type == 0 ? (
+                <Input
+                  type="email"
+                  label="Student's email"
+                  placeholder="student@example.com"
                   className="max-w-md font-sans my-2"
+                  value={couponData?.email || ""}
                   onChange={(e) => {
                     setCouponData((res) => ({ ...res, email: e.target.value }));
                   }}
-                >
-                  {(emailz) => (
-                    <SelectItem
-                      className="font-sans font-bold"
-                      key={emailz.value}
-                    >
-                      {emailz.value}
-                    </SelectItem>
-                  )}
-                </Select>
+                />
               ) : (
                 ""
               )}
@@ -637,7 +637,7 @@ export default function UserManager(props) {
                 couponUtility().createCoupon(couponData);
               }}
               color="primary"
-              className="text-white my-2"
+              className=" my-2"
             >
               Add Coupon
             </Button>
@@ -666,7 +666,7 @@ export default function UserManager(props) {
                         {i?.user || "Anyone can use"}
                       </p>
                       <p className="text-xs text-center flex-1">
-                        {i.course_id.title}
+                        {i.course_id?.title}
                       </p>
                       <p className="text-xs text-center flex-1">
                         {CtoLocal(i.expiry).dayName} {CtoLocal(i.expiry).date}{" "}
