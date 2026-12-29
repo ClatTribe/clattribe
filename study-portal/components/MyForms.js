@@ -76,9 +76,9 @@ export default function MyForms() {
   }, [forms, tab]);
 
   const counts = useMemo(() => {
-    const main = (forms || []).filter((f) => f.tier === "main");
+    // every form on the page counts, whichever tab it sits on
     const c = { filled: 0, applying: 0, not_applying: 0, open: 0 };
-    main.forEach((f) => {
+    (forms || []).forEach((f) => {
       const s = mine[f.key]?.status;
       if (s) c[s]++;
       if (/open now/i.test(f.status) && !passed(f) && !s) c.open++;
@@ -92,6 +92,7 @@ export default function MyForms() {
     if (status == null) delete next[key];
     else next[key] = { ...(prev || {}), status, ...extra };
     setMine(next);
+    setError("");
     try {
       const headers = { ...(await getAuthHeaders()), "Content-Type": "application/json" };
       const r = await timed(fetch("/api/myForms", { method: "POST", headers, body: JSON.stringify({ form_key: key, status, ...extra }) }), 15000);
@@ -115,7 +116,7 @@ export default function MyForms() {
         {synced && <span style={{ color: "var(--c-text-tertiary)" }}> Last checked {new Date(synced).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}.</span>}
       </p>
 
-      <div style={{ margin: "16px 0 6px", fontSize: 12, color: "var(--c-text-tertiary)", fontWeight: 600 }}>Your main forms</div>
+      <div style={{ margin: "16px 0 6px", fontSize: 12, color: "var(--c-text-tertiary)", fontWeight: 600 }}>All your forms, on every tab</div>
       <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", marginBottom: 16 }}>
         {[
           ["Filled", counts.filled, "#1f8a57"],
