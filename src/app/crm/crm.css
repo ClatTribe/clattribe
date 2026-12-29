@@ -2385,7 +2385,7 @@ html.dark .crm .icon-action.wa {
 }
 
 /* ═══════════════ CLATutor additions ═══════════════ */
-.crm .brand { display: flex; align-items: center; gap: 10px; color: var(--text); }
+.crm .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
 .crm .brand svg { width: 38px; height: 38px; flex-shrink: 0; }
 .crm .brand-name { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
 .crm .brand-tag { font-size: 11px; color: var(--text-tertiary); margin-top: 3px; }

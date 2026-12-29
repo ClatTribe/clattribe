@@ -113,10 +113,10 @@ export function buildEmail(lead: FollowUpLead, step: number, now = Date.now(), f
         ...(about ? [p(about.line)] : []),
         p(stageLine),
         ...(stage === "retake" && examsOpen ? [p(`If you want a law seat this year, some other law schools are still taking applications. [See which exams are open](${page("/air1")}).`)] : []),
-        p("While you wait, these are free and need no sign-up:"),
+        p("While you wait, try these:"),
         list([
           `[Five practice questions](${page("/practice")}), one from each section, with every option explained`,
-          `[The study portal](${page("/portal")}), with a plan for each day`,
+          `[The study portal](${page("/study-portal")}), with mocks and daily practice. Sign in with Google`,
           `[The GK capsule](${page("/gk-capsule")}), with new stories and a CLAT passage every day`,
         ]),
         ...(centre ? [p(`You asked about our ${centre.name} centre. [Open the map](${centre.map}).`)] : []),
@@ -199,7 +199,7 @@ export function buildEmail(lead: FollowUpLead, step: number, now = Date.now(), f
       blocks: [
         hello,
         list([
-          `[Study portal](${page("/portal")}): a daily plan, timed practice and flashcards`,
+          `[Study portal](${page("/study-portal")}): mocks and daily practice. Sign in with Google`,
           `[Command centre](${page("/air1")}): rank predictor, form dates, study plan and past papers`,
           `[GK capsule](${page("/gk-capsule")}): current affairs with the law behind each story`,
           `[Practice](${page("/practice")}): five questions with every option explained`,
@@ -297,7 +297,7 @@ export function buildEmail(lead: FollowUpLead, step: number, now = Date.now(), f
         hello,
         p("We don't want to crowd your inbox, so this series ends here. Keep this one for the links:"),
         list([
-          `[Study portal](${page("/portal")}) for daily practice`,
+          `[Study portal](${page("/study-portal")}) for daily practice`,
           `[Command centre](${page("/air1")}) for ranks, forms and dates`,
           `[Courses and fees](${page("/courses")})`,
           `[Our YouTube channel](${site.youtube})`,

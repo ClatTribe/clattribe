@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { NavLink } from "./nav";
+import SiteLink from "./SiteLink";
 
 export default function Header({ links }: { links: NavLink[] }) {
   const pathname = usePathname();
@@ -36,9 +37,9 @@ export default function Header({ links }: { links: NavLink[] }) {
         </button>
         <nav id="ct-nav" className="ct-nav" aria-label="Main" onClick={() => setOpen(false)}>
           {links.map((l) => (
-            <Link key={l.href} href={l.href} aria-current={pathname === l.href ? "page" : undefined}>
+            <SiteLink key={l.href} href={l.href} aria-current={pathname === l.href ? "page" : undefined}>
               {l.short ? <><span className="ct-nav-short">{l.short}</span><span className="ct-nav-full">{l.label}</span></> : l.label}
-            </Link>
+            </SiteLink>
           ))}
           <Link href="/counselling" className="ct-button ct-button-small">Book free counselling</Link>
         </nav>

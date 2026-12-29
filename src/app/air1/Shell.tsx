@@ -99,7 +99,7 @@ export default function Shell<T extends string>({ product, state, mentorText, te
 
       <footer className="a-foot a-dark"><div>
         {foot}
-        <Image className="a-logo" src="/brand/clatutor-logo-on-black.svg" width={1609} height={513} alt="" unoptimized />
+        <Link href="/" style={{ justifySelf: "start" }}><Image className="a-logo" src="/brand/clatutor-logo-on-black.svg" width={1609} height={513} alt="CLATutor home" unoptimized /></Link>
         <p>CLATutor, Bengaluru. <a href="https://clatutor.com/">clatutor.com</a></p>
       </div></footer>
     </MotionConfig>
