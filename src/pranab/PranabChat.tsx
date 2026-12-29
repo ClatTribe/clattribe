@@ -1,9 +1,9 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { site, whatsappLink } from "@/site/data";
 import { isUnder } from "@/site/routes";
+import SiteLink from "@/site/SiteLink";
 import CallbackForm from "./CallbackForm";
 import { ASK_NAME, type ChatLine } from "./lead";
 import { hasSavedLead, LEAD_SAVED, markSaved, OPEN_PRANAB, saveLead, visitDetails } from "./save";
@@ -31,7 +31,7 @@ function rich(text: string): ReactNode[] {
     parts.push(clean.slice(from, m.index));
     const href = m[2] ?? m[3];
     if (m[4]) parts.push(<strong key={m.index}>{m[4]}</strong>);
-    else if (href.startsWith("/") && !href.startsWith("//")) parts.push(<Link key={m.index} href={href}>{m[1]}</Link>);
+    else if (href.startsWith("/") && !href.startsWith("//")) parts.push(<SiteLink key={m.index} href={href}>{m[1]}</SiteLink>);
     else parts.push(<a key={m.index} href={href} target="_blank" rel="noopener noreferrer">{m[1] ?? href.replace(/^https:\/\/(www\.)?|\/$/g, "")}</a>);
     from = m.index + m[0].length;
   }

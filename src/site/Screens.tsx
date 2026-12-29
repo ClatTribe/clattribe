@@ -1,7 +1,8 @@
 "use client";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import Link from "next/link";
 import { useRef } from "react";
+import { STUDY_PORTAL } from "./routes";
+import SiteLink from "./SiteLink";
 
 function Screen({ image, title, text, href, side }: { image: string; title: string; text: string; href: string; side: 1 | -1 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -21,7 +22,7 @@ function Screen({ image, title, text, href, side }: { image: string; title: stri
       <div className="ct-screen-text">
         <h3>{title}</h3>
         <p>{text}</p>
-        <Link href={href} className="ct-button ct-button-line">Open it</Link>
+        <SiteLink href={href} className="ct-button ct-button-line">Open it</SiteLink>
       </div>
     </div>
   );
@@ -31,13 +32,13 @@ function Screen({ image, title, text, href, side }: { image: string; title: stri
 export default function Screens({ live }: { live: string[] }) {
   return (
     <div className="ct-screens">
-      {live.includes("/portal") && (
+      {live.includes(STUDY_PORTAL) && (
         <Screen
           side={1}
           image="/screens/portal.webp"
-          title="A study portal that sets the day’s work"
-          text="Lessons, tests, flashcards and current affairs, in the order that helps your weakest section first."
-          href="/portal"
+          title="A study portal with classes, tests and mocks"
+          text="Watch recorded classes, take full CLAT mocks, and see where your marks went after every test."
+          href={STUDY_PORTAL}
         />
       )}
       {live.includes("/gk-capsule") && (
