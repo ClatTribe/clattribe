@@ -461,3 +461,12 @@
   .ct *, .ct *::before, .ct *::after { transition: none !important; animation: none !important; }
   .ct .ct-reveal { opacity: 1 !important; transform: none !important; }
 }
+
+/* Privacy policy */
+.ct-policy { max-width: 46rem; margin-inline: auto; }
+.ct-policy h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+.ct-policy h2:not(:first-child) { margin-top: 3rem; }
+.ct-policy p, .ct-policy ul { margin-top: 1rem; }
+.ct-policy ul { padding-left: 1.25rem; list-style: disc; }
+.ct-policy li + li { margin-top: .75rem; }
+.ct-policy a { text-decoration: underline; text-underline-offset: .2em; }

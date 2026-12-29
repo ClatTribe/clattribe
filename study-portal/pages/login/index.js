@@ -61,6 +61,11 @@ function Login() {
     return () => { authListener?.subscription?.unsubscribe(); };
   }, []);
 
+  function signUpErrorMessage(error) {
+    if (error.code === "user_already_exists" || error.code === "email_exists") return "An account with this email already exists";
+    return error.message || "We could not create your account. Please try again.";
+  }
+
   async function handleSignUp() {
     if (!formData) { toast.error("Please fill in the form"); return null; }
     if (!formData.fullname) { toast.error("Please enter your full name"); return null; }
@@ -77,7 +82,11 @@ function Login() {
       options: { data: { full_name: formData.fullname, city: formData.city, phone: formData.phone, role: "user" } },
     });
 
-    if (data) {
+    // Supabase returns a data object even when sign-up fails, so check error first.
+    if (error) {
+      setLoading(false); toast.remove(r);
+      toast.error(signUpErrorMessage(error));
+    } else if (data) {
       if (data?.user?.email_confirmed_at != undefined) {
         toast.success("Account created. You can sign in now.");
         setLoading(false); toast.remove(r); setIsSignUp(false);
@@ -86,10 +95,7 @@ function Login() {
       setLoading(false); toast.remove(r);
       toast.success("Confirmation email sent, check your inbox.");
       setIsSignUp(false);
-    } else if (error) {
-      setLoading(false); toast.remove(r);
-      toast.error(error.status == 400 ? "An account with this email already exists" : error.message);
-    } else { setLoading(false); }
+    } else { setLoading(false); toast.remove(r); }
   }
 
   async function handleSignIn() {
@@ -112,7 +118,9 @@ function Login() {
       toast.success("Welcome back.");
       setLoading(false);
     } else if (error) {
-      toast.error("Incorrect email or password. If you recently joined, use Forgot Password to set yours.");
+      toast.error(error.code === "email_not_confirmed"
+        ? "Your email is not confirmed yet. Click the link in the confirmation email, then sign in."
+        : "Incorrect email or password. If you recently joined, use Forgot Password to set yours.");
       setLoading(false);
     }
   }

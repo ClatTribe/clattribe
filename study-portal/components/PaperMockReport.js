@@ -1,4 +1,5 @@
 
+import { BASE } from "@/lib/brand";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/utils/supabaseClient";
 import { getAuthHeaders } from "@/utils/authHeaders";
@@ -125,7 +126,7 @@ export default function PaperMockReport() {
                     ) : <span style={{ fontSize: 11, color: "var(--c-text-tertiary)" }}>-</span>}
                   </td>
                   <td style={{ ...td, textAlign: "right" }}>
-                    <a href={`/mock/analytics/${r.uid}`} target="_blank" rel="noreferrer" style={{ fontSize: 12, fontWeight: 600, color: "var(--c-brand-gold)", textDecoration: "none", whiteSpace: "nowrap" }}>
+                    <a href={`${BASE}/mock/analytics/${r.uid}`} target="_blank" rel="noreferrer" style={{ fontSize: 12, fontWeight: 600, color: "var(--c-brand-gold)", textDecoration: "none", whiteSpace: "nowrap" }}>
                       Full report →
                     </a>
                   </td>
@@ -143,7 +144,7 @@ export default function PaperMockReport() {
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginTop: 8 }}>
             {paperRows.un.map((r) => (
-              <a key={r.key} href={`/mock/${r.uid}`} target="_blank" rel="noreferrer"
+              <a key={r.key} href={`${BASE}/mock/${r.uid}`} target="_blank" rel="noreferrer"
                 style={{ fontSize: 11.5, fontWeight: 600, borderRadius: 999, padding: "5px 12px", border: "1px dashed var(--c-border-soft)", color: "var(--c-text-tertiary)", textDecoration: "none" }}>
                 {r.title} →
               </a>

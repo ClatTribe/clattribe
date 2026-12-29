@@ -22,6 +22,9 @@ export default function Footer({ links }: { links: NavLink[] }) {
             <li>
               <Link href="/counselling">Free counselling</Link>
             </li>
+            <li>
+              <Link href="/privacy">Privacy policy</Link>
+            </li>
           </ul>
         </nav>
         <div>

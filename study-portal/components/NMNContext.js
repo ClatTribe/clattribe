@@ -1,4 +1,5 @@
 import { supabase } from "@/utils/supabaseClient";
+import { BASE } from "@/lib/brand";
 import { Award, BookMarked, BarChart3, BookOpen, CalendarCheck, CalendarDays, CalendarOff, CalendarRange, ClipboardList, FileEdit, FileText, Flame, Hash, HelpCircle, History, Layers, LayoutDashboard, Lightbulb, Map, Megaphone, MessageSquare, Phone, PlayCircle, PlusCircle, Printer, School, Settings, ShieldCheck, SlidersHorizontal, Sparkles, Sun, Target, TrendingUp, UserCog, UserPlus, Users, UsersRound, Video, Zap, RotateCcw , LifeBuoy, ClipboardCheck, BellRing } from "lucide-react";
 import { useRouter } from "next/router";
 import { OPEN_FOR_STUDENTS } from "@/lib/myTest";
@@ -46,9 +47,10 @@ export const NMNContextProvider = ({ children }) => {
     };
     try {
       if (typeof window !== "undefined") {
-        const pretty = Object.prototype.hasOwnProperty.call(FRIENDLY, ctxSlug) ? "/" + FRIENDLY[ctxSlug] : "/";
+        // replaceState does not know the portal's base address, so it is added by hand
+        const pretty = BASE + (FRIENDLY[ctxSlug] ? "/" + FRIENDLY[ctxSlug] : "") || "/";
         // the saved entry keeps the section too, so the browser's Back button returns to the same section
-        const at = "/?p=" + encodeURIComponent(ctxSlug);
+        const at = BASE + "/?p=" + encodeURIComponent(ctxSlug);
         window.history.replaceState({ ...(window.history.state || {}), url: at, as: at }, "", pretty);
       }
     } catch (e) { /* cosmetic only */ }
