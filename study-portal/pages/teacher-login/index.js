@@ -40,12 +40,13 @@ function TeacherLogin() {
       password: formData.password,
       options: { data: { full_name: formData.fullname, role: "teacher", city: formData.city, phone: formData.phone } },
     });
-    if (data) { setLoading(false); setNotification("Confirmation email sent"); setIsSignUp(false); }
-    else if (error) {
+    // Supabase returns a data object even when sign-up fails, so check error first.
+    if (error) {
       setLoading(false);
-      if (error.status == 400) setNotification("User already registered");
-      else setNotification(error.message);
-    } else { setLoading(false); }
+      if (error.code === "user_already_exists" || error.code === "email_exists") setNotification("User already registered");
+      else setNotification(error.message || "We could not create your account. Please try again.");
+    } else if (data) { setLoading(false); setNotification("Confirmation email sent"); setIsSignUp(false); }
+    else { setLoading(false); }
   }
 
   function Switch() {
