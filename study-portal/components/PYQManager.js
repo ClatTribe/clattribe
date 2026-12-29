@@ -1,5 +1,6 @@
 "use client";
 
+import { BASE } from "@/lib/brand";
 import { useState, useEffect, useMemo, useRef } from "react";
 import ReportIssue from "@/components/ReportIssue";
 import {
@@ -1754,7 +1755,7 @@ function Library({
                   {paperMocks.map((m) => (
                     <a
                       key={m.uid}
-                      href={`/mock/${m.uid}`}
+                      href={`${BASE}/mock/${m.uid}`}
                       target="_blank"
                       rel="noreferrer"
                       onClick={() => setShowMocks(false)}

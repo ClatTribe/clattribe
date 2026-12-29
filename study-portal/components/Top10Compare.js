@@ -1,3 +1,4 @@
+import { BASE } from "@/lib/brand";
 import { useEffect, useState } from "react";
 import { getAuthHeaders } from "@/utils/authHeaders";
 import { shortSectionName as shortName } from "@/lib/labels";
@@ -98,7 +99,7 @@ export function Top10View({ data, uid }) {
           {reach.map((q) => (
             <div className="t10-q" key={q.id}>
               <span>Q{q.no}, {shortSectionName(q.section)}<br /><small>{q.hits} of 10 got it right. {stateLine(q)}</small></span>
-              <a href={`/mock/result/${uid}#qcard-${q.id}`}>See solution</a>
+              <a href={`${BASE}/mock/result/${uid}#qcard-${q.id}`}>See solution</a>
             </div>
           ))}
         </div>
