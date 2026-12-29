@@ -1,4 +1,4 @@
-import { batch, centres, courses, online, sections, site, whatsappLink } from "@/site/data";
+import { batch, centres, courses, online, sections, site } from "@/site/data";
 import { teachers } from "@/site/teachers";
 import type { FollowUpLead, NewLead } from "./database";
 import { button, escapeHtml, layout, lesson, list, p, pairs } from "./layout";
@@ -6,6 +6,9 @@ import { examPlan, monthsTo } from "./schedule";
 
 export const siteUrl = "https://clattribe.vercel.app";
 const page = (path: string) => `${siteUrl}${path}`;
+
+/** The number in words, not a wa.me link: spam filters distrust emails full of links. */
+const contact = (label: string) => p(`${label}: WhatsApp or call **${site.phoneDisplay}**, or reply to this email.`);
 
 /** A first name that is safe to print, or nothing. People type all sorts of things into a name box. */
 export function firstName(name: string): string {
@@ -61,7 +64,6 @@ export function buildReply(lead: FollowUpLead, form: Form): Mail {
     subject,
     unsubscribe,
     ...layout({
-      preview: "Thank you for coming back to us.",
       headline: "Good to hear from you again.",
       blocks: [
         p(name ? `Hi ${name},` : "Hello,"),
@@ -69,11 +71,10 @@ export function buildReply(lead: FollowUpLead, form: Form): Mail {
         ...(about ? [p(about.line)] : []),
         p("If you would rather not wait:"),
         list([
-          `[See our courses and fees](${page("/courses")})`,
+          `Reply to this email with your question`,
+          `WhatsApp or call us on **${site.phoneDisplay}**`,
           `[Book a free one-to-one session](${page("/counselling")})`,
-          `Call us on **${site.phoneDisplay}**, or reply to this email`,
         ]),
-        button("Ask us on WhatsApp", whatsappLink(`Hello CLATutor, I have a question about CLAT.${name ? ` I am ${name}.` : ""}`)),
       ],
       unsubscribe,
     }),
@@ -90,7 +91,6 @@ export function buildEmail(lead: FollowUpLead, step: number, now = Date.now(), f
   const exam = year ? `December ${year}` : "";
   const months = year ? monthsTo(year, now) : null;
   const centre = centres.find((c) => c.name.replace("shw", "sw") === lead.centre.replace("shw", "sw"));
-  const whatsapp = (label: string, ask: string) => button(label, whatsappLink(`Hello CLATutor, ${ask}${name ? ` I am ${name}.` : ""}`));
   const examsOpen = [11, 0, 1, 2, 3].includes(new Date(now).getUTCMonth());
   const unsubscribe = `${siteUrl}/api/followups/unsubscribe?t=${lead.token}`;
 
@@ -102,31 +102,24 @@ export function buildEmail(lead: FollowUpLead, step: number, now = Date.now(), f
     unknown: "Which class are you in? Reply to this email with it, and we can point you to the right course.",
   }[stage];
 
-  const mails: { subject: string; preview: string; headline: string; blocks: ReturnType<typeof p>[] }[] = [
+  const mails: { subject: string; headline: string; blocks: ReturnType<typeof p>[] }[] = [
     {
       subject: about ? start(`${name}, about ${about.about}`, `About ${about.about}`) : start(`${name}, here is where to start with CLAT`, "Here is where to start with CLAT"),
-      preview: "Your enquiry has reached us. Three free things to try while you wait for our call.",
       headline: "Your enquiry has reached us.",
       blocks: [
         hello,
         p("Thank you for writing to CLATutor. We will call or WhatsApp you about your enquiry."),
         ...(about ? [p(about.line)] : []),
         p(stageLine),
-        ...(stage === "retake" && examsOpen ? [p(`If you want a law seat this year, some other law schools are still taking applications. [See which exams are open](${page("/air1")}).`)] : []),
-        p("While you wait, try these:"),
-        list([
-          `[Five practice questions](${page("/practice")}), one from each section, with every option explained`,
-          `[The study portal](${page("/study-portal")}), with mocks and daily practice. Sign in with Google`,
-          `[The GK capsule](${page("/gk-capsule")}), with new stories and a CLAT passage every day`,
-        ]),
-        ...(centre ? [p(`You asked about our ${centre.name} centre. [Open the map](${centre.map}).`)] : []),
+        ...(stage === "retake" && examsOpen ? [p("If you want a law seat this year, some other law schools are still taking applications. Reply and we will tell you which.")] : []),
+        ...(about ? [] : [p(`While you wait, try [five practice questions](${page("/practice")}), one from each section, with every option explained.`)]),
+        ...(centre ? [p(`You asked about our ${centre.name} centre. Reply if you would like to visit, and we will fix a time.`)] : []),
         p("Over the next few weeks we will send you a few short emails, each with one thing you can use."),
-        whatsapp("Ask us anything on WhatsApp", "I have a question about CLAT."),
+        contact("Any question"),
       ],
     },
     {
       subject: "What a CLAT score can get you",
-      preview: "Law school straight after Class 12, and the one exam people confuse with CLAT.",
       headline: "Law school, straight after Class 12.",
       blocks: [
         hello,
@@ -142,12 +135,11 @@ export function buildEmail(lead: FollowUpLead, step: number, now = Date.now(), f
           "Ignore any real law you know that is not in the passage.",
         ]),
         p(`The [command centre](${page("/air1")}) shows closing ranks by university and lets you try your own score.`),
-        whatsapp("Ask which universities suit me", "which law universities should I aim for?"),
+        contact("To ask which universities suit you"),
       ],
     },
     {
       subject: "120 questions, 120 minutes: the CLAT paper explained",
-      preview: "Where the marks are, and when a guess is worth it.",
       headline: "120 questions. 120 minutes.",
       blocks: [
         hello,
@@ -163,11 +155,11 @@ export function buildEmail(lead: FollowUpLead, step: number, now = Date.now(), f
     },
     {
       subject: "Who would teach you at CLATutor",
-      preview: "Meet the teachers, and learn how to review a mock test.",
       headline: "Meet the people who would teach you.",
       blocks: [
         hello,
-        ...(teachers.length ? [pairs(teachers.slice(0, 5).map((t) => [t.name, `${t.study}, ${t.years} years`])), p(`[See all our teachers](${page("/about")}).`)] : [p(`[Meet our teachers](${page("/about")}).`)]),
+        p("These are some of the people who would teach you."),
+        ...(teachers.length ? [pairs(teachers.slice(0, 5).map((t) => [t.name, `${t.study}, ${t.years} years`]))] : [p(`[Meet our teachers](${page("/about")}).`)]),
         lesson("How to review a mock", [
           "After each test, sort every wrong answer into one of four groups:",
           "**1.** I did not know it. **2.** I misread it. **3.** I was between two options. **4.** I ran out of time.",
@@ -179,7 +171,6 @@ export function buildEmail(lead: FollowUpLead, step: number, now = Date.now(), f
     },
     {
       subject: "What CLAT coaching costs at CLATutor",
-      preview: `The online ${batch.exam} batch: the fee, and what is included.`,
       headline: "The fee, and what you get for it.",
       blocks: [
         hello,
@@ -189,34 +180,34 @@ export function buildEmail(lead: FollowUpLead, step: number, now = Date.now(), f
         p("Not sure which course fits?"),
         list(courses.map((c) => `**${c.name}.** ${c.forWhom}.`)),
         p("We never promise a rank or a seat, and you should be careful with anyone who does."),
-        whatsapp("Ask about fees", "please tell me the fees for my course."),
+        contact("To ask about fees"),
       ],
     },
     {
       subject: start(`${name}, your free CLAT toolkit`, "Your free CLAT toolkit"),
-      preview: "Everything on our site that costs nothing.",
       headline: "Four free tools, whether or not you join.",
       blocks: [
         hello,
+        p("Here are four free tools, whether or not you join:"),
         list([
-          `[Study portal](${page("/study-portal")}): mocks and daily practice. Sign in with Google`,
-          `[Command centre](${page("/air1")}): rank predictor, form dates, study plan and past papers`,
-          `[GK capsule](${page("/gk-capsule")}): current affairs with the law behind each story`,
-          `[Practice](${page("/practice")}): five questions with every option explained`,
+          "**Study portal:** mocks and daily practice. Sign in with Google",
+          "**Command centre:** rank predictor, form dates, study plan and past papers",
+          "**GK capsule:** current affairs with the law behind each story",
+          "**Practice:** five questions with every option explained",
         ]),
+        button("Find all four on our site", siteUrl),
         lesson("Logical reasoning: number or rate?", [
           "“Cycle accidents rose 20% after the new lanes opened, so the lanes are dangerous.”",
           "Before you agree, ask how many people were cycling. If twice as many people ride and accidents rise by only 20%, **each rider is safer than before.**",
           "When an argument gives you a number, check whether it needed a rate.",
         ]),
         p("Stuck on a question? Ask us."),
-        whatsapp("Ask a doubt", "I have a doubt in a CLAT question."),
+        contact("To ask a doubt"),
       ],
     },
     months !== null && months >= 2
       ? {
           subject: `About ${months} months to CLAT`,
-          preview: "How to divide the time you have.",
           headline: `About ${months} months to go.`,
           blocks: [
             hello,
@@ -242,7 +233,6 @@ export function buildEmail(lead: FollowUpLead, step: number, now = Date.now(), f
         }
       : {
           subject: "The quiet advantage of starting now",
-          preview: "What to do this year, and what can wait.",
           headline: "Start small. Start now.",
           blocks: [
             hello,
@@ -262,7 +252,6 @@ export function buildEmail(lead: FollowUpLead, step: number, now = Date.now(), f
         },
     {
       subject: start(`For ${name}'s parents: is law the right choice?`, "For parents: is law the right choice?"),
-      preview: "A short note to read together.",
       headline: "A note for parents.",
       blocks: [
         p("**If you are the student, please show this one to your parents.**"),
@@ -274,34 +263,26 @@ export function buildEmail(lead: FollowUpLead, step: number, now = Date.now(), f
           "**Nobody can promise a seat.** Ask any institute how it finds weak areas and how it will tell you about progress.",
         ]),
         p(`You are welcome to visit a centre in Bangalore (${centres.map((c) => c.name).join(", ")}) or speak to a senior teacher by phone. It is free, and you don't have to join.`),
-        whatsapp("Speak to a teacher", "I am a parent and would like to speak to a teacher."),
+        contact("To speak to a teacher"),
       ],
     },
     {
       subject: start(`${name}, are you still planning for CLAT?`, "Are you still planning for CLAT?"),
-      preview: "Reply with 1, 2 or 3.",
       headline: "Still planning for CLAT?",
       blocks: [
         hello,
         p("Just reply to this email with a number:"),
         list(["**1** Yes, and I would like help with a plan", "**2** Yes, but I am preparing on my own", "**3** No, I have changed my mind"]),
         p("Any answer is fine. If it is 3, the link at the bottom stops our emails."),
-        whatsapp("Answer on WhatsApp", "about my CLAT plans:"),
+        contact("You can also answer by phone"),
       ],
     },
     {
       subject: "Our last email in this series",
-      preview: "Everything in one place, for when you need it.",
       headline: "This is our last email.",
       blocks: [
         hello,
-        p("We don't want to crowd your inbox, so this series ends here. Keep this one for the links:"),
-        list([
-          `[Study portal](${page("/study-portal")}) for daily practice`,
-          `[Command centre](${page("/air1")}) for ranks, forms and dates`,
-          `[Courses and fees](${page("/courses")})`,
-          `[Our YouTube channel](${site.youtube})`,
-        ]),
+        p("We don't want to crowd your inbox, so this series ends here. The study portal, ranks, exam dates and fees all stay on our site, free to use."),
         p("If you want a second opinion on your plan at any point, write or call. We wish you well with CLAT."),
         button("Book a free session", page("/counselling")),
       ],
