@@ -1,7 +1,6 @@
 const { getAuthUser } = require('@/lib/apiAuth');
 const { createClient } = require('@supabase/supabase-js');
 const { scoreMockPlay } = require('@/lib/scoring');
-const { openMock } = require('@/lib/mockAccess');
 
 function getServiceClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -95,6 +94,7 @@ export default async function handler(req, res) {
   }
 
   try {
+    const { openMock } = await import('@/lib/mockAccess'); // must be import(): with require() it arrives as a promise and the check never ran
     const gate = await openMock(Number(test_id), user.email);
     if (gate.error) return res.status(gate.status).json({ error: gate.error });
   } catch (e) {
