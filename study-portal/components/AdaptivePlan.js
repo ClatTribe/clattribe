@@ -425,15 +425,15 @@ export default function AdaptivePlan({ userData }) {
         <span style={sectMeta}>reshuffles as your scores change · Sunday never moves</span>
       </div>
       {/* one card, day rows, today gold-tinted with a gold chip (preview-sweep §6) */}
-      <div className="max-w-[860px] relative mt-6 mb-2" style={{ flexShrink: 0 }} data-tour="plan-week">
+      <div className="max-w-[860px] relative mt-6 mb-2" style={{ flexShrink: 0, overflowX: "auto", overflowY: "hidden", paddingTop: 10, paddingBottom: 6 }} data-tour="plan-week">
+        <div className="grid relative" style={{ gridTemplateColumns: "repeat(7, minmax(0, 1fr))", minWidth: 560 /* phones: swipe the week, not the page */ }}>
         <div style={{ position: "absolute", top: 6, left: 0, right: 0, height: 1, background: "var(--c-border-soft)" }} />
-        <div className="grid relative" style={{ gridTemplateColumns: "repeat(7, 1fr)" }}>
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((dw, d) => {
             const isToday = d === todayIdx;
             const isPast = d < todayIdx;
             const isMock = d === 6;
             return (
-              <div key={dw} className="text-center">
+              <div key={dw} className="text-center relative">
                 <div
                   style={{
                     width: isToday ? 12 : 8, height: isToday ? 12 : 8, borderRadius: 99,

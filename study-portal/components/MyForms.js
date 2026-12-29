@@ -108,7 +108,7 @@ export default function MyForms() {
 
   return (
     <div className="w-full" style={{ maxWidth: 980, margin: "0 auto", padding: "18px 0 80px", textAlign: "left", color: "var(--c-text-primary)" }}>
-      <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--c-brand-gold)" }}>Application forms 2027</div>
+      <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--c-brand-gold)" }}>Application forms 2027 and 2028</div>
       <h1 className="ds-display" style={{ fontSize: 28, margin: "4px 0 6px" }}>My Forms</h1>
       <p style={{ color: "var(--c-text-secondary)", fontSize: 14, lineHeight: 1.5, maxWidth: 680 }}>
         Every law entrance form in one place. Mark each one so we only remind you about the forms you still need to fill.
@@ -131,7 +131,7 @@ export default function MyForms() {
       </div>
 
       <div className="flex gap-2" style={{ marginBottom: 12 }}>
-        {[["main", "main forms"], ["more", "More colleges"], ["all", "All"]].map(([v, l]) => (
+        {[["main", "Main forms"], ["more", "More colleges"], ["all", "All"]].map(([v, l]) => (
           <button
             key={v}
             onClick={() => setTab(v)}
@@ -139,7 +139,7 @@ export default function MyForms() {
               padding: "7px 14px", borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: "pointer",
               border: "1px solid " + (tab === v ? "var(--c-brand-primary)" : "var(--c-border-soft)"),
               background: tab === v ? "var(--c-brand-primary-tint)" : "var(--c-surface)",
-              color: tab === v ? "var(--c-brand-primary)" : "var(--c-text-secondary)",
+              color: tab === v ? "var(--c-text-primary)" : "var(--c-text-secondary)",
             }}
           >
             {l}

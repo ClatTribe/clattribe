@@ -5,54 +5,26 @@ import {
   TableBody, TableRow, TableCell, Switch, Spinner,
 } from "@heroui/react";
 import { supabase } from "@/utils/supabaseClient";
+import { SECTIONS } from "@/lib/exam";
+import { TOPICS as CLAT_TOPICS } from "@/lib/clatTopics";
 import { getAuthHeaders } from "@/utils/authHeaders";
 import { toast } from "react-hot-toast";
 import DefaultLayout from "@/layouts/DefaultLayout";
 
-const SUBJECTS = [
-  "Quantitative Ability",
-  "Verbal Ability",
-  "Data Interpretation",
-  "Logical Reasoning",
-];
-
-const TOPICS = {
-  "Quantitative Ability": [
-    "Percentages","Profit & Loss","Time Speed & Distance","Time & Work",
-    "Simple & Compound Interest","Ratio & Proportion","Averages",
-    "Mixture & Alligation","Algebra","Linear Equations","Quadratic Equations",
-    "Indices","Progression & Series","Number System","HCF & LCM",
-    "Remainder","Permutation & Combination","Probability",
-    "Geometry","Mensuration","Coordinate Geometry","Trigonometry",
-    "Set Theory","Statistics & Probability",
-  ],
-  "Verbal Ability": [
-    "Reading Comprehension","Para Jumbles","Para-Completion","Parasummary",
-    "Sentence Correction","Fill in the Blanks","Synonyms & Antonyms",
-    "Idioms & Phrases","Vocabulary","Grammar","Critical Reasoning",
-    "Active & Passive Voice","Direct & Indirect Speech","Analogies",
-  ],
-  "Data Interpretation": [
-    "Tables","Bar Graphs","Pie Charts","Line Graphs","Caselets","Mixed DI Sets",
-  ],
-  "Logical Reasoning": [
-    "Puzzles","Arrangements","Coding & Decoding","Blood Relations","Syllogisms",
-    "Logical Sequence","Directions","Clocks & Calendars","Venn Diagrams",
-    "Statement & Conclusion","Data Sufficiency","Input & Output",
-  ],
-};
+const SUBJECTS = SECTIONS.map((x) => x.name);
+const TOPICS = Object.fromEntries(SECTIONS.map((x) => [x.name, CLAT_TOPICS.filter((t) => t[1] === x.key).map((t) => t[3])]));
 
 const EXAM_OPTIONS = [{ key: "CLAT_UG", label: "CLAT UG" }];
 
 
 export default function QuestionBankAdmin() {
   // Form state
-  const [subject,    setSubject]    = useState("Quantitative Ability");
-  const [topic,      setTopic]      = useState("Percentages");
+  const [subject,    setSubject]    = useState(SUBJECTS[0]);
+  const [topic,      setTopic]      = useState(TOPICS[SUBJECTS[0]][0]);
   const [subtopic,   setSubtopic]   = useState("");
   const [difficulty, setDifficulty] = useState("medium");
   const [mcqCount,   setMcqCount]   = useState(20);
-  const [saCount,    setSaCount]    = useState(10);
+  const [saCount,    setSaCount]    = useState(0);
   const [examTags,   setExamTags]   = useState(["CLAT_UG"]);
 
   // UI state

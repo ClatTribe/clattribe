@@ -1,3 +1,4 @@
+import { tidyQuestion } from "@/lib/tidyQuestion";
 const TAGS = { u: "u", b: "b", strong: "b", i: "i", em: "i", sup: "sup", sub: "sub" };
 
 function inline(text, keyBase) {
@@ -47,6 +48,8 @@ export function pyqBlocks(text) {
 }
 
 export default function PyqText({ text }) {
+  // papers typed in the admin editor arrive as HTML, imported ones as plain text
+  if (/<(p|div|table|br|ul|ol|h[1-6])\b/i.test(String(text || ""))) return <div className="qcontent qforce" style={{ overflowX: "auto" }} dangerouslySetInnerHTML={{ __html: tidyQuestion(text) }} />;
   const cell = { border: "1px solid var(--c-border-soft)", padding: "7px 12px", textAlign: "left", verticalAlign: "top" };
   return (
     <>

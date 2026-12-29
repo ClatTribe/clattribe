@@ -1,5 +1,6 @@
 import { supabase } from "@/utils/supabaseClient";
 import { Button, Spacer, Textarea } from "@heroui/react";
+import { istDateKey, istDay } from "@/lib/rotation";
 import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 
@@ -15,15 +16,19 @@ export default function WordOfTheDay() {
     const { data, error } = await supabase
       .from("word_of_the_day")
       .select("*")
-      .order("created_at", { ascending: false })
-      .limit(1);
+      .lte("date", istDateKey(istDay()))
+      .order("date", { ascending: false })
+      .limit(60);
     if (error) {
       toast.error("Unable to get the word of the day");
       return;
     }
     if (data && data.length > 0) {
-      setData(data[0]);
-      checkSubmission(data[0].id); // Check if a submission exists for this word
+      // today's word; when the list has run out, the earlier words come round again, one a day
+      const late = istDay() - Math.floor(Date.parse(data[0].date) / 86400000);
+      const word = data[late > 0 ? (data.length - (late % data.length)) % data.length : 0];
+      setData(word);
+      checkSubmission(word.id); // Check if a submission exists for this word
     }
   }
 

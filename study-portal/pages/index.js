@@ -2521,18 +2521,6 @@ export default function Home(props) {
                   ""
                 )}
 
-                {slug == "mathemagics" ? (
-                  <div className="w-full h-full flex flex-col justify-center align-middle items-center">
-                    <GameCard
-                      link="/game/mathemagics"
-                      GameName="Mathemagics"
-                      image=""
-                      color="white"
-                    />
-                  </div>
-                ) : (
-                  ""
-                )}
                 {slug == "topic-wise" ? (
                   <>
                     {props?.type === "admin" ? (
@@ -2683,30 +2671,18 @@ export default function Home(props) {
                 {/* Live Video Recording */}
 
                 {slug == "lvr" ? (
-                  <>
-                    {props?.type === "admin" ? (
-                      <VideoGroups
-                        title="Select Live Video Pack"
-                        role={props?.type}
-                        type={"lvideo"}
-                      >
-                        {({ group, clearSelection }) => (
-                          <PackPlayer
-                            group={group}
-                            categoryName={"lvcategory"}
-                            listName={"lvideos"}
-                            onBack={() => {
-                              clearSelection();
-                            }}
-                          />
-                        )}
-                      </VideoGroups>
-                    ) : isDemo ? (
-                      <BootcampRecordings />
-                    ) : (
-                      <ComingSoon message="Self Learning (Live Recordings) feature is currently under development. We're working hard to bring you this amazing feature soon!" />
+                  <VideoGroups title="Select Live Video Pack" role={props?.type} type={"lvideo"}>
+                    {({ group, clearSelection }) => (
+                      <PackPlayer
+                        group={group}
+                        categoryName={"lvcategory"}
+                        listName={"lvideos"}
+                        onBack={() => {
+                          clearSelection();
+                        }}
+                      />
                     )}
-                  </>
+                  </VideoGroups>
                 ) : (
                   ""
                 )}

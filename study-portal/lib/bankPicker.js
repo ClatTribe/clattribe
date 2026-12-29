@@ -1,31 +1,13 @@
 const { plainOption } = require("./myTest"); // options are drawn as plain text: x² and not x<sup>2</sup>
-const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-const DI = R(39, 43);
-// generator topic name (lower case) → approved topic ids; [ids, word test] when one bank topic holds two kinds
-const TOPIC_IDS = {
-  "algebra": [9, 10, 11, 12, 13, 14, 16, 17], "linear equations": [9], "quadratic equations": [10], "indices": [13, 14], "logarithms": [14],
-  "progression & series": [15, 21], "identities": [12], "arithmetic": R(1, 8), "percentages": [1], "time speed & distance": [8], "speed distance time": [8],
-  "ratio proportion & variation": [4], "ratio & proportion": [4], "averages": [5], "time & work": [7], "profit & loss": [2], "simple & compound interest": [3],
-  "mixture & alligation": [6], "geometry": [28, 29, 30], "solids": [33], "trigonometry": [34], "circles": [29], "triangles": [28], "quadrilaterals": [30],
-  "polygons": [30], "coordinate geometry": [31], "mensuration": [32, 33], "number system": R(22, 27), "hcf & lcm": [23], "divisibility rules": [22],
-  "unit digit": [[22], /(unit'?s'?|last( two)?) digits? (of|in)\b|digit in the unit/i], "remainder": [[22], /remainder/i], "permutation & combination": [35], "probability": [36], "set theory": [37],
-  "statistics & probability": [36, 38], "functions": [16], "matrices & determinants": [20], "inequalities": [11],
-  "tables": [39], "tabular data": [39], "bar graphs": [40], "pie charts": [42], "line graphs": [41], "caselets": [43], "mixed di sets": DI, "data interpretation": DI,
-  "data sufficiency": [44, 61],
-  "reading comprehension": [64], "grammar": [68, 69], "grammatical error": [69], "sentence correction": [68], "direct & indirect speech": [[74], /speech|narration|indirect/i],
-  "active & passive voice": [[74], /voice|passive|active/i], "vocabulary": [71, 73], "vocabulary (fill in the blanks)": [70], "vocabulary (word usage)": [71],
-  "synonyms & antonyms": [[71], /synonym|antonym|similar|opposite|nearest|closest/i], "idioms & phrases": [72], "idioms & phrasal verbs": [72], "phrases": [72],
-  "verbal analogies": [75], "para jumbles": [65], "para-completion": [66], "parasummary": [[66], /summar|essence|main (idea|point)/i], "fill in the blanks": [70],
-  "sentence completion": [70], "sequencing": [65], "critical reasoning": [54, 76], "statement & conclusion": [[54, 53], /conclusion/i], "analogies": [75, 46],
-  "logical sequence": [45], "logical sequence series": [45], "series": [45], "puzzles": [51], "coding & decoding": [47], "coding-decoding": [47], "analogy": [46],
-  "arrangements": [50], "clocks & calendars": [57], "directions": [49], "direction sense": [49], "blood relations": [48], "odd one out": [[46], /odd|different|not belong|does not/i],
-  "venn diagrams": [58], "dices & cubes": [59], "cubes & dices": [59], "syllogisms": [53], "ranking": [52], "reflection": [60], "assertion & reason": [[54], /assertion/i],
-  "assertions & reasonings": [[54], /assertion/i], "course of action": [[54], /course[s]? of action/i], "statements & assumptions": [[54], /assum/i],
-  "strong & weak arguments": [[54], /argument/i], "inference & judgements": [[54, 76], /infer/i], "input & output": [56], "critical thinking": [54, 76],
-  "verbal reasoning": [54, 76], "spatial reasoning": [59, 60],
-};
-// Questions of these topics come in sets that share one passage, table or puzzle: keep a set together.
-const SET_TOPICS = new Set([...DI, 50, 51, 64]);
+const { TOPICS } = require("./clatTopics");
+const { SECTIONS } = require("./exam");
+// generator topic name (lower case) → approved topic ids. A section name stands for all its topics.
+const TOPIC_IDS = Object.fromEntries([
+  ...TOPICS.map(([id, , , name]) => [name.toLowerCase(), [id]]),
+  ...SECTIONS.map((s) => [s.name.toLowerCase(), TOPICS.filter((t) => t[1] === s.key).map((t) => t[0])]),
+]);
+// Questions of these topics come in sets that share one passage: keep a set together.
+const SET_TOPICS = new Set([4, 23, 31, 33, 41]);
 const DIFF = { easy: ["easy"], medium: ["moderate"], hard: ["hard", "very_hard"] };
 const MADE = "made: "; // context of a bank link that belongs to a generated test
 const DIFF_NAME = { easy: "Easy", moderate: "Moderate", hard: "Hard", very_hard: "Very hard" };

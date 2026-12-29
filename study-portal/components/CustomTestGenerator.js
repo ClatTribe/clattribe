@@ -1,4 +1,5 @@
 import { EXAM, SECTIONS } from "@/lib/exam";
+import { TOPICS } from "@/lib/clatTopics";
 import { supabase } from "@/utils/supabaseClient";
 import { getAuthHeaders } from "@/utils/authHeaders";
 import {
@@ -28,13 +29,13 @@ const TEST_TYPES = [
   {
     key: "sectional",
     label: "Sectional Test",
-    desc: "One full section (QA/VA/DI), 25-45 questions",
+    desc: "One CLAT section, 10 to 30 questions",
     defaultTime: 2400,
   },
   {
     key: "fullmock",
     label: "Full-Length Mock",
-    desc: "All sections, 60-90 questions, full exam simulation",
+    desc: "All five sections, 120 questions in 120 minutes",
     defaultTime: 7200,
   },
 ];
@@ -46,86 +47,10 @@ const DIFFICULTY_LEVELS = [
   { key: "mixed", label: "Mixed", color: "primary" },
 ];
 
-const SUBJECT_PRESETS = [
-  "Quantitative Ability",
-  "Verbal Ability",
-  "Data Interpretation",
-  "Logical Reasoning",
-];
+const SUBJECT_PRESETS = SECTIONS.map((x) => x.name);
 
-const QA_TOPICS = [
-  // Algebra
-  "Algebra", "Linear Equations", "Quadratic Equations", "Indices", "Progression & Series", "Identities",
-  // Arithmetic
-  "Arithmetic", "Percentages", "Time Speed & Distance", "Ratio Proportion & Variation",
-  "Averages", "Time & Work", "Profit & Loss", "Simple & Compound Interest", "Mixture & Alligation",
-  // Geometry
-  "Geometry", "Solids", "Trigonometry", "Circles", "Triangles", "Quadrilaterals",
-  "Polygons", "Coordinate Geometry", "Mensuration",
-  // Number System
-  "Number System", "HCF & LCM", "Divisibility Rules", "Unit Digit", "Remainder",
-  // Modern Math
-  "Permutation & Combination", "Probability", "Set Theory", "Statistics & Probability",
-  "Tables", "Bar Graphs", "Pie Charts", "Line Graphs", "Caselets",
-  // General
-  "Ratio & Proportion", "Speed Distance Time",
-];
-
-const VA_TOPICS = [
-  // Reading
-  "Reading Comprehension",
-  // Grammar
-  "Grammar", "Parts of Speech", "Grammatical Error", "Tenses", "Direct & Indirect Speech",
-  "Punctuations", "Active & Passive Voice", "Subject Verb Agreement", "Sentence Correction",
-  // Vocabulary
-  "Vocabulary", "Vocabulary (Fill in the Blanks)", "Vocabulary (Word Usage)",
-  "Synonyms & Antonyms", "Idioms & Phrases", "Idioms & Phrasal Verbs",
-  "Phrases", "Spelling", "Verbal Analogies",
-  // Sentence & Para
-  "Para Jumbles", "Para-Completion", "Parasummary", "Fill in the Blanks",
-  "Sentence Completion", "Sequencing", "Figures of Speech",
-  // Reasoning in VA
-  "Critical Reasoning", "Analogies", "Statement & Conclusion",
-];
-
-const LR_TOPICS = [
-  // High-frequency
-  "Tabular Data", "Logical Sequence", "Puzzles", "Coding & Decoding", "Analogy",
-  "Arrangements", "Clocks & Calendars", "Directions", "Blood Relations",
-  "Odd One Out", "Venn Diagrams", "Dices & Cubes", "Syllogisms",
-  // Medium-frequency
-  "Series", "Ranking", "Reflection", "Bar Graphs", "Pie Charts",
-  // Statement-based
-  "Statement & Conclusion", "Assertion & Reason", "Course of Action",
-  "Statements & Assumptions", "Strong & Weak Arguments",
-  "Assertions & Reasonings", "Inference & Judgements",
-  // Others
-  "Input & Output", "Binary Logic", "Critical Thinking",
-  "Verbal Reasoning", "Data Interpretation", "Spatial Reasoning", "Data Sufficiency",
-  "Cubes & Dices", "Logical Sequence Series", "Direction Sense", "Coding-Decoding",
-];
-
-const DI_TOPICS = [
-  "Tables", "Tabular Data", "Bar Graphs", "Pie Charts", "Line Graphs", "Caselets",
-  "Mixed DI Sets", "Data Sufficiency",
-];
-
-const TOPIC_PRESETS = {
-  "Quantitative Ability": QA_TOPICS,
-  "Quantitative Ability (MCQ)": QA_TOPICS,
-  "Quantitative Ability (SA)": QA_TOPICS,
-  "Quantitative Aptitude": QA_TOPICS,
-  "Quantitative & Numerical Ability": QA_TOPICS,
-  "Quantitative Reasoning": QA_TOPICS,
-  "Verbal Ability": VA_TOPICS,
-  "Verbal Ability (MCQ)": VA_TOPICS,
-  "Verbal Ability & Reading Comprehension": VA_TOPICS,
-  "Verbal & Reasoning Ability": VA_TOPICS,
-  "Verbal Reasoning": VA_TOPICS,
-  "Data Interpretation": DI_TOPICS,
-  "Logical Reasoning": LR_TOPICS,
-  "Data Interpretation & Logical Reasoning": [...DI_TOPICS, ...LR_TOPICS],
-};
+// CLAT section name → its topics, from the one topic list
+const TOPIC_PRESETS = Object.fromEntries(SECTIONS.map((x) => [x.name, TOPICS.filter((t) => t[1] === x.key).map((t) => t[3])]));
 
 function CustomTestGenerator({ userData, role }) {
   const [step, setStep] = useState(0);
@@ -164,12 +89,8 @@ function CustomTestGenerator({ userData, role }) {
   const [publishing, setPublishing] = useState(false);
   const [publishResult, setPublishResult] = useState(null);
 
-  // Sectional test has 3 fixed section categories
-  const SECTIONAL_CATEGORIES = [
-    { id: "QA", title: "Quantitative Aptitude" },
-    { id: "VA", title: "Verbal Ability" },
-    { id: "LR", title: "Logical Reasoning" },
-  ];
+  // A sectional test belongs to one of the five CLAT sections
+  const SECTIONAL_CATEGORIES = SECTIONS.map((x) => ({ id: x.key, title: x.name }));
 
   // Store concept test_groups and mock_categories separately
   const [conceptGroups, setConceptGroups] = useState([]);
@@ -240,11 +161,11 @@ function CustomTestGenerator({ userData, role }) {
         topics: presetTopics.length > 0
           ? [{ topicName: presetTopics[0], mcqCount: 5, saCount: 0 }]
           : [{ topicName: "", mcqCount: 5, saCount: 0 }],
-        mcqPos: 4,
-        mcqNeg: 1,
-        saPos: 4,
+        mcqPos: EXAM.plus,
+        mcqNeg: EXAM.minus,
+        saPos: EXAM.plus,
         saNeg: 0,
-        time: testType === "fullmock" ? 2400 : 0,
+        time: testType === "fullmock" ? EXAM.minutes * 60 : 0,
       },
     ]);
   }
@@ -1274,7 +1195,7 @@ function CustomTestGenerator({ userData, role }) {
   ];
 
   return (
-    <div className="flex flex-col w-full h-full">
+    <div className="flex flex-col w-full h-full text-left">
       <div className="p-4 border-b bg-white">
         <h1 className="text-xl font-bold text-purple-900">
           Test Generator

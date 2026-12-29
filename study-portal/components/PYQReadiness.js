@@ -2,22 +2,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/utils/supabaseClient";
 import { pyqMeta } from "@/lib/pyqClient";
+import { SECTIONS, SHORT, sectionKey } from "@/lib/exam";
 import { useNMNContext } from "./NMNContext";
 
 // Profile target_exams labels → pyq_exams ids.
 const TARGET_TO_EXAM = { "CLAT UG": "clat_ug", "AILET": "ailet", "SLAT": "slat" };
 
-const TOPIC_SECTION = (() => {
-  const m = {};
-  const qa = [12, 17, 18, 19, 20, 44, 45, 46, 47, 48, 49, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 82, 83, 84, 85, 86, 87];
-  const va = [72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 106];
-  const lr = [71, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105];
-  qa.forEach((id) => { m[id] = "QA"; });
-  va.forEach((id) => { m[id] = "VA"; });
-  lr.forEach((id) => { m[id] = "LR"; });
-  return m;
-})();
-const SECTION_LABELS = { QA: "Quant", VA: "Verbal", LR: "Logical" };
 
 const chunk = (arr, n) => {
   const out = [];
@@ -115,12 +105,12 @@ export default function PYQReadiness() {
         }).filter((e) => e.total > 0);
 
         // ── PYQ-only section split (across all attempted) ──
-        const bySec = { QA: { n: 0, r: 0 }, VA: { n: 0, r: 0 }, LR: { n: 0, r: 0 } };
+        const bySec = Object.fromEntries(SECTIONS.map((x) => [x.key, { n: 0, r: 0 }]));
         const seenPerQ = new Map(); // count a question once, first mapped topic wins
         topicRows.forEach((tr) => {
           const qid = String(tr.question_id);
           if (seenPerQ.has(qid)) return;
-          const sec = TOPIC_SECTION[tr.topic_id];
+          const sec = sectionKey(tName.get(Number(tr.topic_id)));
           if (!sec || !verdict.has(qid)) return;
           seenPerQ.set(qid, sec);
           bySec[sec].n += 1;
@@ -128,7 +118,7 @@ export default function PYQReadiness() {
         });
         const split = Object.entries(bySec)
           .filter(([, v]) => v.n >= 5)
-          .map(([s, v]) => ({ s, label: SECTION_LABELS[s], acc: Math.round((v.r / v.n) * 100), n: v.n }));
+          .map(([s, v]) => ({ s, label: SHORT[s], acc: Math.round((v.r / v.n) * 100), n: v.n }));
 
         if (alive) setData({ perExam, split, anyAttempts: attemptedIds.length > 0, totalBank: qs.length, totalAttempted: attemptedIds.length });
       } catch (e) {

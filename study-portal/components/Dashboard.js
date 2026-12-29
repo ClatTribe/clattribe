@@ -437,7 +437,7 @@ export default function Dashboard({ userData }) {
     supabase
       .from("batch_admits")
       .select("effective_start_date")
-      .ilike("email", userData.email)
+      .ilike("student_id", userData.email)
       .then(({ data, error }) => {
         if (error || !Array.isArray(data)) return;
         const dates = data
@@ -663,7 +663,7 @@ export default function Dashboard({ userData }) {
       id: "quiz",
       done: today3.quizDone,
       title: "Daily quiz",
-      why: t("wahi 10 questions jo aaj poore India ko mile hain", "the same 10 questions every student in India gets today"),
+      why: t("wahi 10 questions jo aaj sabhi students ko mile hain", "the same 10 questions every CLATutor student gets today"),
       cta: "Start",
       go: () => setCTXSlug("dsbchallenge"),
     });
@@ -824,8 +824,8 @@ export default function Dashboard({ userData }) {
       target: "[data-tour='missions']",
       title: t("Ab khud karo: Daily Quiz", "Now you try: Daily Quiz"),
       desc: t(
-        "Tour khatam. Ye raha aaj ka pehla kaam: 10 questions, saare India ke students ke wahi 10.",
-        "Tour over. Today's first task: 10 questions, the same 10 every student in India gets."
+        "Tour khatam. Ye raha aaj ka pehla kaam: 10 questions, sabhi students ke wahi 10.",
+        "Tour over. Today's first task: 10 questions, the same 10 every CLATutor student gets."
       ),
       doit: t(
         "last step: yahan click karke quiz start karo",

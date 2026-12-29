@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import { toast } from "react-hot-toast";
 import { useNMNContext } from "./NMNContext";
+import { SECTIONS as CLAT_SECTIONS, SHORT } from "@/lib/exam";
 import { AnimatePresence, motion } from "framer-motion";
 import { CtoLocal } from "@/utils/DateUtil";
 import {
@@ -37,11 +38,7 @@ import {
 // NextUI Modal type-fix
 const AnyModal = Modal as any;
 
-const SECTIONS = [
-  { key: "QA", title: "Quant", full: "Quantitative Aptitude" },
-  { key: "VA", title: "Verbal", full: "Verbal Ability" },
-  { key: "LR", title: "Logical", full: "Logical Reasoning" },
-];
+const SECTIONS = CLAT_SECTIONS.map((s) => ({ key: s.key, title: SHORT[s.key], full: s.name }));
 
 // ============================================================
 // Helpers
@@ -278,7 +275,7 @@ const SectionalTest = ({
 
   // Combine tests + allTests, dedup by id, grouped by section
   const allBySection = useMemo(() => {
-    const map: Record<string, any[]> = { QA: [], VA: [], LR: [] };
+    const map: Record<string, any[]> = Object.fromEntries(SECTIONS.map((s) => [s.key, []]));
     const seen = new Set<number>();
     const collect = (arr: any[]) => {
       arr.forEach((t) => {
@@ -296,11 +293,9 @@ const SectionalTest = ({
 
   // Per-section attempted vs total
   const perSectionStats = useMemo(() => {
-    const stats: Record<string, { attempted: number; total: number }> = {
-      QA: { attempted: 0, total: 0 },
-      VA: { attempted: 0, total: 0 },
-      LR: { attempted: 0, total: 0 },
-    };
+    const stats: Record<string, { attempted: number; total: number }> = Object.fromEntries(
+      SECTIONS.map((s) => [s.key, { attempted: 0, total: 0 }]),
+    );
     const playedIds = new Set(results.map((r) => r.test_id));
     SECTIONS.forEach((s) => {
       const sectionTests = allBySection[s.key] || [];
@@ -726,6 +721,8 @@ const SectionalTest = ({
           display: "flex",
           gap: 4,
           marginBottom: 14,
+          overflowX: "auto", // phones: swipe the tabs, not the page
+          overflowY: "hidden",
           borderBottom: "1px solid var(--c-border-faint)",
         }}
       >
@@ -741,7 +738,7 @@ const SectionalTest = ({
                 fontSize: 13,
                 fontWeight: isActive ? 600 : 500,
                 color: isActive
-                  ? "var(--c-brand-primary)"
+                  ? "var(--c-text-primary)"
                   : "var(--c-text-tertiary)",
                 background: "transparent",
                 border: "none",
@@ -749,6 +746,7 @@ const SectionalTest = ({
                   isActive ? "var(--c-brand-primary)" : "transparent"
                 }`,
                 marginBottom: -1,
+                flexShrink: 0,
                 cursor: "pointer",
                 fontFamily: "inherit",
                 display: "inline-flex",
@@ -763,7 +761,7 @@ const SectionalTest = ({
                     ? "var(--c-brand-gold-tint)"
                     : "var(--c-surface-sunken, var(--c-surface-muted))",
                   color: isActive
-                    ? "var(--c-brand-primary)"
+                    ? "var(--c-text-primary)"
                     : "var(--c-text-tertiary)",
                   borderRadius: 999,
                   padding: "1px 7px",

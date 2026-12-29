@@ -405,7 +405,7 @@ export default function UserManager(props) {
 
                 <Button
                   size="sm"
-                  className="my-2 mr-auto text-black"
+                  className="my-2 mr-auto"
                   color="secondary"
                   onPress={() => {
                     setUserModal(true);

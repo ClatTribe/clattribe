@@ -80,7 +80,7 @@ export default async function handler(req, res) {
   const day = new Date(Math.floor((Date.now() + 19800000) / 86400000) * 86400000 - 19800000).toISOString(); // midnight IST
   const { count } = await sb.from("doubt_requests").select("id", { count: "exact", head: true }).eq("user", user.email).gte("created_at", day);
   if ((count || 0) >= DAILY) return res.status(429).json({ error: "limit" });
-  if (!key) return res.status(500).json({ error: "GEMINI_API_KEY not configured" });
+  if (!key) return res.status(503).json({ error: "off" }); // no GEMINI_API_KEY: only saved explanations work
 
   // Language follows the portal's हिं/EN toggle (client sends lang; default
   // stays Hinglish so older cached clients behave as before).

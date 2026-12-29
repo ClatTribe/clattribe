@@ -69,7 +69,7 @@ export function setIndexForWeek(weekNumber, n) {
 export const HARD_START_WEEK = weekNumberFor(new Date(2027, 0, 4));
 
 // ── Daily RC ────────────────────────────────────────────────────
-export const RC_START = dayNumberFor(new Date(2027, 0, 4)); 
+export const RC_START = dayNumberFor(new Date(2026, 11, 28));
 export function rcIndexForDay(day, n) {
   if (!n) return 0;
   const d = Math.floor(day) - RC_START;
@@ -80,7 +80,7 @@ export function rcIndexForDay(day, n) {
 export const SOS_RUN_LENGTH = 10;
 // add one { from, size } line at the END for every new batch; never edit an old line
 export const SOS_PLAN = [
-  { from: dayNumberFor(new Date(2027, 0, 4)), size: 0 },
+  { from: dayNumberFor(new Date(2026, 11, 28)), size: 40 },
 ];
 // Same 10 for every student; no item comes back until every other item has been shown.
 export function deckIndicesForDay(dayNumber, n, per = SOS_RUN_LENGTH, plan = SOS_PLAN) {

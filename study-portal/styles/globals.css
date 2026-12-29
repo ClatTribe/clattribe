@@ -139,6 +139,7 @@ html, body {
    Legacy styles kept verbatim, existing screens depend on these
    ================================================================ */
 
+.qcontent p + p { margin-top: 0.7em; }
 .qcontent ul { list-style-type: none !important; }
 .qcontent ol { list-style-type: none !important; }
 .qcontent li { margin-left: 15px; position: relative; }

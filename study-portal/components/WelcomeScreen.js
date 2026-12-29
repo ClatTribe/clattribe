@@ -232,7 +232,7 @@ export default function WelcomeScreen() {
                     maxWidth: "44ch",
                   }}
                 >
-                  One full CLAT mock, a video pack and a concept test -
+                  A CLAT mini mock, video lessons and concept tests:
                   same dashboard our enrolled students use. No payment, no
                   card.
                 </p>
@@ -478,9 +478,9 @@ function ThemeToggleButton() {
       }}
     >
       <span aria-hidden style={{ fontSize: 14, lineHeight: 1 }}>
-        {theme === "dark" ? "☾" : "☼"}
+        {theme === "dark" ? "☼" : "☾"}
       </span>
-      {theme === "dark" ? "Dark" : "Light"}
+      {theme === "dark" ? "Light" : "Dark"}
     </button>
   );
 }

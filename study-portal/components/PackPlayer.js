@@ -59,7 +59,7 @@ export default function PackPlayer({
         // 0. Pack details (so we can show the title without depending on a prop)
         const { data: packRow } = await supabase
           .from("video_groups")
-          .select("id, title, description, image, type, topic")
+          .select("id, title, description, type, topic")
           .eq("id", group)
           .maybeSingle();
         if (alive && packRow) setPack(packRow);
@@ -785,7 +785,7 @@ function renderVideoEmbed(video) {
   }
 
   // Plain video file
-  if (/\.(mp4|webm|mov)(\?|$)/i.test(url)) {
+  if (/\.(mp4|webm|mov)([?#]|$)/i.test(url)) {
     return (
       <video
         controls

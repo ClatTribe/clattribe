@@ -57,10 +57,14 @@ export function useFirstVisitTour(storageKey) {
         window.localStorage.setItem(storageKey, "1");
         return undefined;
       }
-      t = setTimeout(() => {
+      const begin = () => {
+        // never open on top of the "Complete your profile" form
+        const gate = window.__profileGate;
+        if (gate && gate !== "hidden") { t = setTimeout(begin, 500); return; }
         rememberTourSeen(storageKey);
         setRun(true);
-      }, 600);
+      };
+      t = setTimeout(begin, 600);
     } catch (e) {
       /* storage unavailable, never auto-run, never crash */
     }

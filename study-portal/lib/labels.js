@@ -17,11 +17,11 @@ function shortSectionName(title) {
     .trim();
   s = s || raw;
   var canon = {
-    "quantitative ability": "QA",
-    "quantitative aptitude": "QA",
-    "verbal ability": "VA",
-    "logical reasoning": "LR",
-    "data interpretation": "DI",
+    "english language": "English",
+    "current affairs including general knowledge": "GK",
+    "legal reasoning": "Legal",
+    "logical reasoning": "Logical",
+    "quantitative techniques": "Quant",
     "short answer": "SA",
   };
   var mapped = canon[s.toLowerCase()];

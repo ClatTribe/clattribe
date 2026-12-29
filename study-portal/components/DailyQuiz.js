@@ -10,7 +10,7 @@ export const QUIZ_LENGTH = 10;
 export function verdictFor(right, total) {
   const pct = total ? right / total : 0;
   if (pct === 1)
-    return "Perfect 10. Every student in India saw these questions today and you cleared the board.";
+    return "Perfect 10. Every student here gets these questions today and you cleared the board.";
   if (pct >= 0.8)
     return `${right}/${total}, strong. The ones you missed are today's revision list; fix them while they're fresh.`;
   if (pct >= 0.5)
@@ -182,7 +182,7 @@ export default function DailyQuiz({ userData, onExit, onSimComplete, banked, pre
             <ArrowLeft size={15} /> DSB Challenge
           </button>
           <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--c-brand-gold)", marginBottom: 8 }}>
-            Daily Mission · Same 10 for all of India
+            Daily Mission · Same 10 for every student
           </div>
           <h1 className="ds-display" style={{ fontSize: "clamp(24px, 3.6vw, 32px)", lineHeight: 1.1 }}>
             Daily QA <span className="ds-accent ds-grad-text">Quiz.</span>

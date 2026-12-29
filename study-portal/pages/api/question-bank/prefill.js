@@ -7,60 +7,26 @@
  * Cron hits this once a day.  We pick the subject for that day of the week,
  * find the 2 most-depleted topics, and generate 20 questions each.
  *
- *   Day 0 (Sun) → Quantitative Ability
- *   Day 1 (Mon) → Verbal Ability
- *   Day 2 (Tue) → Logical Reasoning
- *   Day 3 (Wed) → Data Interpretation
- *   Day 4 (Thu) → Quantitative Ability (second pass)
- *   Day 5 (Fri) → Verbal Ability (second pass)
- *   Day 6 (Sat) → Logical Reasoning (second pass)
+ *   Days 0 to 6 take the five CLAT sections in turn (see SUBJECT_ROTATION).
  *
  * You can also call it manually:
  *   POST /api/question-bank/prefill
- *   { "subject": "Verbal Ability", "difficulty": "medium", "topicsPerRun": 3 }
+ *   { "subject": "Legal Reasoning", "difficulty": "medium", "topicsPerRun": 3 }
  *   Header: Authorization: Bearer <CRON_SECRET>
  */
 
 export const config = { runtime: "edge" };
 
+import { SECTIONS } from "@/lib/exam";
+import { TOPICS } from "@/lib/clatTopics";
 import { requireEdgeAdmin, isCronRequest } from "@/lib/edgeAuth";
 
 // ── Topic lists (same as CustomTestGenerator presets) ────────────────────────
 
-const QA_TOPICS = [
-  "Percentages", "Time Speed & Distance", "Profit & Loss", "Ratio & Proportion",
-  "Simple & Compound Interest", "Averages", "Time & Work", "Mixture & Alligation",
-  "Algebra", "Quadratic Equations", "Indices", "Progression & Series",
-  "Number System", "HCF & LCM", "Remainder", "Permutation & Combination",
-  "Probability", "Geometry", "Mensuration", "Coordinate Geometry",
-];
-
-const VA_TOPICS = [
-  "Reading Comprehension", "Para Jumbles", "Sentence Correction", "Fill in the Blanks",
-  "Synonyms & Antonyms", "Idioms & Phrases", "Grammar", "Critical Reasoning",
-  "Para-Completion", "Vocabulary", "Active & Passive Voice", "Analogies",
-];
-
-const LR_TOPICS = [
-  "Puzzles", "Arrangements", "Coding & Decoding", "Blood Relations",
-  "Syllogisms", "Logical Sequence", "Directions", "Clocks & Calendars",
-  "Venn Diagrams", "Statement & Conclusion", "Data Sufficiency", "Input & Output",
-];
-
-const DI_TOPICS = [
-  "Tables", "Bar Graphs", "Pie Charts", "Line Graphs",
-  "Caselets", "Mixed DI Sets",
-];
-
-const SUBJECT_ROTATION = [
-  { subject: "Quantitative Ability", topics: QA_TOPICS },
-  { subject: "Verbal Ability",       topics: VA_TOPICS },
-  { subject: "Logical Reasoning",    topics: LR_TOPICS },
-  { subject: "Data Interpretation",  topics: DI_TOPICS },
-  { subject: "Quantitative Ability", topics: QA_TOPICS },   // second pass
-  { subject: "Verbal Ability",       topics: VA_TOPICS },
-  { subject: "Logical Reasoning",    topics: LR_TOPICS },
-];
+const topicsOf = (key) => TOPICS.filter((t) => t[1] === key).map((t) => t[3]);
+const day = (key) => ({ subject: SECTIONS.find((x) => x.key === key).name, topics: topicsOf(key) });
+// Legal reasoning and GK carry the most marks, so they come twice a week.
+const SUBJECT_ROTATION = ["LG", "EN", "GK", "LR", "QT", "LG", "GK"].map(day);
 
 const MIN_BANK_SIZE  = 100; // replenish when a topic has fewer than this
 const GENERATE_COUNT = 40;  // questions to generate per depleted topic

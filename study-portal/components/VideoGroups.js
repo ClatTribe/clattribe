@@ -82,20 +82,28 @@ const serifStyle = {
 
 const TOPICS = [
   {
-    key: "quant",
-    label: "Quant",
-    full: "Quantitative Ability",
-    gradient: "linear-gradient(135deg, #78350F 0%, #B45309 60%, #FFCC00 100%)",
-    accent: "#FFCC00",
-    icon: "𝒙²",
-  },
-  {
-    key: "verbal",
-    label: "Verbal",
-    full: "Verbal Ability",
+    key: "english",
+    label: "English",
+    full: "English Language",
     gradient: "linear-gradient(135deg, #14532D 0%, #16A34A 60%, #4ADE80 100%)",
     accent: "#4ADE80",
     icon: "Aa",
+  },
+  {
+    key: "gk",
+    label: "GK",
+    full: "Current Affairs including General Knowledge",
+    gradient: "linear-gradient(135deg, #1E3A8A 0%, #2563EB 60%, #60A5FA 100%)",
+    accent: "#60A5FA",
+    icon: "◎",
+  },
+  {
+    key: "legal",
+    label: "Legal",
+    full: "Legal Reasoning",
+    gradient: "linear-gradient(135deg, #78350F 0%, #B45309 60%, #FFCC00 100%)",
+    accent: "#FFCC00",
+    icon: "§",
   },
   {
     key: "logical",
@@ -106,12 +114,12 @@ const TOPICS = [
     icon: "◇",
   },
   {
-    key: "pi",
-    label: "PI Prep",
-    full: "Personal Interview",
+    key: "quant",
+    label: "Quant",
+    full: "Quantitative Techniques",
     gradient: "linear-gradient(135deg, #7F1D1D 0%, #DC2626 60%, #F87171 100%)",
     accent: "#F87171",
-    icon: "✦",
+    icon: "%",
   },
 ];
 

@@ -33,9 +33,8 @@ export default function ConsistencyStrip() {
         // one mission credit per trainer per day
         const missionKeys = new Set(daily.map((r) => `${r.trainer}-${String(r.created_at).slice(0, 10)}`));
         const days = new Set(weekRuns.map((r) => String(r.created_at).slice(0, 10)));
-        const weeklyDi = weekRuns.some((r) => r.trainer === "weekly-di");
         const totalXp = Array.isArray(xpRes?.data) && xpRes.data.length ? xpRes.data[0].total_xp || 0 : 0;
-        if (alive) setData({ missions: Math.min(21, missionKeys.size), days: days.size, weeklyDi, totalXp });
+        if (alive) setData({ missions: Math.min(21, missionKeys.size), days: days.size, totalXp });
       } catch (e) {
         if (alive) setData(false);
       }
@@ -61,7 +60,6 @@ export default function ConsistencyStrip() {
       </div>
       <div className="flex items-stretch flex-wrap" style={{ marginTop: 12 }}>
         {cell("Missions this week", `${data.missions} / 21`, "3 daily trainers × 7 days")}
-        {cell("Weekly DI", data.weeklyDi ? "banked ✓" : "not yet", data.weeklyDi ? "fresh set Monday" : "one set, resets Monday")}
         {cell("Active days this week", `${data.days} / 7`, "any trainer counts")}
         {cell("Total XP", data.totalXp, "all-time, cheat-proof")}
       </div>

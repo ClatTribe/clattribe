@@ -2,11 +2,9 @@
 import { supabase } from "@/utils/supabaseClient";
 import { useEffect, useMemo, useState } from "react";
 import { useNMNContext } from "./NMNContext";
-import { Flame, Target, BarChart3, Skull, Zap, ArrowRight, BookOpen } from "lucide-react";
+import { Flame, Target, Skull, Zap, ArrowRight, BookOpen } from "lucide-react";
 import SkipOrSolve from "./SkipOrSolve";
 import GulpProtocol from "./GulpProtocol";
-import WeeklyDI from "./WeeklyDI";
-import { startOfWeekISO } from "@/lib/rotation";
 import DailyRCTrainer from "./DailyRCTrainer";
 import DailyQuiz from "./DailyQuiz";
 import BadgeVault from "./BadgeVault";
@@ -72,11 +70,6 @@ export default function DSBChallenge({ userData }) {
   const [todayQuiz, setTodayQuiz] = useState(false);
   const [todayGulp, setTodayGulp] = useState(false);
   const [todaySos, setTodaySos] = useState(false);
-  const [weekDi, setWeekDi] = useState(false); // Weekly DI banked this ISO week?
-  // "NEW" pill on the Weekly DI card until the student banks their
-  // FIRST run ever, then it never shows again (their own trainer_runs
-  // are the state; no schema change, no localStorage).
-  const [everDi, setEverDi] = useState(true); // assume seen until proven new
   const [activeTrainer, setActiveTrainer] = useState(() => {
     // Dashboard deep link (Daily RC tile): open a trainer directly.
     try {
@@ -125,25 +118,6 @@ export default function DSBChallenge({ userData }) {
         setTodaySos(done.has("skip-or-solve"));
         setTodayRc(done.has("daily-rc"));
       });
-
-    // Weekly DI runs on a weekly clock (resets Monday), not daily
-    supabase
-      .from("trainer_runs")
-      .select("id")
-      .eq("user", userData.email)
-      .eq("trainer", "weekly-di")
-      .gte("created_at", startOfWeekISO())
-      .limit(1)
-      .then(({ data }) => setWeekDi(Boolean(data && data.length)));
-
-    // Ever banked a Weekly DI? Drives the one-time "NEW" pill.
-    supabase
-      .from("trainer_runs")
-      .select("id")
-      .eq("user", userData.email)
-      .eq("trainer", "weekly-di")
-      .limit(1)
-      .then(({ data }) => setEverDi(Boolean(data && data.length)));
   }, [userData?.email, activeTrainer, sim]);
 
   const lvl = useMemo(() => levelFromXp(xp?.total_xp || 0), [xp]);
@@ -157,14 +131,14 @@ export default function DSBChallenge({ userData }) {
 
   // The Sim Room trio, stage order matches the stepper.
   const STAGES = ["daily-quiz", "gulp-protocol", "skip-or-solve"];
-  const STAGE_NAMES = ["QA Quiz", "Gulp", "Skip/Solve"];
+  const STAGE_NAMES = ["Daily quiz", "Gulp", "Skip/Solve"];
   const STAGE_KEYS = ["quiz", "gulp", "sos"];
 
   const missions = [
     {
       done: todayQuiz,
       title: "Daily quiz",
-      sub: "10 questions · same set for all of India today",
+      sub: "10 questions · same set for every student today",
       xp: "+40 XP",
       onClick: () => setActiveTrainer("daily-quiz"),
     },
@@ -221,7 +195,6 @@ export default function DSBChallenge({ userData }) {
     { Icon: BookOpen, name: "Daily RC", tag: "Hard reading · new passage daily", desc: "One tough passage a day across mixed genres, five close-call questions. Gulp uses the same passage.", live: true, done: todayRc, open: () => setActiveTrainer("daily-rc") },
     { Icon: Target, name: "Skip or Solve", tag: "Decision trainer", desc: "8 seconds a question. Solve the scorers, skip the traps.", live: true, done: todaySos, open: () => setActiveTrainer("skip-or-solve") },
     { Icon: Zap, name: "Gulp Protocol", tag: "Speed reading", desc: "Today's RC passage in 3–5 word chunks at 350+ WPM, then its questions. One set of answers banks both.", live: true, done: todayGulp, open: () => setActiveTrainer("gulp-protocol") },
-    { Icon: BarChart3, name: "Weekly DI", tag: "Data interpretation · resets Monday", desc: "One very hard set a week: tables, caselets and puzzles, five questions, one attempt. No feedback until you submit.", live: true, done: weekDi, doneLabel: "Review this week's run", isNew: !everDi, open: () => setActiveTrainer("weekly-di") },
   ];
 
   // ── All hooks above this line, early returns start here ──
@@ -265,7 +238,7 @@ export default function DSBChallenge({ userData }) {
           </h2>
           <div className="grid gap-3 mt-5" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))" }}>
             {[
-              ["QA quiz", simSummary.quiz],
+              ["Daily quiz", simSummary.quiz],
               ["Gulp and Daily RC", simSummary.gulp],
               ["Skip or Solve", simSummary.sos],
             ].map(([l, v]) => (
@@ -306,10 +279,6 @@ export default function DSBChallenge({ userData }) {
   if (activeTrainer === "daily-rc") {
     return <DailyRCTrainer userData={userData} onExit={() => setActiveTrainer(null)} />;
   }
-  if (activeTrainer === "weekly-di") {
-    return <WeeklyDI userData={userData} onExit={() => setActiveTrainer(null)} />;
-  }
-
   return (
     <div className="w-full flex flex-col overflow-y-auto pr-0 md:pr-4" style={{ color: "var(--c-text-primary)", textAlign: "left" }}>
       {/* ── Header, D1 quiet chrome ── */}
@@ -425,8 +394,8 @@ export default function DSBChallenge({ userData }) {
         <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--c-brand-gold)" }}>Skill trainers</div>
         <span style={{ fontSize: 11.5, color: "var(--c-text-tertiary)" }}>only at CLATutor</span>
       </div>
-      <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-8" data-tour="dsb-trainers">
-        {trainers.map(({ Icon, name, tag, desc, red, live, done, doneLabel, isNew, open }) => (
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-8" data-tour="dsb-trainers">
+        {trainers.map(({ Icon, name, tag, desc, red, live, done, open }) => (
           <div
             key={name}
             onClick={live ? open : undefined}
@@ -446,17 +415,12 @@ export default function DSBChallenge({ userData }) {
             </div>
             <div style={{ fontSize: 14, fontWeight: 700, color: "var(--c-text-primary)", display: "flex", alignItems: "center", gap: 7 }}>
               {name}
-              {isNew && (
-                <span style={{ fontSize: 8.5, fontWeight: 800, letterSpacing: "0.09em", textTransform: "uppercase", borderRadius: 999, padding: "2.5px 8px", background: "var(--c-stat-grad)", color: "#FFFFFF" }}>
-                  New
-                </span>
-              )}
             </div>
             <div style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: red ? "var(--c-danger)" : "var(--c-brand-gold)", margin: "3px 0 7px" }}>{tag}</div>
             <p style={{ fontSize: 12, color: "var(--c-text-secondary)", lineHeight: 1.55 }}>{desc}</p>
             {live ? (
               <div className="inline-flex items-center gap-1.5" style={{ marginTop: 10, fontSize: 11.5, fontWeight: 700, color: done ? "var(--c-success)" : "var(--c-brand-gold)" }}>
-                {done ? doneLabel || "Review today's run" : "Play now"} <ArrowRight size={13} />
+                {done ? "Review today's run" : "Play now"} <ArrowRight size={13} />
               </div>
             ) : (
               <div style={{ marginTop: 10, fontSize: 10.5, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--c-text-tertiary)" }}>Coming soon</div>
@@ -499,7 +463,7 @@ export default function DSBChallenge({ userData }) {
                     <span style={{ display: "block", fontSize: 13.5, fontWeight: 700, color: "var(--c-brand-gold)" }}>You</span>
                     {gap > 0 && (
                       <span style={{ display: "block", fontSize: 10, letterSpacing: "0.06em", color: "var(--c-text-tertiary)" }}>
-                        {gap} XP TO #3, ek quiz aur ek trainer run
+                        {gap} XP TO #3, one quiz and one trainer run
                       </span>
                     )}
                   </span>

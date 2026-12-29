@@ -83,6 +83,9 @@ export default function ProfileGate() {
     })();
   }, []);
 
+  // the page tours wait until this form is done (see useFirstVisitTour)
+  useEffect(() => { window.__profileGate = state; return () => { window.__profileGate = undefined; }; }, [state]);
+
   if (state !== "open" && state !== "year") return null;
 
   const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.value }));

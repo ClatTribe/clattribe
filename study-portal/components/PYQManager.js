@@ -1459,9 +1459,9 @@ function Shelf({ exams, meta, attempts, onPick }) {
       {/* Header. D1 quiet chrome */}
       <PageHeader
         kicker="PYQ Papers"
-        title="Every past paper, every"
-        accent="exam."
-        subtitle="Real questions from past papers. Filter, attempt, track."
+        title="Past papers and"
+        accent="sample papers."
+        subtitle="Past papers and sample papers in one place. Filter, attempt, track."
       />
 
       {/* Open stat strip, no boxes, hairline separators */}
@@ -1474,7 +1474,7 @@ function Shelf({ exams, meta, attempts, onPick }) {
         <ShelfStat
           label="Questions"
           value={totalQs.toLocaleString()}
-          caption={minYear != null ? `${minYear}–${maxYear} papers` : "across all years"}
+          caption={minYear != null ? `${minYear === maxYear ? minYear : `${minYear}–${maxYear}`} papers` : "across all years"}
         />
         <ShelfStat
           label="You've attempted"
@@ -1546,7 +1546,7 @@ function ExamRow({ exam, meta, attempts, onClick, soon, last }) {
     if (attempts && attempts[id]) attempted++;
   });
   const pct = total > 0 ? Math.min(100, Math.round((attempted / total) * 100)) : 0;
-  const yrRange = meta && meta.minYear != null ? `${meta.minYear}–${meta.maxYear}` : null;
+  const yrRange = meta && meta.minYear != null ? (meta.minYear === meta.maxYear ? `${meta.minYear}` : `${meta.minYear}–${meta.maxYear}`) : null;
   const metaBits = [
     `${total.toLocaleString()} question${total === 1 ? "" : "s"}`,
     yrRange,

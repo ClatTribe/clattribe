@@ -2,27 +2,10 @@ const scoring = require("./scoring");
 
 const PER_CHAPTER = 4, MAX_CHAPTERS = 3, SECONDS_PER_Q = 90;
 
-// chapter key → name shown to the student + approved topic ids (qbank_topics)
-const CHAPTERS = {
-  percent: ["Percentages", [1]], profit: ["Profit and Loss", [2]], interest: ["Simple and Compound Interest", [3]],
-  ratio: ["Ratio, Proportion and Variation", [4]], average: ["Averages", [5]], mixture: ["Mixtures and Alligations", [6]],
-  work: ["Time and Work", [7]], speed: ["Time, Speed and Distance", [8]], linear: ["Linear Equations", [9]],
-  quadratic: ["Quadratic Equations", [10]], inequality: ["Inequalities and Modulus", [11]], identity: ["Algebraic Identities", [12]],
-  log: ["Logarithms, Surds and Indices", [13, 14]], progression: ["Progressions and Series", [15, 21]], function: ["Functions", [16]],
-  complex: ["Complex Numbers", [18]], binomial: ["Binomial Theorem", [19]], matrix: ["Matrices and Determinants", [20]],
-  number: ["Number System", [22, 23, 24, 25, 26]], simplify: ["Simplification", [27]], geometry: ["Geometry", [28, 29, 30]],
-  coordinate: ["Coordinate Geometry", [31]], mensuration: ["Mensuration", [32, 33]], trig: ["Trigonometry", [34]],
-  pnc: ["Permutation and Combination", [35]], probability: ["Probability", [36]], sets: ["Set Theory", [37]],
-  di: ["Data Interpretation", [39, 40, 41, 42, 43]], sufficiency: ["Data Sufficiency", [44, 61]], series: ["Series", [45]],
-  coding: ["Coding and Decoding", [47]], blood: ["Blood Relations", [48]], direction: ["Direction Sense", [49]],
-  seating: ["Seating Arrangement", [50]], puzzle: ["Logical Puzzles", [51]], syllogism: ["Syllogisms", [53]],
-  codedineq: ["Coded Inequality", [55]], venn: ["Venn Diagrams", [58]],
-  parajumble: ["Para-jumbles", [65, 67]], completion: ["Para Completion", [66]], correction: ["Sentence Correction", [68, 69]],
-  blanks: ["Fill in the Blanks", [70]], vocab: ["Vocabulary", [71, 73]], idiom: ["Idioms and Phrasal Verbs", [72]],
-  voice: ["Voice and Narration", [74]], analogy: ["Verbal Analogy", [75]], reasoning: ["Critical Reasoning", [54, 76]],
-};
-const BY_TOPIC = {};
-Object.keys(CHAPTERS).forEach((k) => CHAPTERS[k][1].forEach((t) => { BY_TOPIC[t] = k; }));
+// chapter key → name shown to the student. The keys and topic ids live in lib/clatTopics.js.
+const { TOPICS } = require("./clatTopics");
+const CHAPTERS = {}, BY_TOPIC = {};
+TOPICS.forEach(([id, , key, name]) => { CHAPTERS[key] = [name, [id]]; BY_TOPIC[id] = key; });
 const chapterName = (k) => (CHAPTERS[k] ? CHAPTERS[k][0] : k);
 
 // Marks lost per chapter: a question left = its marks, a wrong MCQ = marks

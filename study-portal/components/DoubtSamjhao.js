@@ -228,6 +228,11 @@ export default function DoubtSamjhao({ userData }) {
         setBusy(false);
         return;
       }
+      if (e.status === 503) {
+        setAskError(t("Naye doubts ka AI jawab abhi on nahi hai. Connect se mentor ko poochho, ya apna galat question chuno.", "AI answers for new doubts are not switched on yet. Ask a mentor from Connect, or pick one of your wrong questions."));
+        setBusy(false);
+        return;
+      }
       setAskError(t("Samjhao abhi available nahi. Thodi der mein try karo.", "Samjhao isn't available right now. Try again in a bit."));
       setBusy(false);
       return;
@@ -402,7 +407,7 @@ export default function DoubtSamjhao({ userData }) {
             <div style={{ padding: "14px 0", fontSize: 13, color: "var(--c-text-secondary)", lineHeight: 1.6 }}>
               {t(
                 "Abhi koi galat question collect nahi hua. Koi test do, ya bas apna sawaal type karo.",
-                "No wrong questions collected yet. Take a test, or just type your question."
+                "No wrong questions collected yet. Take a concept test, or just type your question."
               )}
             </div>
           )}

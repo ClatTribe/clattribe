@@ -757,6 +757,7 @@ function LevelDrawer({ mCat, levels, plays, isAdmin, onClose, onStart, onViewRes
           // Time handling: treat <200 as minutes, >=200 as seconds
           const rawTime = Number(level.time) || 0;
           const minutes = rawTime > 0 ? (rawTime >= 200 ? Math.floor(rawTime / 60) : rawTime) : 0;
+          const nq = level.questions?.length || Number(level.count) || 0;
           // Difficulty band from title
           const t = (level.title || "").toLowerCase();
           const diffBand = /easy/.test(t) ? "easy" : (/moderate|medium/.test(t) ? "moderate" : (/diff|hard/.test(t) ? "difficult" : null));
@@ -821,11 +822,11 @@ function LevelDrawer({ mCat, levels, plays, isAdmin, onClose, onStart, onViewRes
                   )}
                 </div>
                 <div style={{ fontSize: 12, color: "var(--c-text-tertiary)", display: "flex", gap: 10, flexWrap: "wrap" }}>
-                  {level.questions && level.questions.length > 0 && (
-                    <span><b style={{ color: "var(--c-text-secondary)", fontWeight: 600 }}>{level.questions.length}</b> questions</span>
+                  {nq > 0 && (
+                    <span><b style={{ color: "var(--c-text-secondary)", fontWeight: 600 }}>{nq}</b> questions</span>
                   )}
                   {minutes > 0 && (
-                    <span>· <b style={{ color: "var(--c-text-secondary)", fontWeight: 600 }}>{minutes}</b> min</span>
+                    <span>{nq > 0 ? "· " : ""}<b style={{ color: "var(--c-text-secondary)", fontWeight: 600 }}>{minutes}</b> min</span>
                   )}
                   {completed && typeof play.score === "number" && (
                     <span>· You scored <b style={{ color: "var(--c-text-secondary)", fontWeight: 600 }}>{play.score}</b></span>
