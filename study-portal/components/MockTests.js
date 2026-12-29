@@ -220,7 +220,9 @@ export default function MockTests({ enrolled = [], role = "user" }) {
       .select("*")
       .order("seq", { ascending: true });
     if (data) {
-      const visible = isAdmin ? data : data.filter(isCategoryVisible);
+      // "__internal__" only holds generated concept and section tests, never show it
+      const real = data.filter((c) => c.title !== "__internal__");
+      const visible = isAdmin ? real : real.filter(isCategoryVisible);
       setCategories(visible);
     }
   }
@@ -231,7 +233,9 @@ export default function MockTests({ enrolled = [], role = "user" }) {
       .select("*")
       .order("seq", { ascending: true });
     if (data) {
-      const visible = isAdmin ? data : data.filter(isCategoryVisible);
+      // "__internal__" only holds generated concept and section tests, never show it
+      const real = data.filter((c) => c.title !== "__internal__");
+      const visible = isAdmin ? real : real.filter(isCategoryVisible);
       setAllCategories(visible);
     }
   }
@@ -906,6 +910,7 @@ export default function MockTests({ enrolled = [], role = "user" }) {
                 alignItems: "center",
                 gap: 4,
                 alignSelf: "flex-start",
+                whiteSpace: "nowrap",
                 marginTop: 14,
                 textDecoration: "none",
               }}

@@ -115,7 +115,7 @@ function CustomTestGenerator({ userData, role }) {
       .from("mock_categories")
       .select("*")
       .order("seq");
-    if (data) setMockCategories(data);
+    if (data) setMockCategories(data.filter((c) => c.title !== "__internal__"));
   }
 
   async function loadCourses() {

@@ -912,7 +912,7 @@ export default function Dashboard({ userData }) {
           <div className="ds-stat-value" style={{ fontSize: 24, lineHeight: 1.2, marginTop: 1, width: "max-content" }}>
             {dashStats.streak > 0 ? dashStats.streak : "-"}
             {dashStats.streak > 0 && (
-              <span style={{ fontSize: 13, WebkitTextFillColor: "var(--c-text-tertiary)" }}>{t(" din", " days")}</span>
+              <span style={{ fontSize: 13, WebkitTextFillColor: "var(--c-text-tertiary)" }}>{t(" din", dashStats.streak === 1 ? " day" : " days")}</span>
             )}
           </div>
           <div style={{ display: "flex", gap: 5, marginTop: 7 }}>
