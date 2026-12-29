@@ -33,16 +33,15 @@ export const capsuleClaim = (key: string, reminder: Reminder, edition: Edition) 
 export function buildCapsuleMail(reminder: Reminder, edition: Edition): Mail {
   const name = firstName(reminder.name);
   const unsubscribe = `${siteUrl}/api/followups/unsubscribe?t=${reminder.token}`;
-  const [first, ...rest] = edition.stories;
+  const [first] = edition.stories;
   const question = edition.passage.questions[0];
   return {
     subject: `GK capsule: ${first.title}`,
     unsubscribe,
     ...layout({
-      preview: `Also today: ${rest.map((s) => s.title).join(". ")}`,
       headline: "Your GK capsule for today.",
       blocks: [
-        p(name ? `Good morning, ${name}.` : "Good morning."),
+        p(name ? `Good morning, ${name}. Here is your GK capsule for today.` : "Good morning. Here is your GK capsule for today."),
         list(edition.stories.map((s) => `**${s.title}**. ${s.what}`)),
         lesson("Try this before you open the capsule", [question.q, ...question.options.map((o, i) => `**${"ABCD"[i]}.** ${o}`)]),
         p("The answer, the law behind each story and four more questions are in the capsule."),

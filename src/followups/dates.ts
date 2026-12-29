@@ -75,10 +75,10 @@ export function buildDateMail(reminder: Reminder, due: DueDate[]): Mail {
     subject: titles.length === 1 ? `${titles[0]}: ${due[0].when}` : `${titles.length} law entrance dates you asked us to watch`,
     unsubscribe,
     ...layout({
-      preview: due.map((d) => `${d.row.title}: ${d.when}`).join(". "),
       headline: titles.length === 1 ? "A date you asked us to watch." : "Dates you asked us to watch.",
       blocks: [
         p(name ? `Hi ${name},` : "Hello,"),
+        p(titles.length === 1 ? "You asked us to watch this date:" : "You asked us to watch these dates:"),
         list(due.map((d) => `**${d.row.title}** (${d.row.colleges}). ${d.line} [Official site](${d.row.url})`)),
         p("Always confirm the date on the official site before you act, because colleges change them."),
         button("See all dates", `${siteUrl}/air1#forms`),
