@@ -35,7 +35,7 @@ export default function Screens({ live }: { live: string[] }) {
       {live.includes(STUDY_PORTAL) && (
         <Screen
           side={1}
-          image="/screens/portal.webp"
+          image="/screens/study-portal.webp"
           title="A study portal with classes, tests and mocks"
           text="Watch recorded classes, take full CLAT mocks, and see where your marks went after every test."
           href={STUDY_PORTAL}
