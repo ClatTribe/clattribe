@@ -45,6 +45,16 @@ const nextConfig: NextConfig = {
     }));
   },
 
+  // The student portal (study-portal/) is its own Vercel project, built with
+  // basePath /study-portal. Visitors stay on this site's address.
+  async rewrites() {
+    const portal = 'https://clatutor-portal.vercel.app';
+    return [
+      { source: '/study-portal', destination: `${portal}/study-portal` },
+      { source: '/study-portal/:path*', destination: `${portal}/study-portal/:path*` },
+    ];
+  },
+
   // Add empty turbopack config to silence the warning
   turbopack: {},
 };
