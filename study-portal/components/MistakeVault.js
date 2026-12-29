@@ -749,7 +749,7 @@ export default function MistakeVault({ userData }) {
               kicker="Review"
               title="Mistake"
               accent="Vault."
-              subtitle="Every missed question lands here on its own. Redo it on schedule and it leaves for good."
+              subtitle="Every question you miss in a concept test lands here on its own. Redo it on schedule and it leaves for good."
               right={
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 18 }}>
                   <button
@@ -1133,7 +1133,7 @@ export default function MistakeVault({ userData }) {
             )}
             {q.title && <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.5 }}>{q.title}</div>}
             {q.question && (
-              <div className={"qcontent qforce " + (q.title ? "mt-2" : "")} style={{ fontSize: 15, lineHeight: 1.6, maxHeight: "30vh", overflowY: "auto", overflowX: "auto", wordBreak: "break-word" }} dangerouslySetInnerHTML={{ __html: tidyQuestion(q.question) }} />
+              <div className={"qcontent qforce " + (q.title ? "mt-2" : "")} style={{ fontSize: 15, lineHeight: 1.6, overflowX: "auto", wordBreak: "break-word" }} dangerouslySetInnerHTML={{ __html: tidyQuestion(q.question) }} />
             )}
             <div className="grid gap-2.5 mt-4">
               {Array.isArray(q.options) && q.options.map((o, d) => {

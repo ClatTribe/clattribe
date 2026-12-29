@@ -16,6 +16,7 @@ import { useNMNContext } from "./NMNContext";
 import { CtoLocal } from "@/utils/DateUtil";
 import { pickAutoLiveMock, isNewMock } from "@/lib/featuredMock";
 import AllIndiaCalendar from "./AllIndiaCalendar";
+import { ALL_INDIA } from "@/lib/allIndia";
 import { openUpsell } from "@/lib/demo";
 import {
   isAfter,
@@ -219,7 +220,9 @@ export default function MockTests({ enrolled = [], role = "user" }) {
       .select("*")
       .order("seq", { ascending: true });
     if (data) {
-      const visible = isAdmin ? data : data.filter(isCategoryVisible);
+      // "__internal__" only holds generated concept and section tests, never show it
+      const real = data.filter((c) => c.title !== "__internal__");
+      const visible = isAdmin ? real : real.filter(isCategoryVisible);
       setCategories(visible);
     }
   }
@@ -230,7 +233,9 @@ export default function MockTests({ enrolled = [], role = "user" }) {
       .select("*")
       .order("seq", { ascending: true });
     if (data) {
-      const visible = isAdmin ? data : data.filter(isCategoryVisible);
+      // "__internal__" only holds generated concept and section tests, never show it
+      const real = data.filter((c) => c.title !== "__internal__");
+      const visible = isAdmin ? real : real.filter(isCategoryVisible);
       setAllCategories(visible);
     }
   }
@@ -820,7 +825,7 @@ export default function MockTests({ enrolled = [], role = "user" }) {
                 ? (differenceInSeconds(liveMock.endsAt, now) > 60 * 86400
                   ? "Open now - no deadline. Find it in the list below and attempt it whenever you have time."
                   : "Open now - closes " + format(liveMock.endsAt, "EEE d MMM, h:mm a") + ". Find it in the list below and attempt it.")
-                : "New mocks open weekly during exam season. Check back soon, or take an available one below."}
+                : "New mocks will be announced here. Until then, take one of the mocks below."}
             </div>
             <div
               style={{
@@ -905,6 +910,7 @@ export default function MockTests({ enrolled = [], role = "user" }) {
                 alignItems: "center",
                 gap: 4,
                 alignSelf: "flex-start",
+                whiteSpace: "nowrap",
                 marginTop: 14,
                 textDecoration: "none",
               }}
@@ -915,7 +921,7 @@ export default function MockTests({ enrolled = [], role = "user" }) {
         )}
       </div>
 
-      <AllIndiaCalendar tests={allTestsCombined} now={now} />
+      {ALL_INDIA.length > 0 && <AllIndiaCalendar tests={allTestsCombined} now={now} />}
 
       <div
         style={{

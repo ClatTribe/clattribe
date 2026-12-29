@@ -22,7 +22,7 @@ export default async function handler(req, res) {
     ]);
     if (!admin && !OPEN_FOR_STUDENTS) return res.status(403).json({ error: "closed" });
     if (!admin && mine.error) throw new Error(mine.error.message);
-    const ok = !!admin || (mine.data || []).some((e) => BOOK_COURSES.includes(Number(e.course)));
+    const ok = !!admin || (mine.data || []).some((e) => !BOOK_COURSES.length || BOOK_COURSES.includes(Number(e.course)));
     if (req.query.b == null) return res.status(200).json({ books: BOOKS, open: ok });
     const book = bookOf(String(req.query.b));
     if (!book) return res.status(404).json({ error: "none" });

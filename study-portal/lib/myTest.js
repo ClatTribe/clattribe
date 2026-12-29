@@ -2,12 +2,13 @@ const scoring = require("./scoring");
 
 const OPEN_FOR_STUDENTS = false;
 
-const { EXAM } = require("./exam");
+const { EXAM, SECTIONS: CLAT_SECTIONS } = require("./exam");
+const { TOPICS: CLAT_TOPICS, topicSection } = require("./clatTopics");
 const SEC_PER_Q = Math.round((EXAM.minutes * 60) / EXAM.questions);
 const EXAMS = {
-  clat: { name: "CLAT UG", qa: SEC_PER_Q, lr: SEC_PER_Q, di: SEC_PER_Q, va: SEC_PER_Q, sa: SEC_PER_Q, pos: EXAM.plus, neg: EXAM.minus, big: 30 },
+  clat: { name: "CLAT UG", q: SEC_PER_Q, sa: SEC_PER_Q, pos: EXAM.plus, neg: EXAM.minus, big: 30 },
 };
-const SECTIONS = [["QA", "Quantitative Aptitude"], ["DI", "Data Interpretation"], ["LR", "Logical Reasoning"], ["VA", "Verbal Ability"]];
+const SECTIONS = CLAT_SECTIONS.map((x) => [x.key, x.name]);
 const COUNT = { min: 5, max: 60, start: 10 }; 
 const maxFor = (cfg) => (cfg.time === "exam" && EXAMS[cfg.exam] ? EXAMS[cfg.exam].big : COUNT.max);
 const LEVELS = ["mixed", "easy", "moderate", "hard"];
@@ -15,14 +16,14 @@ const LEVEL_NAME = { easy: "Easy", moderate: "Moderate", hard: "Hard" };
 // Free students: a real test every day, with the best parts one step away.
 const FREE = { perDay: 1, count: 10, topics: 3, solutions: 3 };
 
-function sectionOf(topicId) { const t = Number(topicId); return t < 39 ? "QA" : t < 45 ? "DI" : t < 64 ? "LR" : t < 77 ? "VA" : "OTHER"; }
+const sectionOf = topicSection;
 const intIn = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
 
 // What the browser sent → a config we trust. A free student gets the free test whatever was sent.
-// sections = subjects ticked, topics = single topics chosen inside them. Nothing ticked = a mix of all four.
+// sections = subjects ticked, topics = single topics chosen inside them. Nothing ticked = a mix of all five.
 function cleanConfig(c, { paid } = {}) {
   const x = c || {};
-  let topics = [...new Set((Array.isArray(x.topics) ? x.topics : []).map(Number).filter((t) => Number.isInteger(t) && t >= 1 && t <= 76))];
+  let topics = [...new Set((Array.isArray(x.topics) ? x.topics : []).map(Number).filter((t) => Number.isInteger(t) && topicSection(t) !== "OTHER"))];
   if (!paid) topics = topics.slice(0, FREE.topics);
   const sections = SECTIONS.map((s) => s[0]).filter((s) => (Array.isArray(x.sections) && x.sections.includes(s)) || topics.some((t) => sectionOf(t) === s));
   const out = {
@@ -49,7 +50,7 @@ function partNames(cfg, nameOf) {
 
 function secondsFor(items, exam) {
   const e = EXAMS[exam] || EXAMS.clat;
-  return (items || []).reduce((a, i) => a + (i.y === "input" ? e.sa : e[{ QA: "qa", DI: "di", LR: "lr", VA: "va" }[sectionOf(i.t)]] || e.qa), 0);
+  return (items || []).reduce((a, i) => a + (i.y === "input" ? e.sa : e.q), 0);
 }
 // null = no timer. Rounded up to a full minute.
 function timeFor(cfg, items) {
@@ -75,7 +76,7 @@ function tierOf(c, cfg, asked) {
   const far = cfg.level === "mixed" ? 0 : Math.abs(STEP[c.l] - STEP[cfg.level]);
   return c.s ? (asked.has(c.t) ? 5 : 6) : asked.has(c.t) ? far : far ? 4 : 3;
 }
-const RC = 64, MIN_RC = 3;
+const RC = 23, MIN_RC = 3;
 function pick(cands, cfg, seed, askedIds) {
   const rnd = seeded(seed), asked = new Set((askedIds || cfg.topics).map(Number));
   const order = (cands || []).slice().sort((a, b) => (a.k < b.k ? -1 : 1)).map((c) => ({ c, r: rnd() })).sort((a, b) => a.r - b.r).map((x) => x.c);
@@ -127,10 +128,10 @@ function arrange(list) {
     .map(({ c }) => ({ k: c.k, t: c.t, l: c.l, y: c.y }));
 }
 
-// topic names as a student says them, and the groups of the Quantitative Aptitude list
-const NAMES = { 2: "Profit and Loss", 3: "Simple and Compound Interest", 4: "Ratio and Proportion", 6: "Mixtures and Alligations", 7: "Time and Work", 8: "Time, Speed and Distance", 11: "Inequalities and Modulus", 13: "Surds and Indices", 17: "Polynomials", 20: "Matrices and Determinants", 21: "Sequences and Series", 22: "Divisibility and Remainders", 23: "HCF and LCM", 25: "Base Systems", 26: "Integer Solutions", 27: "Simplification", 30: "Quadrilaterals and Polygons", 35: "Permutation and Combination", 37: "Set Theory", 40: "Bar Graphs", 41: "Line Graphs", 42: "Pie Charts", 43: "Mixed Sets", 44: "Data Sufficiency (Quant)", 46: "Analogy and Odd One Out", 47: "Coding and Decoding", 49: "Direction Sense", 52: "Ranking and Order", 53: "Syllogisms", 54: "Statements and Arguments", 56: "Input and Output", 57: "Clocks and Calendars", 58: "Venn Diagrams", 59: "Cubes and Dice", 60: "Mirror Images and Figures", 61: "Data Sufficiency (Reasoning)", 62: "Alphabet and Words", 66: "Para Completion", 68: "Sentence Correction", 72: "Idioms and Phrasal Verbs", 74: "Voice and Narration" };
+// topic names as a student says them
+const NAMES = Object.fromEntries(CLAT_TOPICS.map((t) => [t[0], t[3]]));
 const shortName = (t) => NAMES[Number(t.id)] || String(t.name || "Topic").replace(/&/g, "and");
-function groupOf(id) { const t = Number(id); return t > 38 ? "" : t <= 8 ? "Arithmetic" : t <= 21 ? "Algebra" : t <= 27 ? "Numbers" : t <= 34 ? "Geometry" : "Counting and Chance"; }
+const groupOf = () => "";
 
 function titleFor(topicNames) {
   const n = topicNames.length;

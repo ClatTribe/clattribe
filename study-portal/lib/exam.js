@@ -21,4 +21,15 @@ const SECTIONS = [
   { key: "LR", name: "Logical Reasoning" },
   { key: "QT", name: "Quantitative Techniques" },
 ];
-module.exports = { EXAM, SECTIONS };
+// Short names for tabs and chips, and the one place that reads a section out of a title.
+const SHORT = { EN: "English", GK: "GK", LG: "Legal", LR: "Logical", QT: "Quant" };
+function sectionKey(title) {
+  const s = String(title || "");
+  if (/quant|\bqt\b|math/i.test(s)) return "QT";
+  if (/legal|\blg\b|\blaw\b/i.test(s)) return "LG";
+  if (/logical|\blr\b/i.test(s)) return "LR";
+  if (/current affairs|general knowledge|\bgk\b/i.test(s)) return "GK";
+  if (/english|\ben\b|verbal|reading/i.test(s)) return "EN";
+  return null;
+}
+module.exports = { EXAM, SECTIONS, SHORT, sectionKey };

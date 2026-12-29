@@ -105,7 +105,11 @@ export default function Classes() {
       return null;
     }
     if (!enrollmentData || enrollmentData.length === 0) {
-      setBatches([]);
+      // staff have no enrolment of their own: an admin sees every live batch
+      const res = await axios.post("/api/isAdmin", {}, { headers: await getAuthHeaders() }).catch(() => null);
+      if (!res?.data?.success) { setBatches([]); return null; }
+      const { data: all } = await supabase.from("batches").select("*,course_id(*)").eq("status", "live").eq("is_deleted", false);
+      setBatches(all || []);
       return null;
     }
     const courseIds = enrollmentData
@@ -457,7 +461,7 @@ function BatchesView({ batches, isAdmin, isDemo, onOpenClasses, onOpenHistory })
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(360px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 360px), 1fr))",
             gap: 14,
           }}
         >
@@ -546,6 +550,7 @@ function BatchCard({ batch, isAdmin, isDemo, onEnter, onHistory }) {
         boxShadow: "var(--c-shadow-xs)",
         transition: "transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease",
         cursor: "pointer",
+        textAlign: "left",
       }}
       onClick={onEnter}
       onMouseEnter={(e) => {
@@ -1868,7 +1873,7 @@ function formatDurationLong(seconds) {
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
   if (h > 0) return `${h}h ${m}m`;
-  return `${m}m`;
+  return m ? `${m}m` : `${s}s`;
 }
 
 // Convert a raw recording URL into an embeddable iframe src.

@@ -101,7 +101,7 @@ async function updateCourse(a,b){
         courses && courses.map((i,d)=>{
           return <Card shadow="sm" className={`p-2 flex !flex-grow-0 flex-[25%] border-1 flex-col items-start justify-start w-full sf font-bold mt-4 cursor-pointer hover:bg-primary`} >
           
-            <Image fetchPriority="high" width={"100%"} className="w-full aspect-video object-cover" src={i?.image ?? 'https://developers.elementor.com/docs/assets/img/elementor-placeholder-image.png'}></Image>
+            {i?.image ? <Image fetchPriority="high" width={"100%"} className="w-full aspect-video object-cover" src={i.image}></Image> : null}
             
             <CardBody>
 

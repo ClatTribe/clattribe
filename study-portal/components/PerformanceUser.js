@@ -10,6 +10,7 @@ import { useLang } from "@/lib/lang";
 import PaperMockReport from "./PaperMockReport";
 import PYQReadiness from "./PYQReadiness";
 import ConsistencyStrip from "./ConsistencyStrip";
+import { SECTIONS, SHORT, sectionKey } from "@/lib/exam";
 
 // ── pure helpers ──────────────────────────────────────────────
 
@@ -32,14 +33,10 @@ export function trendPoints(plays) {
 }
 
 function sectionOfGroupTitle(title) {
-  const s = String(title || "");
-  if (/quant|\bqa\b/i.test(s)) return "QA";
-  if (/verbal|\bva\b/i.test(s)) return "VA";
-  if (/logical|\blr\b/i.test(s)) return "LR";
-  return null;
+  return sectionKey(title);
 }
 
-// chapter name → "QA" | "VA" | "LR" | null via the concept tree
+// chapter name → one of the five CLAT section keys or null via the concept tree
 // (categories.title match, categories.parent → groups.title).
 export function sectionOf(chapterName, tree) {
   try {
@@ -104,7 +101,9 @@ function poolAccuracy(seqPlays) {
 }
 
 const MONO = "'JetBrains Mono', monospace";
-const SECTION_LABELS = { QA: "Quant", VA: "Verbal", LR: "Logical" };
+const SECTION_LABELS = SHORT;
+const SECTION_KEYS = SECTIONS.map((x) => x.key);
+const perSection = (make) => Object.fromEntries(SECTION_KEYS.map((k) => [k, make()]));
 
 export default function PerformanceUser() {
   // Language toggle, hook first, above every early return.
@@ -222,7 +221,7 @@ export default function PerformanceUser() {
   const worst = trusted.length >= 2 ? trusted.reduce((a, b) => (b.acc < a.acc ? b : a)) : null;
 
   // section split: lifetime accuracy from chapter stats…
-  const secAgg = { QA: { a: 0, c: 0 }, VA: { a: 0, c: 0 }, LR: { a: 0, c: 0 } };
+  const secAgg = perSection(() => ({ a: 0, c: 0 }));
   (Array.isArray(chapterStats) ? chapterStats : []).forEach((row) => {
     const s = sectionOf(row?.chapter, tree);
     if (!s) return;
@@ -232,7 +231,7 @@ export default function PerformanceUser() {
   // …and 30-day delta from plays mapped through the tree's levels
   const um = uuidSectionMap(tree);
   const cutoff = Date.now() - 30 * 86400000;
-  const win = { QA: { rc: 0, rt: 0, pc: 0, pt: 0 }, VA: { rc: 0, rt: 0, pc: 0, pt: 0 }, LR: { rc: 0, rt: 0, pc: 0, pt: 0 } };
+  const win = perSection(() => ({ rc: 0, rt: 0, pc: 0, pt: 0 }));
   (Array.isArray(plays) ? plays : []).forEach((p) => {
     const s = um[p?.test_uuid];
     if (!s || !Array.isArray(p?.report)) return;
@@ -250,7 +249,7 @@ export default function PerformanceUser() {
       }
     });
   });
-  const sections = ["QA", "VA", "LR"].map((s) => {
+  const sections = SECTION_KEYS.map((s) => {
     const acc = secAgg[s].a ? Math.round((100 * secAgg[s].c) / secAgg[s].a) : null;
     const w = win[s];
     const delta =

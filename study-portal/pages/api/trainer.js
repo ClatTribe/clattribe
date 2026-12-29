@@ -1,7 +1,7 @@
 import { getAuthUser } from "@/lib/apiAuth";
 import { serversupabase as sb } from "@/utils/supabaseClient";
 import { istDay, istDayStartISO, istDateKey } from "@/lib/rotation";
-import { setFor, sosForDay, hideSet, hideDeck, markSet, archiveSet, archiveList } from "@/lib/trainerSets";
+import { setFor, sosForDay, hideSet, hideDeck, markSet } from "@/lib/trainerSets";
 import { hideAnswers } from "@/lib/hideAnswers";
 import { effectiveRate } from "@/lib/gulpPending";
 
@@ -44,19 +44,18 @@ export default async function handler(req, res) {
       return res.status(200).json({ day, set: { questions: qs.map(fullQ) }, run });
     }
 
-    if ((kind === "daily-rc" || kind === "weekly-di") && (b.op === "open" || b.op === "finish")) {
-      const { set, from, week } = setFor(kind, day);
+    if (kind === "daily-rc" && (b.op === "open" || b.op === "finish")) {
+      const { set, from } = setFor(kind, day);
       if (!set) return res.status(503).json({ error: "Coming soon" }); // no batch loaded yet
       const old = await lastRun(email, kind, from, day);
       if (b.op === "open" || old) return res.status(200).json({ day, set: old ? set : hideSet(set), run: old });
       const score = markSet(set, picks), total = set.questions.length;
       const items = set.questions.map((_, i) => ({ i, picked: picks[i] == null ? null : picks[i] }));
-      const rc = kind === "daily-rc";
-      const run = await save(email, kind, score, { [rc ? "rc_id" : "set_id"]: set.id, seconds: secs },
-        { v: 1, ...(rc ? { day, rc_id: set.id } : { week, set_id: set.id }), score, seconds: secs, items }, at);
+      const run = await save(email, kind, score, { rc_id: set.id, seconds: secs },
+        { v: 1, day, rc_id: set.id, score, seconds: secs, items }, at);
       // Gulp Protocol reads the same passage: one set of answers saves both runs, once a day
       const wpm = Math.round(Number(b.gulp && b.gulp.avg_wpm) || 0);
-      if (rc && wpm > 0 && wpm <= 1000 && !(await lastRun(email, "gulp-protocol", day, day))) {
+      if (wpm > 0 && wpm <= 1000 && !(await lastRun(email, "gulp-protocol", day, day))) {
         const eff = effectiveRate(wpm, score, total), d = { rc_id: set.id, avg_wpm: wpm, comprehension: Math.round((100 * score) / total) };
         await save(email, "gulp-protocol", eff, d, { v: 2, date: istDateKey(day), ...d, score: eff }, at);
       }
@@ -72,13 +71,6 @@ export default async function handler(req, res) {
       const item = [...sosForDay(today), ...sosForDay(today - 1)].find((x) => x.id === b.id);
       if (!item) return res.status(404).json({ error: "Not in today's run" });
       return res.status(200).json({ kind: item.kind, why: item.why });
-    }
-
-    if (b.op === "archive") {
-      if (!b.id) return res.status(200).json({ list: archiveList() });
-      const s = archiveSet(String(b.id));
-      if (!s) return res.status(404).json({ error: "Set not found" });
-      return res.status(200).json({ day, set: b.picks ? s : hideSet(s) });
     }
 
     return res.status(400).json({ error: "Unknown request" });

@@ -30,7 +30,7 @@ import {
   detectEndRush,
   FAST_WRONG_SEC,
 } from "@/lib/mentorRead";
-import { scoreConceptPlay, chosenIndex, normType } from "@/lib/scoring";
+import { scoreConceptPlay, chosenIndex, normType, DEFAULT_INCREMENT, DEFAULT_DECREMENT } from "@/lib/scoring";
 import { getAuthHeaders } from "@/utils/authHeaders";
 import { loadPlayQuestions } from "@/lib/playQuestionsClient";
 
@@ -116,8 +116,8 @@ const ResultPage = ({ result, questions: ssrQuestions }) => {
   // whole review page ("Rendered more hooks than during the previous
   // render") the moment the questions arrived.
   const report = result?.report || [];
-  const increment = result?.config?.increment ?? 4;
-  const decrement = result?.config?.decrement ?? 1;
+  const increment = result?.config?.increment ?? DEFAULT_INCREMENT;
+  const decrement = result?.config?.decrement ?? DEFAULT_DECREMENT;
 
   const recompute = useMemo(() => {
     if (!Array.isArray(questions) || questions.length === 0) return null;

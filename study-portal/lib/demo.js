@@ -16,7 +16,7 @@ export const PLANS_URL = "https://clatutor.com/courses-online.html";
 // Video chapters a demo/free account can actually PLAY (everything else
 // is visible but locked). Shared by PackPlayer and the Video Lessons
 // "Explore by topic" strip so both order open-first, locked-last.
-export const DEMO_OPEN_VIDEO_CHAPTERS = [/profit and loss/i, /direction and distance/i, /blood relation/i];
+export const DEMO_OPEN_VIDEO_CHAPTERS = [/legal reasoning/i, /english language/i];
 
 export function openUpsell(source) {
   if (typeof window === "undefined") return;

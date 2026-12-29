@@ -127,7 +127,7 @@ export default function FormsTracker() {
         <div style={card}>
           <div style={{ fontWeight: 600, marginBottom: 8 }}>Forms robot</div>
           <p style={{ fontSize: 13, color: "var(--c-text-secondary)", lineHeight: 1.5, marginBottom: 10 }}>
-            Every 3 hours it copies https://example.invalid/forms. When a form opens, a last date changes, or a deadline is 7, 3 or 1 day(s) away, students get it in the bell and on their phones automatically.
+            Not connected yet. It will copy form dates from your own forms page once you have one. Until then, send updates with the box on the left, or use Remind on a form.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <button style={btn(false)} disabled={busy === "sync"} onClick={sync}>{busy === "sync" ? "Syncing…" : "Sync now"}</button>

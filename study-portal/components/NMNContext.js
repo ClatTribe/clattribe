@@ -132,7 +132,7 @@ export const NMNContextProvider = ({ children }) => {
         const { count, error } = await supabase
           .from("batch_admits")
           .select("id", { count: "exact", head: true })
-          .ilike("email", email);
+          .ilike("student_id", email); // student_id holds the email
         if (!cancelled && !error) setStudentHasBatch((count || 0) > 0);
       } catch (_e) {
         /* query failed, leave null so the group stays visible */

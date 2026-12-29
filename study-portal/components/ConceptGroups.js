@@ -12,6 +12,7 @@ import { toast } from "react-hot-toast";
 import { useNMNContext } from "@/components/NMNContext";
 import ImageUploader from "./ImageUploader";
 import PageHeader from "@/components/PageHeader";
+import { sectionKey } from "@/lib/exam";
 
 export default function ConceptGroups({ type, children, role, title }) {
   const [selectedGroup, setSelectedGroup] = useState();
@@ -24,16 +25,16 @@ export default function ConceptGroups({ type, children, role, title }) {
 
 // ── Detect section type from group title for color coding ──
 function detectSectionType(group) {
+  const key = sectionKey(group?.title);
+  if (key) return key;
   const t = (group?.title || "").toLowerCase();
-  if (t.includes("quant") || t.includes("qa")) return "qa";
-  if (t.includes("verbal") || t.includes("va")) return "va";
-  if (t.includes("logic") || t.includes("lr")) return "lr";
-  if (t.includes("data") || t.includes("di")) return "di";
   if (t.includes("pyq") || t.includes("previous") || t.includes("year")) return "py";
   return "default";
 }
 
 function sectionAbbrev(group) {
+  const key = sectionKey(group?.title);
+  if (key) return key;
   const t = (group?.title || "??").trim();
   // Use first letters of words, up to 2 chars
   const words = t.split(/\s+/).filter(Boolean);
@@ -46,13 +47,14 @@ function sectionAbbrev(group) {
 // Gold and blue have portal vars; violet has none, so we reuse the
 // D2-approved rgba (reads on light + dark).
 const sectionTints = {
-  qa: { bg: "var(--c-brand-gold-tint)", fg: "var(--c-brand-gold)" },
-  va: { bg: "var(--c-info-soft)", fg: "var(--c-info)" },
-  lr: {
+  LG: { bg: "var(--c-brand-gold-tint)", fg: "var(--c-brand-gold)" },
+  EN: { bg: "var(--c-info-soft)", fg: "var(--c-info)" },
+  LR: {
     bg: "rgba(151,113,224,0.14)" /* violet tint, no portal var; reads on light + dark */,
     fg: "rgba(151,113,224,1)" /* violet, approved-preview accent, no portal var */,
   },
-  di: { bg: "var(--c-warning-soft)", fg: "var(--c-warning)" },
+  GK: { bg: "var(--c-success-soft)", fg: "var(--c-success)" },
+  QT: { bg: "var(--c-warning-soft)", fg: "var(--c-warning)" },
   py: { bg: "var(--c-surface-sunken)", fg: "var(--c-text-secondary)" },
   default: { bg: "var(--c-brand-gold-tint)", fg: "var(--c-brand-gold)" },
 };

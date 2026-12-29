@@ -1,3 +1,4 @@
+import { EXAM } from "@/lib/exam";
 import { BASE } from "@/lib/brand";
 import React, {
   useState,
@@ -405,10 +406,10 @@ function LegendCard({ color, border, title, sub }) {
 function insMarkingRows(sections) {
   const rows = (sections || []).map((s) => ({
     label: s.subject?.title || s.title || "Section",
-    pos: s.pos == null || s.pos === "" ? 4 : Number(s.pos),
-    neg: s.neg == null || s.neg === "" ? 1 : Math.abs(Number(s.neg)),
+    pos: s.pos == null || s.pos === "" ? EXAM.plus : Number(s.pos),
+    neg: s.neg == null || s.neg === "" ? EXAM.minus : Math.abs(Number(s.neg)),
   }));
-  if (rows.length === 0) return [{ label: "All questions", pos: 4, neg: 1 }];
+  if (rows.length === 0) return [{ label: "All questions", pos: EXAM.plus, neg: EXAM.minus }];
   const same = rows.every((r) => r.pos === rows[0].pos && r.neg === rows[0].neg);
   return same ? [{ label: "All questions", pos: rows[0].pos, neg: rows[0].neg }] : rows;
 }

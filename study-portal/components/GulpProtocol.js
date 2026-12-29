@@ -34,7 +34,7 @@ export { effectiveRate };
 
 export function verdictFor(comp, avgWpm) {
   if (comp === 100 && avgWpm >= 450)
-    return `Full comprehension at ${avgWpm} WPM. You'd finish a CLAT VA passage with time to spare.`;
+    return `Full comprehension at ${avgWpm} WPM. You'd finish a CLAT passage with time to spare.`;
   if (comp === 100)
     return "Perfect comprehension. Move the speed slider up next run.";
   if (comp >= 60)
@@ -267,7 +267,7 @@ export default function GulpProtocol({ userData, onExit, onSimComplete, banked, 
           Gulp <span className="ds-accent ds-grad-text">Protocol.</span>
         </h1>
         <p className="mt-2" style={{ fontSize: 14.5, color: "var(--c-text-secondary)" }}>
-          Train your eyes to swallow 3–5 words at a gulp, built for VA&apos;s reading load.
+          Train your eyes to swallow 3–5 words at a gulp, built for the reading load of all five CLAT sections.
           {personalBest != null && (
             <span style={{ color: "var(--c-brand-gold)", fontWeight: 600 }}> · Best effective rate: {personalBest} WPM</span>
           )}

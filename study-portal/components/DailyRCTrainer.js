@@ -5,7 +5,7 @@ import { trainer } from "@/lib/trainerApi";
 import LoadProblem from "./LoadProblem";
 import { clearPendingGulp, effectiveRate, loadPendingGulp } from "@/lib/gulpPending";
 
-export const RC_XP = 30; // get_my_xp: trainer runs other than quiz/sos/weekly-di earn 30
+export const RC_XP = 30; // get_my_xp: trainer runs other than quiz/sos earn 30
 export const RC_MINUTES = 12;
 const GULP_XP = 30;
 
@@ -140,7 +140,7 @@ export default function DailyRCTrainer({ userData, onExit, gulp = null, onSimCom
         <Meta />
         <h2 className="ds-display" style={{ fontSize: 26 }}>{rc.title}</h2>
         <p style={{ fontSize: 14, lineHeight: 1.7, color: "var(--c-text-secondary)", marginTop: 10 }}>
-          Today's passage is a hard one, the same for every student in India. Read it once, carefully, then answer all {total} questions.
+          Today's passage is a hard one, the same for every student here. Read it once, carefully, then answer all {total} questions.
           Expect close options: inference, tone, the author's assumption, strengthen or weaken. No feedback until you submit.
         </p>
         {gulpRun ? (

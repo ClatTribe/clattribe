@@ -145,7 +145,7 @@ export function Builder({ data, weak, cfg, setCfg, onStart, busy, err }) {
         <div className="mt-block">
           <div className="mt-hd"><b>What do you want to practise?</b>{weak && weak.length > 0 && <button type="button" className="mt-txt" onClick={useWeak}>{!paid && <Lock size={13} style={{ display: "inline", marginRight: 5, verticalAlign: -2 }} aria-label="Full version" />}Use my weak topics</button>}</div>
           <div className="mt-subj">{M.SECTIONS.map(([s, title]) => <button type="button" key={s} aria-pressed={cfg.sections.includes(s)} onClick={() => tapSubject(s)}>{title}<span className="mt-tick"><Check size={14} strokeWidth={3} /></span></button>)}</div>
-          {cfg.sections.length ? M.SECTIONS.filter(([s]) => cfg.sections.includes(s)).map(([s, title]) => topicRow(s, title)) : <p className="mt-note">Pick one or more, or just start for a mix of all four.</p>}
+          {cfg.sections.length ? M.SECTIONS.filter(([s]) => cfg.sections.includes(s)).map(([s, title]) => topicRow(s, title)) : <p className="mt-note">Pick one or more, or just start for a mix of all five.</p>}
         </div>
         <div className="mt-block mt-pair">
           <div><div className="mt-hd"><b>Questions</b></div><Stepper label="questions" value={paid ? cfg.count : limits.count} step={5} min={M.COUNT.min} max={M.maxFor(cfg)} onChange={(v) => set({ count: v })} onLock={paid ? null : lock} /></div>

@@ -1542,7 +1542,7 @@ function MockTestEditor({ userData, role }) {
                   <Popover>
                     <PopoverTrigger>
                       <Button
-                        className="w-auto mr-auto my-4 text-black"
+                        className="w-auto mr-auto my-4"
                         color="secondary"
                         size="sm"
                         onPress={() => {

@@ -99,20 +99,20 @@ const MOCK_LIVE_TEMPLATE = {
   subject: "New mock live: CLAT Mock 1",
   heading: "A new mock is live, {{name}}.",
   message:
-    "The window is open on your portal, and this one is free for everyone. Take it whenever you have two-and-a-quarter free hours; no rush.",
+    "The window is open on your portal, and this one is free for everyone. Take it whenever you have two free hours; no rush.",
   ctaUrl: SITE_URL,
   mockName: "CLAT Mock 1",
   mockMeta:
-    "Real exam pattern · 135 minutes · attempt in one sitting. Your analysis unlocks the moment you submit.",
+    "CLAT pattern · 120 questions · 120 minutes · attempt in one sitting. Your analysis unlocks the moment you submit.",
   mockWindow: "open now · free for every aspirant",
   stats: [
-    { label: "QA & DI", count: "30", note: "65 min · +3 / −1" },
-    { label: "Logical Reasoning", count: "15", note: "35 min · +3 / −1" },
-    { label: "VARC", count: "15", note: "35 min · +3 / −1" },
+    { label: "Legal and GK", count: "60", note: "about 30 each · +1 / −0.25" },
+    { label: "English and Logical", count: "48", note: "about 24 each · +1 / −0.25" },
+    { label: "Quantitative Techniques", count: "12", note: "+1 / −0.25" },
   ],
   tips: [
-    "Sections come in a fixed order, QA & DI, then LR, then VARC. Each has its own timer and you cannot come back, so close each section properly.",
-    "Every wrong answer costs 1 mark, accuracy beats attempts. A calm 40 attempts often beats a rushed 55.",
+    "You can move between the five sections freely, so start with the one you are surest of and keep an eye on one shared clock.",
+    "Every wrong answer costs a quarter of a mark. Skip a question only when you cannot remove even one option.",
     "Review your analysis the same day. That is where the marks come from, not the mock itself.",
   ].join("\n"),
   afterTitle: "After you submit",
@@ -522,7 +522,7 @@ export default function Announcements() {
                 type="text"
                 value={mockMeta}
                 onChange={(e) => setMockMeta(e.target.value)}
-                placeholder="Real exam pattern · 135 minutes · one sitting"
+                placeholder="CLAT pattern · 120 questions · 120 minutes · one sitting"
                 style={inputStyle}
               />
             </div>

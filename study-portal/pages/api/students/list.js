@@ -20,10 +20,10 @@ export default async function handler(req, res) {
       .select("student_id,batch_id");
     const { data: batches } = await serversupabase
       .from("batches")
-      .select("id,name")
+      .select("id,title")
       .eq("is_deleted", false);
     const batchName = {};
-    for (const b of batches || []) batchName[b.id] = b.name;
+    for (const b of batches || []) batchName[b.id] = b.title;
 
     const byEmail = {};
     for (const a of admits || []) {

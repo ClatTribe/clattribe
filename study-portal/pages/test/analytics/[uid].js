@@ -15,7 +15,7 @@ import {
 import { Printer, ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { scoreConceptPlay } from "@/lib/scoring";
+import { scoreConceptPlay, DEFAULT_INCREMENT, DEFAULT_DECREMENT } from "@/lib/scoring";
 
 const ConceptAnalytics = ({ result }) => {
   const [questions, setQuestions] = useState();
@@ -85,8 +85,8 @@ const ConceptAnalytics = ({ result }) => {
     } catch (e) { /* silent */ }
   }
 
-  const increment = result?.config?.increment ?? 4;
-  const decrement = result?.config?.decrement ?? 1;
+  const increment = result?.config?.increment ?? DEFAULT_INCREMENT;
+  const decrement = result?.config?.decrement ?? DEFAULT_DECREMENT;
 
   const stats = useMemo(() => {
     if (!questions || !result) return null;

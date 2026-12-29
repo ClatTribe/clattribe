@@ -163,8 +163,8 @@ export default async function handler(req, res) {
             type: "subject",
             subject: subjectId,
             seq: sIdx,
-            pos: markingScheme?.mcqPos || markingScheme?.pos || 4,
-            neg: markingScheme?.mcqNeg || markingScheme?.neg || 1,
+            pos: markingScheme?.mcqPos ?? markingScheme?.pos ?? 1,
+            neg: markingScheme?.mcqNeg ?? markingScheme?.neg ?? 0.25,
             time: section.time || 0,
           },
         ])
