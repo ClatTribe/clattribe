@@ -117,9 +117,9 @@ export const courses: Course[] = [
 ];
 
 export const online = {
-  fee: "₹40,000",
+  fee: "₹50,000",
   facts: [
-    ["Fee", "₹40,000"],
+    ["Fee", "₹50,000, including GST"],
     ["Batch size", "25 students"],
     ["Teaching", "400+ hours, live, five days a week"],
     ["Runs until", "First week of December 2027"],
