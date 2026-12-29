@@ -72,7 +72,7 @@ const ConceptAnalytics = ({ result }) => {
       const t = data?.top?.[0];
       if (t) {
         setTopper({
-          score: Math.max(0, t.scoreMarks),
+          score: t.scoreMarks,
           maxMarks: t.maxMarks,
           attempted: t.attempted,
           correct: t.correct,
@@ -232,8 +232,8 @@ const ConceptAnalytics = ({ result }) => {
           <h1 style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.02em", color: "var(--c-text-primary)", margin: "0 0 22px" }}>
             {testTitle}
           </h1>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 0, background: "var(--c-surface)", border: "1px solid var(--c-border-faint)", borderRadius: 16, overflow: "hidden" }}>
-            <Stat k="Score" v={Math.max(0, stats.totalScore)} u={`/ ${stats.maxScore}`} />
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 0, background: "var(--c-surface)", border: "1px solid var(--c-border-faint)", borderRadius: 16, overflow: "hidden" }}>
+            <Stat k="Score" v={stats.totalScore} u={`/ ${stats.maxScore}`} />
             <Stat k="Accuracy" v={stats.accuracy} u="%" />
             <Stat k="Rank" v={ats.atsRank != null && ats.atsRank !== "-" ? `#${ats.atsRank}` : "-"} u="" gold={ats.atsRank === 1} />
             <Stat k="Time taken" v={totalTimeMin || "-"} u={totalTimeMin ? "min" : ""} />
@@ -266,7 +266,7 @@ const ConceptAnalytics = ({ result }) => {
             <div style={{ marginBottom: 28 }}>
               <div style={{ ...eyebrowStyle, marginBottom: 8 }}>The marks ledger · every mark accounted for</div>
               <div style={{ display: "flex", height: 32, borderRadius: 10, overflow: "hidden", border: "1px solid var(--c-border-faint)" }}>
-                {seg((banked / stats.maxScore) * 100, "var(--c-stat-grad)", "#0A0A0A", `${banked} banked`)}
+                {seg((banked / stats.maxScore) * 100, "var(--c-stat-grad)", "var(--c-stat-ink)", `${banked} banked`)}
                 {seg((stats.negativeScore / stats.maxScore) * 100, "var(--c-danger)", "#fff", stats.negativeScore > 0 ? `−${stats.negativeScore}` : "")}
                 {seg((wrongLeft / stats.maxScore) * 100, "var(--c-danger-soft, rgba(197,48,48,.25))", "var(--c-danger)", wrongLeft >= stats.maxScore * 0.08 ? `${wrongLeft} on wrongs` : "")}
                 {seg((unopened / stats.maxScore) * 100, "var(--c-surface-muted, var(--c-bg))", "var(--c-text-tertiary)", unopened >= stats.maxScore * 0.1 ? `${unopened} skipped` : "")}
@@ -290,9 +290,10 @@ const ConceptAnalytics = ({ result }) => {
         {/* COMPARE WITH TOPPER */}
         {(topper || top10Avg) && (
           <Card title="Your test vs. the topper" meta="Highest scorer on this exact concept test">
-            <div style={{ border: "1px solid var(--c-border-faint)", borderRadius: 12, overflow: "hidden", fontSize: 13 }}>
+            <div style={{ border: "1px solid var(--c-border-faint)", borderRadius: 12, overflowX: "auto", fontSize: 13 }}>
+              <div style={{ minWidth: 470 }}>
               <CompareRow header />
-              <CompareRow name="You" you score={Math.max(0, stats.totalScore)} attempted={`${stats.attempted} / ${stats.totalQ}`} correct={stats.correctCount} time={totalTimeMin ? `${totalTimeMin} min` : "-"} />
+              <CompareRow name="You" you score={stats.totalScore} attempted={`${stats.attempted} / ${stats.totalQ}`} correct={stats.correctCount} time={totalTimeMin ? `${totalTimeMin} min` : "-"} />
               {topper && (
                 <CompareRow
                   name={topper.name ? `Topper · ${topper.name}` : "Topper"}
@@ -312,6 +313,7 @@ const ConceptAnalytics = ({ result }) => {
                   time={top10Avg.timeMin != null ? `${top10Avg.timeMin} min` : "-"}
                 />
               )}
+              </div>
             </div>
           </Card>
         )}
@@ -340,7 +342,7 @@ const ConceptAnalytics = ({ result }) => {
                 <td style={{ ...tdNum, color: "var(--c-success)" }}>{stats.correctCount}</td>
                 <td style={{ ...tdNum, color: "var(--c-danger)" }}>{stats.wrongCount}</td>
                 <td style={{ ...tdNum, color: "var(--c-text-tertiary)" }}>{stats.skippedCount}</td>
-                <td style={tdNum}>{Math.max(0, stats.totalScore)}</td>
+                <td style={tdNum}>{stats.totalScore}</td>
                 <td style={{ ...tdNum, color: "var(--c-danger)" }}>{stats.negativeScore > 0 ? `−${stats.negativeScore}` : 0}</td>
                 <td style={{ ...tdNum, color: "var(--c-text-tertiary)" }}>{stats.maxScore}</td>
               </tr>
@@ -424,7 +426,7 @@ function Stat({ k, v, u, success, gold }) {
   return (
     <div style={{ padding: "18px 20px", borderRight: "1px solid var(--c-border-faint)" }}>
       <div style={{ fontSize: 11, fontWeight: 500, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--c-text-tertiary)", marginBottom: 8 }}>{k}</div>
-      <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.018em", color: gold ? "var(--c-brand-gold)" : success ? "var(--c-success)" : "var(--c-text-primary)", lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
+      <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.018em", color: gold ? "var(--c-brand-gold)" : success ? "var(--c-success)" : "var(--c-text-primary)", lineHeight: 1, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
         {v}{u && <span style={{ fontSize: 13, fontWeight: 500, color: "var(--c-text-tertiary)", marginLeft: 3 }}>{u}</span>}
       </div>
     </div>
@@ -435,7 +437,7 @@ function CompareRow({ header, name, you, muted, score, attempted, correct, time 
   const hCell = { ...cellBase, background: "var(--c-surface-muted, var(--c-bg))", fontSize: 11, fontWeight: 500, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--c-text-tertiary)" };
   if (header) {
     return (
-      <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr 1fr 1fr 1fr" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.5fr) repeat(4, minmax(0, 1fr))" }}>
         <div style={hCell}>&nbsp;</div>
         <div style={hCell}>Score</div>
         <div style={hCell}>Attempted</div>
@@ -447,7 +449,7 @@ function CompareRow({ header, name, you, muted, score, attempted, correct, time 
   const bg = you ? "var(--c-brand-primary-tint)" : "transparent";
   const color = muted ? "var(--c-text-tertiary)" : "var(--c-text-secondary)";
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr 1fr 1fr 1fr" }}>
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.5fr) repeat(4, minmax(0, 1fr))" }}>
       <div style={{ ...cellBase, background: bg, fontWeight: 600, color: "var(--c-text-primary)" }}>{name}</div>
       <div style={{ ...cellBase, background: bg, color }}>{score}</div>
       <div style={{ ...cellBase, background: bg, color }}>{attempted}</div>

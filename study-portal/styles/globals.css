@@ -249,8 +249,8 @@ html[data-theme="dark"] .bg-white.shadow-lg {
 
 
 /* Gold retheme ship 2, serif gradient stat numbers */
-:root { --c-stat-grad: linear-gradient(160deg, #0A0A0A, #404040); }
-html[data-theme="dark"] { --c-stat-grad: linear-gradient(160deg, #FFF0A8, #FFCC00 45%, #E6B800); }
+:root { --c-stat-ink: #FFFFFF; --c-stat-grad: linear-gradient(160deg, #0A0A0A, #404040); }
+html[data-theme="dark"] { --c-stat-ink: #0A0A0A; --c-stat-grad: linear-gradient(160deg, #FFF0A8, #FFCC00 45%, #E6B800); }
 .ds-stat-value {
   font-family: var(--font-display);
   font-weight: 500;

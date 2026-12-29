@@ -429,7 +429,7 @@ export default function MockResult({ result, loadError }) {
     const cur = stats.perSection.map((s) => ({
       title: shortSectionName(s.sec?.subject?.title || "Section"),
       pct: s.pct,
-      score: Math.max(0, s.score),
+      score: s.score,
       max: s.max,
     }));
     const prev = Array.isArray(prevPlays) ? prevPlays : [];
@@ -631,7 +631,7 @@ export default function MockResult({ result, loadError }) {
           <div>
             <div style={{ fontSize: 10, letterSpacing: "0.11em", textTransform: "uppercase", color: "var(--c-text-tertiary)", fontWeight: 600, marginBottom: 3 }}>Score</div>
             <div>
-              <span className="ds-stat-value" style={{ fontSize: 46, lineHeight: 1 }}>{Math.max(0, stats.totalScore)}</span>{" "}
+              <span className="ds-stat-value" style={{ fontSize: 46, lineHeight: 1 }}>{stats.totalScore}</span>{" "}
               <span style={{ fontSize: 14, color: "var(--c-text-tertiary)" }}>/ {stats.maxScore}</span>
             </div>
           </div>
@@ -677,8 +677,8 @@ export default function MockResult({ result, loadError }) {
                     )}
                   </td>
                   <td style={stTd}>
-                    <span className="ds-display" style={{ fontSize: 15, color: "var(--c-text-primary)" }}>
-                      {Math.max(0, p.score)} <span style={{ fontSize: 11, color: "var(--c-text-tertiary)" }}>/ {p.max}</span>
+                    <span className="ds-display" style={{ fontSize: 15, color: "var(--c-text-primary)", whiteSpace: "nowrap" }}>
+                      {p.score} <span style={{ fontSize: 11, color: "var(--c-text-tertiary)" }}>/ {p.max}</span>
                     </span>
                   </td>
                   <td style={{ ...stTd, color: p.correct > 0 ? "var(--c-success)" : "var(--c-text-tertiary)", fontWeight: 600 }}>{p.correct}</td>
@@ -692,8 +692,8 @@ export default function MockResult({ result, loadError }) {
               <tr>
                 <td style={{ ...stTf, textAlign: "left" }}>Total</td>
                 <td style={stTf}>
-                  <span className="ds-display" style={{ fontSize: 16 }}>
-                    {Math.max(0, stats.totalScore)} <span style={{ fontSize: 11, color: "var(--c-text-tertiary)" }}>/ {stats.maxScore}</span>
+                  <span className="ds-display" style={{ fontSize: 16, whiteSpace: "nowrap" }}>
+                    {stats.totalScore} <span style={{ fontSize: 11, color: "var(--c-text-tertiary)" }}>/ {stats.maxScore}</span>
                   </span>
                 </td>
                 <td style={{ ...stTf, color: stats.correctCount > 0 ? "var(--c-success)" : "var(--c-text-tertiary)" }}>{stats.correctCount}</td>
@@ -844,7 +844,7 @@ export default function MockResult({ result, loadError }) {
                 {shortSectionName(sec.subject?.title || "Section")}
                 {secStats && (
                   <span style={sectionStripBadge}>
-                    {Math.max(0, secStats.score)} / {secStats.max} · {secStats.pct}%
+                    {secStats.score} / {secStats.max} · {secStats.pct}%
                   </span>
                 )}
               </div>
@@ -1201,7 +1201,7 @@ const pillGhost = {
 const pillPrimary = {
   ...pillGhost,
   background: "var(--c-brand-primary)",
-  color: "#fff",
+  color: "var(--c-text-on-brand)",
   border: "1px solid transparent",
 };
 

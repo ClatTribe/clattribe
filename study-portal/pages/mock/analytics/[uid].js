@@ -317,8 +317,8 @@ export default function MockAnalytics({ result }) {
       return { title, best: best.score, from: best.isCurrent ? null : best.mock, today, newBest: best.isCurrent && today >= best.score };
     });
     if (cols.some((c) => c.best == null)) return null;
-    const stitched = cols.reduce((a, c) => a + Math.max(0, c.best), 0);
-    const todayTotal = Math.max(0, scored.total.score);
+    const stitched = cols.reduce((a, c) => a + c.best, 0);
+    const todayTotal = scored.total.score;
     if (stitched <= todayTotal) return null; // today IS the best self, the new-best flags tell that story
     return { cols, stitched, gap: stitched - todayTotal };
   }, [scored, fullMocks, result]);
@@ -621,7 +621,7 @@ export default function MockAnalytics({ result }) {
               {result?.test_id?.title} <em className="ds-grad-text" style={{ fontStyle: "italic", fontWeight: 500 }}>· decoded</em>
             </h1>
             <div className="ds-display" style={{ fontSize: 52, lineHeight: 1.1, marginTop: 14 }}>
-              <span className="ds-grad-text">{Math.max(0, total.score)}</span>
+              <span className="ds-grad-text">{total.score}</span>
               <span style={{ fontSize: 21, color: "var(--c-text-tertiary)" }}> /{total.maxMarks}</span>
             </div>
             <div style={{ display: "flex", gap: 26, marginTop: 16, flexWrap: "wrap" }}>
@@ -638,7 +638,7 @@ export default function MockAnalytics({ result }) {
                     : null
                 }
               />
-              <HeroStat k="Batch avg" v={currentEntry?.batchAvg != null ? currentEntry.batchAvg : "-"} note={currentEntry?.batchAvg != null ? { text: total.score >= currentEntry.batchAvg ? `you're ${total.score - currentEntry.batchAvg} above` : `you're ${currentEntry.batchAvg - total.score} below`, tone: total.score >= currentEntry.batchAvg ? "up" : "dn" } : null} />
+              <HeroStat k="Batch avg" v={currentEntry?.batchAvg != null ? currentEntry.batchAvg : "-"} note={currentEntry?.batchAvg != null ? r1(total.score - currentEntry.batchAvg) === 0 ? { text: "same as average", tone: "up" } : { text: total.score >= currentEntry.batchAvg ? `you're ${r1(total.score - currentEntry.batchAvg)} above` : `you're ${r1(currentEntry.batchAvg - total.score)} below`, tone: total.score >= currentEntry.batchAvg ? "up" : "dn" } : null} />
               <HeroStat
                 k="Accuracy"
                 v={`${accuracy}%`}
@@ -726,7 +726,7 @@ export default function MockAnalytics({ result }) {
           <div style={{ marginTop: 30 }}>
             <div style={seclabel}>The marks ledger · every mark accounted for</div>
             <div style={{ display: "flex", height: 34, borderRadius: 10, overflow: "hidden", border: "1px solid var(--c-border-faint)" }}>
-              <LedgerSeg w={(ledger.banked / ledger.max) * 100} bg="var(--c-stat-grad)" fg="#0A0A0A" label={`${ledger.banked} banked`} />
+              <LedgerSeg w={(ledger.banked / ledger.max) * 100} bg="var(--c-stat-grad)" fg="var(--c-stat-ink)" label={`${ledger.banked} banked`} />
               <LedgerSeg w={(ledger.neg / ledger.max) * 100} bg="var(--c-danger)" fg="#fff" label={ledger.neg > 0 ? `−${ledger.neg}` : ""} />
               <LedgerSeg w={(ledger.wrongLeft / ledger.max) * 100} bg="var(--c-danger-soft, rgba(197,48,48,.25))" fg="var(--c-danger)" label={ledger.wrongLeft >= ledger.max * 0.06 ? `${ledger.wrongLeft} on wrongs` : ""} />
               <LedgerSeg w={(ledger.unopened / ledger.max) * 100} bg="var(--c-surface-muted, var(--c-bg))" fg="var(--c-text-tertiary)" label={ledger.unopened >= ledger.max * 0.08 ? `${ledger.unopened} unopened` : ""} />
@@ -771,9 +771,9 @@ export default function MockAnalytics({ result }) {
                   {bestSelf.cols.map((c) => (
                     <div key={c.title} style={{ paddingRight: 22, marginRight: 22, marginBottom: 10, borderRight: "1px solid var(--c-border-faint)" }}>
                       <div style={{ fontSize: 9.5, letterSpacing: "0.09em", textTransform: "uppercase", fontWeight: 700, color: "var(--c-text-tertiary)" }}>{c.title}</div>
-                      <div className="ds-display" style={{ fontSize: 24, marginTop: 2 }}>{Math.max(0, c.best)}</div>
+                      <div className="ds-display" style={{ fontSize: 24, marginTop: 2 }}>{c.best}</div>
                       <div style={{ fontSize: 10.5, color: c.newBest ? "var(--c-success)" : "var(--c-text-tertiary)", fontWeight: c.newBest ? 700 : 400 }}>
-                        {c.newBest ? "new best ✓" : `today ${Math.max(0, c.today)}${c.from ? ` · ${c.from}` : ""}`}
+                        {c.newBest ? "new best ✓" : `today ${c.today}${c.from ? ` · ${c.from}` : ""}`}
                       </div>
                     </div>
                   ))}
@@ -811,7 +811,7 @@ export default function MockAnalytics({ result }) {
                   return (
                     <tr key={p.sec.id}>
                       <td style={tdCell}><b>{shortSectionName(p.title)}</b></td>
-                      <td style={tdCell}><b>{Math.max(0, p.score)}</b> <span style={{ color: "var(--c-text-tertiary)" }}>/{p.max}</span></td>
+                      <td style={{ ...tdCell, whiteSpace: "nowrap" }}><b>{p.score}</b> <span style={{ color: "var(--c-text-tertiary)" }}>/{p.max}</span></td>
                       <td style={tdCell}>
                         <span style={{ display: "inline-flex", height: 6, width: 96, borderRadius: 999, overflow: "hidden", background: "var(--c-surface-muted, var(--c-bg))", verticalAlign: "middle" }}>
                           <span style={{ width: `${(p.correct / Math.max(1, p.total)) * 100}%`, background: "var(--c-success)" }} />
@@ -1052,7 +1052,7 @@ function JourneyCard({ mocks }) {
 
   const gapNow = showTopper ? last.topperScore - last.score : null;
   const gapPrev = showTopper && prev ? prev.topperScore - prev.score : null;
-  const batchDiff = showBatch ? last.score - last.batchAvg : null;
+  const batchDiff = showBatch ? r1(last.score - last.batchAvg) : null;
 
   return (
     <div style={{ ...card, padding: "22px 26px", marginBottom: 14, position: "relative", overflow: "hidden" }}>
@@ -1090,7 +1090,7 @@ function JourneyCard({ mocks }) {
                 fontSize={i === n - 1 ? 12 : 11} fontWeight="600"
                 fill="var(--c-text-primary)" fontFamily="inherit"
               >
-                {Math.max(0, m.score)}
+                {m.score}
               </text>
             </g>
           ))}
@@ -1145,8 +1145,8 @@ function SparkRow({ row, danger }) {
         {lastPt && <circle cx={xOf(lastPt.i)} cy={yOf(lastPt.v)} r="3" fill={stroke} />}
       </svg>
       <span style={{ fontSize: 11.5, width: 96, textAlign: "right", flexShrink: 0, color: "var(--c-text-tertiary)" }}>
-        <b className="ds-display" style={{ fontSize: 14, color: "var(--c-text-primary)", fontWeight: 600 }}>{row.current != null ? Math.max(0, row.current) : "-"}</b>
-        {row.avg != null ? <> · avg {Math.max(0, row.avg)}</> : null}
+        <b className="ds-display" style={{ fontSize: 14, color: "var(--c-text-primary)", fontWeight: 600 }}>{row.current != null ? row.current : "-"}</b>
+        {row.avg != null ? <> · avg {row.avg}</> : null}
       </span>
     </div>
   );
@@ -1240,6 +1240,7 @@ const card = {
 const capStyle = { fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "var(--c-brand-gold)", fontWeight: 600, marginBottom: 4 };
 const seclabel = { fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "var(--c-text-tertiary)", fontWeight: 600, margin: "0 2px 10px" };
 const tnote = { padding: "11px 18px", borderTop: "1px solid var(--c-border-faint)", background: "var(--c-surface-muted, var(--c-bg))", fontSize: 11.5, color: "var(--c-text-tertiary)", marginTop: "auto" };
+const r1 = (n) => Math.round(n * 10) / 10; // one decimal
 const tdCell = { padding: "10px 14px 10px 0", borderTop: "1px solid var(--c-border-faint)", verticalAlign: "middle" };
 const pillGhost = { height: 36, padding: "0 14px", borderRadius: 999, background: "transparent", color: "var(--c-text-secondary)", border: "1px solid var(--c-border-soft)", fontSize: 13, fontWeight: 500, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "inherit", whiteSpace: "nowrap", transition: "all 0.18s ease" };
 const pillPrimary = { ...pillGhost, background: "var(--c-brand-primary)", color: "var(--c-text-on-brand)", border: "1px solid transparent" };

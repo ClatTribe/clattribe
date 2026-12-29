@@ -105,7 +105,7 @@ function buildLeaderboard(plays, scoreFn, tsKey, requesterEmail) {
   function avgOf(key) {
     var vals = slice.map(function (r) { return r[key]; }).filter(function (v) { return Number.isFinite(v); });
     if (vals.length === 0) return null;
-    return Math.round(vals.reduce(function (a, b) { return a + b; }, 0) / vals.length);
+    return Math.round((vals.reduce(function (a, b) { return a + b; }, 0) / vals.length) * 10) / 10;
   }
 
   // Public shape, never leak emails.

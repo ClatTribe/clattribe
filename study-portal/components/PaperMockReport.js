@@ -114,9 +114,9 @@ export default function PaperMockReport() {
               {paperRows.rows.map((r) => (
                 <tr key={r.key}>
                   <td style={{ ...td, fontWeight: 600 }}>{r.title}</td>
-                  <td style={td}><b>{Math.max(0, r.score)}</b><span style={{ color: "var(--c-text-tertiary)" }}> /{r.max}</span></td>
+                  <td style={td}><b>{r.score}</b><span style={{ color: "var(--c-text-tertiary)" }}> /{r.max}</span></td>
                   <td style={{ ...td, fontSize: 11.5, color: "var(--c-text-tertiary)" }}>
-                    {r.perSection.map((p) => `${shortSectionName(p.title)} ${Math.max(0, p.score)}`).join(" · ")}
+                    {r.perSection.map((p) => `${shortSectionName(p.title)} ${p.score}`).join(" · ")}
                   </td>
                   <td style={td}>
                     {r.chip ? (

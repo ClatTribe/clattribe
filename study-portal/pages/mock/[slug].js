@@ -733,9 +733,11 @@ const MockTest = ({
       toast.remove(r);
       savedUidRef.current = uid;
       const url = `/mock/result/${uid}`;
+      const examPage = window.location.pathname;
       router.push(url);
+      // only if the result page never opened: a student who already moved on must not be pulled back
       setTimeout(() => {
-        try { if (window.location.pathname !== BASE + url) window.location.assign(BASE + url); } catch {}
+        try { if (window.location.pathname === examPage) window.location.assign(BASE + url); } catch {}
       }, 8000);
     };
 

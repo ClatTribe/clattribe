@@ -4,7 +4,7 @@ import { Trophy } from "lucide-react";
 
 function marks(row) {
   if (row == null || !Number.isFinite(Number(row.scoreMarks))) return "-";
-  const m = Math.max(0, Number(row.scoreMarks));
+  const m = Number(row.scoreMarks);
   return Number.isFinite(Number(row.maxMarks)) && Number(row.maxMarks) > 0
     ? `${m} / ${row.maxMarks}`
     : String(m);
@@ -139,7 +139,7 @@ function CompareTable({ board }) {
 
 
 function num(v) {
-  return v != null && Number.isFinite(Number(v)) ? String(Math.max(0, Number(v))) : "-";
+  return v != null && Number.isFinite(Number(v)) ? String(Number(v)) : "-";
 }
 
 function CompactRow({ row, isExtra }) {
