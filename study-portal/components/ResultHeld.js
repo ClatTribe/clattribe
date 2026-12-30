@@ -1,4 +1,6 @@
 import Link from "next/link";
+import HomeLogo from "@/components/HomeLogo";
+import { BASE } from "@/lib/brand";
 import { useEffect, useState } from "react";
 
 const ist = (ms, o) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", ...o }).format(new Date(ms));
@@ -18,6 +20,7 @@ export default function ResultHeld({ held, play, now }) {
   return (
     <div style={{ background: "var(--c-bg)", color: "var(--c-text-primary)", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
       <div style={{ width: "100%", maxWidth: 460, background: "var(--c-surface)", border: "1px solid var(--c-border-faint)", borderRadius: 18, padding: "28px 24px" }}>
+        <HomeLogo style={{ display: "block", width: "fit-content", margin: "0 0 20px" }}><img src={BASE + "/logo.png"} alt="CLATutor" style={{ height: 32, width: "auto" }} /></HomeLogo>
         <h1 className="ds-display" style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.3, margin: "0 0 8px" }}>Your paper is submitted</h1>
         <p style={{ fontSize: 15, lineHeight: 1.6, color: "var(--c-text-secondary)", margin: 0 }}>
           {open

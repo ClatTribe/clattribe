@@ -1,4 +1,5 @@
 import { EXAM } from "@/lib/exam";
+import NoWay from "@/components/NoWay";
 import { BASE } from "@/lib/brand";
 import React, {
   useState,
@@ -1103,24 +1104,8 @@ const MockTest = ({
   }
   // (Legacy getStatusIcon removed, pentagon SVG icons no longer used; status is rendered via CSS chips inside the sidebar.)
 
-  if (userDetails == undefined) {
-    return (
-      <div className="flex flex-col relative justify-center align-middle items-center text-center font-sans h-screen w-full">
-        <div className="flex flex-col justify-center items-center">
-          Please Login to access this test
-          <Spacer y={2} x={2}></Spacer>
-          <Button
-            color="primary"
-            size="sm"
-            as={Link}
-            href={`/login?redirectTo=${router.asPath}`}
-          >
-            Login or Create an Account
-          </Button>
-        </div>
-      </div>
-    );
-  }
+  if (userDetails === undefined) return <div style={{ background: "var(--c-bg)", color: "var(--c-text-tertiary)", minHeight: "100vh", display: "flex", justifyContent: "center", alignItems: "center" }}>Loading...</div>;
+  if (!userDetails) return <NoWay title="Please sign in first" text="Your test opens as soon as you sign in." signedOut from={router.asPath} />;
   if (
     config?.config?.allow_retests == false &&
     exists != undefined &&

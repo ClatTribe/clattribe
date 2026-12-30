@@ -1,6 +1,8 @@
 import { BASE } from "@/lib/brand";
+import HomeLogo from "@/components/HomeLogo";
 import Charts from "@/components/Charts";
 import Loader from "@/components/Loader";
+import NoWay from "@/components/NoWay";
 import { supabase } from "@/utils/supabaseClient";
 import { Button, ButtonGroup, Tab, Tabs } from "@heroui/react";
 import { useEffect, useState } from "react";
@@ -108,6 +110,9 @@ const levels = [
  
 ]
 
+if (!loading && resultInfo == undefined) {
+    return <NoWay title="We could not find this result" text="It may belong to another account, or it is no longer here." signedOut={userData == 'no data'} />
+}
 if( loading || loading2 || userData == undefined || resultInfo == undefined ){
     return <div className='w-full h-full min-h-[100vh] bg-white flex flex-col justify-center items-center align-middle'>
     <Loader></Loader>
@@ -122,7 +127,7 @@ if( loading || loading2 || userData == undefined || resultInfo == undefined ){
 
 <div className="w-full z-10 max-w-[800px] mx-auto bg-white h-full min-h-[95vh] rounded-3xl shadow-md p-8 flex flex-col items-center align-middle justify-center">
 <div className="flex-0 w-full flex flex-row justify-between">
-<img src={BASE + "/logo.png"} width={250}/>
+<HomeLogo><img src={BASE + "/logo.png"} width={250} alt="CLATutor"/></HomeLogo>
 <div></div>
 </div>
 <div className="flex-1 w-full flex flex-col items-center align-middle justify-center">

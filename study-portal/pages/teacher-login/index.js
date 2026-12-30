@@ -1,4 +1,5 @@
 import { BASE } from "@/lib/brand";
+import HomeLogo from "@/components/HomeLogo";
 
 import Notifications from "@/components/Notification";
 import { supabase } from "@/utils/supabaseClient";
@@ -161,7 +162,7 @@ function TeacherLogin() {
 
         <div className={styles.wrap}>
           <div className={`${styles.card} ${!isSignUp ? styles.cardCompact : ""}`}>
-            <img className={styles.logo} src={BASE + "/logo-light.png"} alt="CLATutor" />
+            <HomeLogo className="block w-fit mx-auto"><img className={styles.logo} src={BASE + "/logo-light.png"} alt="CLATutor" /></HomeLogo>
 
             <div className={styles.formArea + " " + (isChanging ? styles.formHidden : "")}>
               <div className={styles.eyebrow}>{isSignUp ? "Teacher signup" : "Teacher sign in"}</div>

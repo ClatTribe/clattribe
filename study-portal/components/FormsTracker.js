@@ -63,12 +63,6 @@ export default function FormsTracker() {
     setBusy("");
   };
 
-  const sync = () => run("sync", async () => {
-    const j = await api("/api/formsAdmin", { method: "POST", body: JSON.stringify({ action: "sync" }) });
-    await load();
-    return `Forms list updated from the forms page: ${j.rows} forms${j.opened?.length ? ", newly open: " + j.opened.join(", ") : ""}${j.alerts ? `, ${j.alerts} alert(s) sent` : ""}.`;
-  });
-
   const remind = (f) => {
     if (!window.confirm(`Send a reminder about ${f.institute} to every student who hasn't marked it Filled or Not applying (${f.counts.applying + f.counts.unmarked} students)?`)) return;
     run("remind:" + f.key, async () => {
@@ -130,7 +124,6 @@ export default function FormsTracker() {
             Not connected yet. It will copy form dates from your own forms page once you have one. Until then, send updates with the box on the left, or use Remind on a form.
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <button style={btn(false)} disabled={busy === "sync"} onClick={sync}>{busy === "sync" ? "Syncing…" : "Sync now"}</button>
             <select value={year} onChange={(e) => { setYear(e.target.value); }} style={{ ...input, width: "auto" }}>
               <option value="">All target years</option>
               {["2028", "2029", "2030", "2031"].map((y) => <option key={y} value={y}>Target {y}</option>)}

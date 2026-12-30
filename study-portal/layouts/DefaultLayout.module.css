@@ -95,3 +95,18 @@
         padding-top: 24px;
     }
 }
+
+/* The dashboard's soft yellow wash fills the whole content column. It used to sit on the
+   dashboard box itself and stopped in a hard yellow edge wherever the content ended. */
+html[data-theme="light"] .right:has(:global(.td-ambient)) {
+  background:
+    radial-gradient(1200px 520px at 38% -10%, rgba(255, 204, 0, 0.13), transparent 58%),
+    radial-gradient(900px 420px at 92% 8%, rgba(255, 204, 0, 0.07), transparent 55%),
+    linear-gradient(180deg, #F6F6F6 0%, #F6F6F6 45%, #FFF0A8 100%) !important;
+}
+html[data-theme="light"] .right:has(:global(.td-ambient)) :global(.portal-panel) { background: transparent !important; }
+
+/* phones and tablets have no side menu on screen, so the logo sits in the top bar */
+.toplogo { display: flex; align-items: center; height: 100%; width: fit-content; padding: 0 10px 0 14px; }
+.toplogo img { height: 28px; width: auto; }
+html[data-theme="dark"] .toplogo img { filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff); }

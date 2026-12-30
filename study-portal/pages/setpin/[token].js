@@ -1,4 +1,5 @@
 import { BASE } from "@/lib/brand";
+import HomeLogo from "@/components/HomeLogo";
 
 import Loader from "@/components/Loader";
 import { serversupabase, supabase } from "@/utils/supabaseClient";
@@ -81,11 +82,13 @@ function setPIN({ isExpired }) {
           textAlign: "center",
         }}
       >
+        <HomeLogo style={{ display: "block", width: "fit-content", margin: "0 auto 28px" }}>
         <img
           src={BASE + "/logo.png"}
           alt="CLATutor"
-          style={{ width: 120, height: "auto", margin: "0 auto 28px", display: "block" }}
+          style={{ width: 120, height: "auto", margin: 0, display: "block" }}
         />
+        </HomeLogo>
         {children}
       </div>
     </div>

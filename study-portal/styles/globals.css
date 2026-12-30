@@ -354,15 +354,8 @@ html[data-theme="dark"] {
 .td-tile:hover .td-arrow { transform: translateX(3px); color: var(--c-brand-gold); }
 /* Light-theme ambient wash, two radial gold glows + vertical cream
    gradient (from the approved preview). Scoped to the dashboard
-   container (.td-ambient), NOT body/html, so test and print pages
-   keep their plain background. */
-html[data-theme="light"] .td-ambient {
-  background:
-    radial-gradient(1200px 520px at 38% -10%, rgba(255,204,0, 0.13), transparent 58%),
-    radial-gradient(900px 420px at 92% 8%, rgba(255,204,0, 0.07), transparent 55%),
-    linear-gradient(180deg, #F6F6F6 0%, #F6F6F6 45%, #FFF0A8 100%);
-  background-attachment: fixed;
-}
+   column that holds .td-ambient (rule in DefaultLayout.module.css), NOT
+   body/html, so test and print pages keep their plain background. */
 
 
 /* Mistake Vault / trainers: bank question HTML often carries inline

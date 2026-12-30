@@ -2525,7 +2525,7 @@ function MockTestEditor({ userData, role }) {
                               ? false
                               : true
                           }
-                          className="w-auto mr-auto text-white"
+                          className="w-auto mr-auto "
                           color="primary"
                         >
                           <svg
@@ -2853,7 +2853,7 @@ function MockTestEditor({ userData, role }) {
                           () => {},
                         );
                       }}
-                      className="text-left w-auto mr-auto mt-2 text-white"
+                      className="text-left w-auto mr-auto mt-2 "
                       color="primary"
                     >
                       Update Question
@@ -2910,7 +2910,7 @@ function MockTestEditor({ userData, role }) {
                               ? false
                               : true
                           }
-                          className="w-auto mr-auto text-white"
+                          className="w-auto mr-auto "
                           color="primary"
                         >
                           <svg
@@ -3211,7 +3211,7 @@ function MockTestEditor({ userData, role }) {
                       onClick={() => {
                         addQuestion(modules[activeModule]?.id);
                       }}
-                      className="text-left w-auto mr-auto text-white"
+                      className="text-left w-auto mr-auto "
                       color="primary"
                     >
                       <svg

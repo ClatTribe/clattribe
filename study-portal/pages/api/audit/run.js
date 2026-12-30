@@ -297,7 +297,7 @@ export default async function handler(req, res) {
   if (!user) return res.status(401).json({ error: "Admin only" });
 
   const key = process.env.GEMINI_API_KEY;
-  if (!key) return res.status(500).json({ error: "GEMINI_API_KEY not configured" });
+  if (!key) return res.status(500).json({ error: "The AI question check is not switched on yet. It needs a Google Gemini key in the Vercel settings." });
 
   const { source } = req.body || {};
   if (source !== "bank" && source !== "pyq") {

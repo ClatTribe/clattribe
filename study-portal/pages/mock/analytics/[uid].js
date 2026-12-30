@@ -1,4 +1,6 @@
 import { BASE } from "@/lib/brand";
+import NoWay from "@/components/NoWay";
+import HomeLogo from "@/components/HomeLogo";
 
 import ResultHeld from "@/components/ResultHeld";
 import Loader from "@/components/Loader";
@@ -534,25 +536,9 @@ export default function MockAnalytics({ result }) {
   function printPage() { window.print(); }
 
   // ── early returns (all hooks are above this line) ──
-  if (userDetails == undefined) {
-    return (
-      <div style={{ background: "var(--c-bg)", color: "var(--c-text-primary)", minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
-        <p style={{ marginBottom: 16 }}>You cannot access this without logging in</p>
-        <Button as={Link} href={`/login?redirectTo=${router.asPath}`} target="_blank" color="primary">Login</Button>
-      </div>
-    );
-  }
-  if (blocked) {
-    return (
-      <div style={{ background: "var(--c-bg)", color: "var(--c-text-primary)", minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", textAlign: "center", padding: 24 }}>
-        <p style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>This report belongs to another student.</p>
-        <p style={{ fontSize: 13, color: "var(--c-text-tertiary)", marginBottom: 18, maxWidth: "44ch", lineHeight: 1.6 }}>
-          Mock reports are private to the student who took the mock (and the CLATutor team).
-        </p>
-        <Button color="primary" onClick={() => router.push("/")}>Back to dashboard</Button>
-      </div>
-    );
-  }
+  if (userDetails === undefined) return <div style={{ background: "var(--c-bg)", color: "var(--c-text-tertiary)", minHeight: "100vh", display: "flex", justifyContent: "center", alignItems: "center" }}>Loading...</div>;
+  if (!userDetails) return <NoWay title="Please sign in first" text="Your report opens as soon as you sign in." signedOut from={router.asPath} />;
+  if (blocked) return <NoWay title="This report belongs to another student" text="Mock reports are private to the student who took the mock and the CLATutor team." />;
   if (held) return <ResultHeld held={held} play={result} />;
   if (questions == undefined || result == undefined || scored == null) {
     return (
@@ -594,7 +580,7 @@ export default function MockAnalytics({ result }) {
         {/* TOP BAR */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 28, flexWrap: "wrap", gap: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, fontWeight: 600, fontSize: 14 }}>
-            <img src={BASE + "/logo.png"} style={{ height: 32, width: "auto" }} />
+            <HomeLogo><img src={BASE + "/logo.png"} alt="CLATutor" style={{ height: 32, width: "auto" }} /></HomeLogo>
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
             <ThemeToggle inline />

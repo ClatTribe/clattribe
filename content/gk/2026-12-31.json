@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-31",
+  "stories": [
+    {
+      "id": "jk-nominated-mlas",
+      "date": "2026-12-30",
+      "topic": "Courts",
+      "must": true,
+      "title": "J&K High Court lets five nominated MLAs stay for now",
+      "what": "The Lieutenant Governor nominated five members to the Jammu and Kashmir Assembly on 15 December. The National Conference, which leads the government there, says the elected ministers were not asked for advice. The High Court sent notices to the Centre and others, and gave no interim relief. It has not decided who is right. The next hearing is on 2 February.",
+      "behind": "The nominations were made under Sections 15, 15A and 15B of the J&K Reorganisation Act, 2019. They cover women, Kashmiri migrants and people displaced from Pakistan-occupied Jammu and Kashmir. In K. Lakshminarayanan v Union of India (2018), the Supreme Court upheld the Centre’s nominations to the Puducherry Assembly without the local government’s consent.",
+      "q": "Which 2018 case upheld the Centre’s nomination of members to the Puducherry Assembly?",
+      "a": "K. Lakshminarayanan v Union of India. The Puducherry government’s consent was not needed.",
+      "source": [
+        "Bar and Bench",
+        "https://www.barandbench.com/news/jammu-kashmir-high-court-refuses-interim-stay-on-lgs-nomination-of-five-mlas"
+      ]
+    },
+    {
+      "id": "winter-session-ends",
+      "date": "2026-12-30",
+      "topic": "Parliament",
+      "must": true,
+      "title": "Parliament’s Winter Session ends after seven sittings",
+      "what": "Both Houses were adjourned sine die. The session began on 21 December. The Lok Sabha passed seven bills and the Rajya Sabha passed eight. On 24 December, 154 private members’ bills were introduced in the Lok Sabha, a record for one day.",
+      "behind": "Sine die means no date is fixed for the next sitting. Only the President can then end the session, by proroguing it under Article 85. The gap between two sessions cannot be more than six months. Under Article 107, a pending bill does not lapse when Parliament is prorogued.",
+      "q": "Does a pending bill lapse when Parliament is prorogued?",
+      "a": "No. Article 107 says so. Some bills do lapse when the Lok Sabha is dissolved.",
+      "source": [
+        "Millennium Post",
+        "https://www.millenniumpost.in/big-stories/ls-rs-adjourned-sine-die-7-and-8-bills-passed-productivity-at-141-and-119-respectively-688900"
+      ]
+    },
+    {
+      "id": "russia-ukraine-prisoners",
+      "date": "2026-12-30",
+      "topic": "World",
+      "title": "Russia and Ukraine each free 350 prisoners of war",
+      "what": "The exchange took place in Belarus, and the United States helped to arrange it. More prisoners were expected to go home on 31 December. A New Year truce of 48 hours was due to start at midnight, Moscow time. Heavy attacks were reported on both sides just before it.",
+      "behind": "The Third Geneva Convention of 1949 protects prisoners of war. They must be treated humanely at all times. They cannot be put on trial just for having fought, but they can be tried for war crimes. Under Article 118 they must be released without delay once active hostilities end.",
+      "q": "Which treaty protects prisoners of war?",
+      "a": "The Third Geneva Convention of 1949.",
+      "source": [
+        "PBS News",
+        "https://www.pbs.org/newshour/world/russia-and-ukraine-begin-prisoner-swap-before-brief-holiday-ceasefire-begins"
+      ]
+    },
+    {
+      "id": "rbi-stability-report",
+      "date": "2026-12-30",
+      "topic": "Economy",
+      "title": "RBI says banks are strong but warns on gold loans",
+      "what": "The RBI’s Financial Stability Report says banks have enough capital to face a shock. Gold loans grew by 51.3% in the year to September, and stress is showing at some non-bank lenders. Household debt was 45.9% of GDP in March 2026. About 70% of the institutions surveyed had detected attempted cyberattacks that used AI.",
+      "behind": "The RBI publishes this report twice a year. It carries the view of a sub-committee of the Financial Stability and Development Council (FSDC). The Finance Minister chairs the Council, which was set up in 2010. The RBI Governor chairs the sub-committee.",
+      "q": "Who chairs the Financial Stability and Development Council?",
+      "a": "The Union Finance Minister. The RBI Governor chairs its sub-committee.",
+      "source": [
+        "OrissaPOST",
+        "https://www.orissapost.com/indias-banks-are-strong-but-rbi-warns-against-complacency-as-gold-loan-stress-builds/"
+      ]
+    },
+    {
+      "id": "gi-amendment-bill",
+      "date": "2026-12-29",
+      "topic": "Parliament",
+      "title": "Rajya Sabha passes a bill to make GI tags permanent",
+      "what": "A geographical indication (GI) would no longer need renewal every ten years. Genuine producers could use and enforce the tag without registering separately as authorised users. Some members said the bill has no check on quality. The Lok Sabha has still to pass it, so it is not yet law.",
+      "behind": "A GI marks goods whose quality or fame comes from a place. India’s GI Act of 1999 came into force in 2003, to meet the WTO’s TRIPS agreement. The GI Registry is in Chennai. Darjeeling tea was the first Indian product registered, in 2004.",
+      "q": "Which was the first Indian product to be registered as a GI?",
+      "a": "Darjeeling tea, in 2004.",
+      "source": [
+        "The Pioneer",
+        "https://dailypioneer.com/india/rajya-sabha-passes-bill-to-extend-gi-rights-to-producers"
+      ]
+    }
+  ],
+  "passage": {
+    "story": "jk-nominated-mlas",
+    "title": "Who decides on a nominated member?",
+    "text": [
+      "Most members of an assembly win their seats at an election. A few may be nominated. On 15 December 2026 the Lieutenant Governor of Jammu and Kashmir nominated five members to its Assembly. The party that leads the government there went to the High Court. It says the Lieutenant Governor had to act on the advice of the elected ministers. On 30 December the court asked the other side to reply, and gave no interim relief. The main question is still open.",
+      "The Constitution does allow nominated members in some Union Territories. Article 239A lets Parliament create a legislature for Puducherry that is elected, or partly nominated and partly elected. The J&K Reorganisation Act, 2019 follows the same model. It says the Lieutenant Governor “may nominate” these members. It also says that ministers advise the Lieutenant Governor on matters the Assembly can make laws on, except where a law leaves the choice to the Lieutenant Governor.",
+      "In 2018 the Supreme Court decided a case like this from Puducherry. There the law gave the power to the Central Government. The court held that the Puducherry government’s consent was not needed, because neither the Constitution nor the Act asked for it. It also held that nominated members can vote like elected ones, since the Act spoke only of members “present and voting”. Those who support the J&K nominations can rely on that ruling. Those who oppose them can say that this law is worded differently, because it names the Lieutenant Governor and not the Centre."
+    ],
+    "source": [
+      "SCC Times, on the 2018 Puducherry judgment",
+      "https://www.scconline.com/blog/post/2018/12/12/puducherry-assembly-concurrence-of-cm-not-required-for-center-to-nominate-member-to-legislative-assembly-of-uts/"
+    ],
+    "questions": [
+      {
+        "q": "A law says every question in an assembly is decided by a majority of members “present and voting”. It draws no line between elected and nominated members. A nominated member votes on a confidence motion. Is the vote valid?",
+        "options": [
+          "No, because only elected members speak for the people",
+          "No, unless the Chief Minister agrees",
+          "Yes, because the law gives the vote to every member present",
+          "Yes, but it counts as half a vote"
+        ],
+        "answer": 2,
+        "why": "The Supreme Court read the same words this way in the 2018 Puducherry case. Nominated members were not barred from voting."
+      },
+      {
+        "q": "A law lets the Central Government nominate three members to a Union Territory’s assembly. Nothing in the law or the Constitution asks for the local government’s consent. The local government objects. Going by the 2018 Puducherry ruling, what is the likely result?",
+        "options": [
+          "The nominations stand, because consent is not required",
+          "The nominations fail, because consent is always required",
+          "The members may sit but may never vote",
+          "The local government may nominate three others in their place"
+        ],
+        "answer": 0,
+        "why": "In K. Lakshminarayanan v Union of India the court would not add a need for consent that the law did not contain."
+      },
+      {
+        "q": "A High Court issues notice on a petition but declines to give interim relief. What does this mean?",
+        "options": [
+          "The petitioner has lost the case",
+          "The petitioner has won the case",
+          "The case has moved to the Supreme Court",
+          "The case goes on, and things stay as they are for now"
+        ],
+        "answer": 3,
+        "why": "Interim relief is temporary help while a case is pending. Refusing it does not decide who is right."
+      },
+      {
+        "q": "One law gives the power to nominate members to the Central Government. Another gives it to a Lieutenant Governor, who often acts on ministers’ advice. Why might a ruling on the first law not settle a case on the second?",
+        "options": [
+          "Because a court can never follow an earlier case",
+          "Because a different authority holds the power, so the rule on advice may differ",
+          "Because nominated members are banned in Union Territories",
+          "Because only Parliament can explain what a law means"
+        ],
+        "answer": 1,
+        "why": "An earlier ruling guides a later case only as far as the law and facts are alike. Here the wording differs on a key point."
+      },
+      {
+        "q": "Which article of the Constitution lets Parliament create a partly nominated legislature for Puducherry?",
+        "options": [
+          "Article 370",
+          "Article 356",
+          "Article 239A",
+          "Article 80"
+        ],
+        "answer": 2,
+        "why": "The Fourteenth Amendment added Article 239A in 1962. Article 80 is about the Rajya Sabha, and Article 356 is about President’s Rule in a state."
+      }
+    ]
+  }
+}

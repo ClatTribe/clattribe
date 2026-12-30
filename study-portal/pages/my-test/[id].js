@@ -3,6 +3,8 @@
 // as the mocks), then result, analysis and solutions. Marked on the server.
 // Answers are kept in this browser until submission, the clock on the server.
 // ============================================================
+import { BASE } from "@/lib/brand";
+import HomeLogo from "@/components/HomeLogo";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
@@ -149,7 +151,7 @@ export default function MyTestPage() {
       {parts && err && <div role="alert" className="mt" style={{ position: "fixed", left: 16, right: 16, bottom: 150, zIndex: 90, maxWidth: 560, margin: "0 auto" }}><p className="mt-warn" style={{ background: "#fbe3e3", color: "#0A0A0A", margin: 0 }}>{err}</p></div>}
       {!parts && (
         <div className="mt"><div className="mr-in">
-          <div className="mr-top"><Link className="mt-txt" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href="/make-test">Back to Make My Test</Link><ThemeToggle inline /></div>
+          <div className="mr-top"><span style={{ display: "inline-flex", alignItems: "center", gap: 16 }}><HomeLogo><img src={BASE + "/logo.png"} alt="CLATutor" style={{ height: 28, width: "auto" }} /></HomeLogo><Link className="mt-txt" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href="/make-test">Back to Make My Test</Link></span><ThemeToggle inline /></div>
           {!data && !err && <div style={{ display: "grid", placeItems: "center", padding: "90px 0" }}><Loader /></div>}
           {!data && err && <div className="mt-card" role="alert">{err}</div>}
           {data && data.state === "done" && <MyTestResult data={data} email={user && user.email} onAgain={again} busy={busy} err={err} />}
