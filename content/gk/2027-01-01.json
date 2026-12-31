@@ -1,0 +1,147 @@
+{
+  "date": "2027-01-01",
+  "stories": [
+    {
+      "id": "delimitation-commission",
+      "date": "2026-12-31",
+      "topic": "Constitution",
+      "must": true,
+      "title": "A new commission will redraw India’s constituencies",
+      "what": "Justice Satish Chandra Sharma, a retired Supreme Court judge, took charge of the Delimitation Commission on 31 December. The government set it up a day earlier under the Delimitation Act, 2026, for two years. It will redraw Lok Sabha and assembly seats. The Chief Election Commissioner and the State Election Commissioners are also members.",
+      "behind": "Delimitation means fixing the boundaries of constituencies. Articles 82 and 170 deal with it for the Lok Sabha and the state assemblies. India has had four such commissions before, set up in 1952, 1963, 1973 and 2002. Five MPs and five MLAs from each state assist the new one, but they cannot vote.",
+      "q": "Which two articles deal with redrawing Lok Sabha and state assembly seats?",
+      "a": "Article 82 for the Lok Sabha and Article 170 for the state assemblies.",
+      "source": [
+        "The Tribune",
+        "https://www.tribuneindia.com/news/india/former-supreme-court-judge-satish-chandra-sharma-takes-charge-as-head-of-delimitation-commission/"
+      ]
+    },
+    {
+      "id": "unsc-new-members",
+      "date": "2027-01-01",
+      "topic": "World",
+      "must": true,
+      "title": "Five new members join the UN Security Council",
+      "what": "Austria, Kyrgyzstan, Portugal, Trinidad and Tobago, and Zimbabwe begin two-year terms today. It is Kyrgyzstan’s first time on the Council. They replace Denmark, Greece, Pakistan, Panama and Somalia, whose terms ended on 31 December. The General Assembly elected them in June 2026.",
+      "behind": "Under Article 23 of the UN Charter the Council has 15 members. Five are permanent: China, France, Russia, the UK and the US. Ten are elected, five each year, by a two-thirds majority in the General Assembly. A member whose term is ending cannot be re-elected at once. India last served in 2021 and 2022.",
+      "q": "How many members does the UN Security Council have, and how many are elected?",
+      "a": "Fifteen members. Ten are elected for two years, and five are permanent.",
+      "source": [
+        "United Nations",
+        "https://press.un.org/en/2026/ga12762.doc.htm"
+      ]
+    },
+    {
+      "id": "bank-fraud-compensation",
+      "date": "2027-01-01",
+      "topic": "Economy",
+      "title": "New RBI rules on online bank fraud start today",
+      "what": "A customer who loses up to ₹50,000 in an online bank fraud can get back 85% of the net loss, up to ₹25,000. This help is available only once. The fraud must be reported within five days, both to the bank and to the cybercrime portal or helpline 1930. Banks must also send an SMS for every electronic transaction above ₹500.",
+      "behind": "The Reserve Bank of India regulates banks. It was set up on 1 April 1935 under the RBI Act, 1934, and became government-owned in 1949. The number 1930 is the national helpline for reporting online financial fraud.",
+      "q": "What is India’s national helpline number for online financial fraud?",
+      "a": "1930. Complaints can also be made on the National Cyber Crime Reporting Portal.",
+      "source": [
+        "ETV Bharat",
+        "https://www.etvbharat.com/en/business/new-rules-from-january-2027-income-tax-act-bank-sms-alerts-fraud-compensation-and-more-enn26123104114"
+      ]
+    },
+    {
+      "id": "fiscal-deficit-november",
+      "date": "2026-12-31",
+      "topic": "Economy",
+      "title": "Fiscal deficit reaches 63.2% of the full-year target",
+      "what": "The Centre’s fiscal deficit was ₹10.71 lakh crore from April to November 2026. It had used 62.3% of the target by the same time last year. The government spent ₹32.05 lakh crore and received ₹21.34 lakh crore. The target for the full year is 4.3% of GDP.",
+      "behind": "Fiscal deficit is the government’s total spending minus its receipts other than borrowing. It shows how much the government has to borrow. The Fiscal Responsibility and Budget Management (FRBM) Act, 2003 sets the rules for controlling it. The yearly Budget is called the annual financial statement in Article 112.",
+      "q": "What does the fiscal deficit measure?",
+      "a": "Total spending minus all receipts except borrowing. It shows how much the government needs to borrow.",
+      "source": [
+        "UNI",
+        "https://www.uniindia.com/business-economy/fiscal-deficit-fy-2027/295445"
+      ]
+    },
+    {
+      "id": "world-blitz-2026",
+      "date": "2026-12-30",
+      "topic": "Sport",
+      "title": "Magnus Carlsen wins a record tenth world blitz title",
+      "what": "The Norwegian beat 18-year-old Ediz Gurel of Turkey 2.5 to 0.5 in the final in Istanbul. It is his fifth blitz title in a row. Zhu Jiner of China won the women’s title. She beat Bodhana Sivanandan of England 3 to 1.",
+      "behind": "Blitz is a very fast form of chess, in which each player has only a few minutes. The International Chess Federation (FIDE) runs the world championships. It was founded in Paris in 1924 and is based in Lausanne, Switzerland. Its motto is Gens una sumus, Latin for “we are one family”.",
+      "q": "Where and when was FIDE, the world chess body, founded?",
+      "a": "In Paris, in 1924. Its headquarters are now in Lausanne, Switzerland.",
+      "source": [
+        "The Tribune",
+        "https://www.tribuneindia.com/news/blitz-chess/carlsen-retains-world-blitz-chess-crown-in-turkiye-zhu-jiner-wins-womens-title"
+      ]
+    }
+  ],
+  "passage": {
+    "story": "delimitation-commission",
+    "title": "Can a court question the new map?",
+    "text": [
+      "India is about to redraw its constituencies. A Delimitation Commission led by a retired Supreme Court judge was set up on 30 December 2026. Its final orders will decide where each seat begins and ends. The Delimitation Act, 2026 says that these orders, once published, “shall not be called in question in any court”. Can a voter who thinks a boundary is unfair do nothing at all?",
+      "The Constitution itself limits the courts here. Article 329(a) says that no court can question the validity of a law on delimitation made under Article 327 or 328. In Meghraj Kothari v Delimitation Commission (1966), the Supreme Court held that the Commission’s published orders have the force of such a law. It gave a practical reason. If any voter could challenge a boundary in court after court, elections could be held up without end.",
+      "In 2024 the Supreme Court looked at the question again, in Kishorchandra Rathod v Union of India. A High Court had refused even to hear a challenge to the reservation of a seat in Gujarat. The Supreme Court said the bar is not complete. A constitutional court can step in if an order is manifestly arbitrary and cannot be squared with constitutional values. But courts must still be careful not to delay elections. So the door is nearly shut, but it is not locked."
+    ],
+    "source": [
+      "LiveLaw, on the 2024 judgment",
+      "https://livelaw.in/supreme-court/delimitation-commissions-orders-arent-immune-from-judicial-review-supreme-court-265934"
+    ],
+    "questions": [
+      {
+        "q": "A voter challenges a published delimitation order. The only complaint is that the new boundary makes the trip to the polling station longer. After the 2024 Supreme Court ruling, what is the most likely result?",
+        "options": [
+          "The court redraws the boundary itself",
+          "The challenge fails, because this does not show that the order is manifestly arbitrary",
+          "The challenge succeeds, because every voter has a veto",
+          "The election is cancelled across the state"
+        ],
+        "answer": 1,
+        "why": "The 2024 ruling leaves only a narrow opening. An ordinary inconvenience falls well short of a manifestly arbitrary order."
+      },
+      {
+        "q": "What practical reason did the Supreme Court give in 1966 for protecting published delimitation orders?",
+        "options": [
+          "Judges are not trained to read maps",
+          "The Commission is always right",
+          "Voters have no rights before an election",
+          "Repeated court cases could hold up elections without end"
+        ],
+        "answer": 3,
+        "why": "In Meghraj Kothari the court feared that any voter could delay an election by challenging the boundaries again and again."
+      },
+      {
+        "q": "A High Court says it can never examine a delimitation order, whatever the order contains. Which statement best describes this view after 2024?",
+        "options": [
+          "It is wrong, because a manifestly arbitrary order can be examined",
+          "It is right, because Article 329(a) has no limits",
+          "It is right, because only Parliament can hear such cases",
+          "It is wrong, because every order must be examined"
+        ],
+        "answer": 0,
+        "why": "The Supreme Court rejected a complete bar in Kishorchandra Rathod. It did not say that courts must review every order."
+      },
+      {
+        "q": "Suppose an order reserves seats by drawing lots, with no reason given and against the Constitution’s own rules. Which argument would help the challenger most?",
+        "options": [
+          "The Commission has too many members",
+          "The order was published in the Gazette",
+          "The order is manifestly arbitrary and goes against constitutional values",
+          "The order will help a rival party"
+        ],
+        "answer": 2,
+        "why": "This is the test from the 2024 ruling. Choosing by chance, without reasons and against the rules, is a strong example of an arbitrary act."
+      },
+      {
+        "q": "Which article of the Constitution bars courts from questioning the validity of delimitation laws?",
+        "options": [
+          "Article 32",
+          "Article 329",
+          "Article 324",
+          "Article 226"
+        ],
+        "answer": 1,
+        "why": "Clause (a) of Article 329 contains this bar. Article 324 is about the Election Commission, and Articles 32 and 226 are about writs."
+      }
+    ]
+  }
+}
